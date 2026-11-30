@@ -61,6 +61,46 @@ def annuity(rate, lifetime):
     return 1.0 / life
 
 
+# UI camelCase solver options → native HiGHS names, and the fixed tolerances the 0.6.8 runner
+# applies for HiGHS (calliope_runner _SOLVER_INFO['appsi_highs']), so every engine solves alike.
+HIGHS_OPTION_MAP = {
+    'method': 'solver', 'crossover': 'run_crossover', 'logFile': 'log_file',
+    'threads': 'threads', 'timeLimit': 'time_limit', 'mipGap': 'mip_rel_gap',
+    'primalTol': 'primal_feasibility_tolerance', 'dualTol': 'dual_feasibility_tolerance',
+    'optimalityTol': 'ipm_optimality_tolerance',
+}
+HIGHS_OPTION_DEFAULTS = {
+    'mip_rel_gap': 1e-3, 'primal_feasibility_tolerance': 1e-6,
+    'dual_feasibility_tolerance': 1e-6, 'ipm_optimality_tolerance': 1e-6,
+}
+
+
+def coerce_highs_option(v):
+    """CLI-style string option values ('300', '1e-6', 'true') → int/float/bool;
+    other strings (e.g. presolve='on') pass through."""
+    if not isinstance(v, str):
+        return v
+    for cast in (int, float):
+        try:
+            return cast(v)
+        except ValueError:
+            pass
+    if v.lower() in ('true', 'false'):
+        return v.lower() == 'true'
+    return v
+
+
+def highs_solver_options(ui_options) -> dict:
+    """Native HiGHS options from modelConfig.solverOptions: the 0.6.8 defaults, overridden by
+    the mapped UI keys (unknown and empty keys are dropped)."""
+    out = dict(HIGHS_OPTION_DEFAULTS)
+    for key, val in (ui_options or {}).items():
+        native = HIGHS_OPTION_MAP.get(key)
+        if native is not None and val not in (None, ''):
+            out[native] = coerce_highs_option(val)
+    return out
+
+
 def contract_id(name, location=False) -> str:
     """The id the Calliope 0.6.8 runner reports in the frozen result contract (its
     _safe_id): '::'→'__', ':'→'_', other non [A-Za-z0-9_-] chars→'_', repeated '_'

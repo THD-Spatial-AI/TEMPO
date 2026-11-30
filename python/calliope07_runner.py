@@ -29,6 +29,8 @@ from pathlib import Path
 import calliope07_translate as translate
 import engine_diagnostics as diag
 from engine_common import contract_id as _contract_id, contract_id_maps, timeseries_rows
+from engine_common import HIGHS_OPTION_DEFAULTS, HIGHS_OPTION_MAP
+from engine_common import coerce_highs_option as _coerce_highs_option
 
 ENGINE_NAME = "calliope-0.7"
 
@@ -50,10 +52,12 @@ _SOLVER_OPTION_MAP = {
     'gurobi': {'mipGap': 'MIPGap', 'threads': 'Threads', 'method': 'Method',
                'feasibilityTol': 'FeasibilityTol', 'optimalityTol': 'OptimalityTol'},
     'cplex':  {'mipGap': 'epgap', 'threads': 'threads', 'timeLimit': 'timelimit'},
+    'highs':  HIGHS_OPTION_MAP,
 }
 _SOLVER_OPTION_DEFAULTS = {
     'cbc':  {'ratioGap': 1e-3},
     'glpk': {'mipgap': 1e-3},
+    'highs': HIGHS_OPTION_DEFAULTS,
 }
 
 
@@ -439,47 +443,45 @@ def _parse_highs_solution(text: str):
     return status, values, objective, duals
 
 
-def _coerce_highs_option(v):
-    """CLI-style string option values ('300', '1e-6', 'true') → int/float/bool;
-    other strings (e.g. presolve='on') pass through."""
-    if not isinstance(v, str):
-        return v
-    for cast in (int, float):
-        try:
-            return cast(v)
-        except ValueError:
-            pass
-    if v.lower() in ('true', 'false'):
-        return v.lower() == 'true'
-    return v
-
-
 def _solve_lp_with_highs(lp_path, sol_path, options, log, which=None):
     """Solve an LP file with HiGHS, writing a raw-style solution file.
     Uses the `highs` CLI when on PATH, otherwise the highspy Python API
-    (installed in calliope07-venv; no binary needs to be shipped)."""
+    (installed in calliope07-venv; no binary needs to be shipped).
+    Both paths get the same options: the CLI through an options file (it only takes
+    a few options as flags), highspy through setOptionValue."""
     import shutil
     import subprocess
+    options = {k: _coerce_highs_option(v) for k, v in (options or {}).items()}
     exe = (which or shutil.which)('highs')
     if exe:
-        cmd = [exe, '--model_file', lp_path, '--solution_file', sol_path]
-        for k, v in (options or {}).items():
-            cmd += [f'--{k}', str(v)]
+        opt_path = os.path.join(os.path.dirname(sol_path), 'highs_options.txt')
+        with open(opt_path, 'w', encoding='utf-8') as fh:
+            for k, v in options.items():
+                fh.write(f"{k} = {str(v).lower() if isinstance(v, bool) else v}\n")
+        log(f"[HiGHS] CLI {exe}, options file: "
+            + (', '.join(f'{k}={v}' for k, v in options.items()) or '(none)'))
+        cmd = [exe, '--model_file', lp_path, '--solution_file', sol_path,
+               '--options_file', opt_path]
         proc = subprocess.run(cmd, capture_output=True, text=True)
         for line in (proc.stdout + proc.stderr).splitlines():
             log(f"[HiGHS] {line}")
         return
     import highspy
     h = highspy.Highs()
-    h.setOptionValue('output_flag', False)
-    for k, v in (options or {}).items():
-        v = _coerce_highs_option(v)
+    # output_flag False silences HiGHS everywhere, the log file included.
+    h.setOptionValue('log_to_console', False)
+    h.setOptionValue('output_flag', bool(options.get('log_file')))
+    accepted = []
+    for k, v in options.items():
         try:
             ok = h.setOptionValue(k, v) == highspy.HighsStatus.kOk
         except Exception:
             ok = False
-        if not ok:
+        if ok:
+            accepted.append(f'{k}={v}')
+        else:
             log(f"[HiGHS] option {k}={v!r} rejected by HiGHS — skipped")
+    log(f"[HiGHS] highspy path, options: {', '.join(accepted) or '(none)'}")
     h.readModel(lp_path)
     h.run()
     h.writeSolution(sol_path, 0)  # 0 = raw style, same format as the CLI
@@ -1191,7 +1193,7 @@ def run_model(model_data: dict, work_dir: str, log_fn=None) -> dict:
     solver_options = dict(_SOLVER_OPTION_DEFAULTS.get(solver, {}))
     for ui_key, ui_val in (model_config_payload.get('solverOptions') or {}).items():
         mapped = opt_map.get(ui_key)
-        if mapped is not None:
+        if mapped is not None and ui_val not in (None, ''):
             solver_options[mapped] = ui_val
 
     config = translate.build_config_07(
