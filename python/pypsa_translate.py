@@ -137,6 +137,12 @@ def translate_model(model_data: dict) -> tuple[dict, list]:
         'stores': [],       # {name, bus, e_nom_max, standing_loss, capital_cost, e_cyclic}
         'links': [],        # {name, bus0, bus1, efficiency, p_nom_max, capital_cost, marginal_cost}
         'link_ties': [],    # {a, b, ratio}: p_nom[a] == ratio * p_nom[b] (runner adds the constraint)
+        # {tech, terms: [(component, name, coef)], min, max}: min <= sum(coef * p_nom) <= max,
+        # Calliope's energy_cap_*_systemwide over the tech's output capacity (runner adds it)
+        'systemwide': [],
+        # {store, link, coef, min, max}: min * e_nom <= coef * p_nom[link] <= max * e_nom,
+        # Calliope's energy_cap_per_storage_cap_* (energy_cap = discharge p0 x eff)
+        'storage_ratios': [],
         'meta': {
             'name': model_data.get('name') or 'tempo_model',
             'solver': model_data.get('solver') or model_config.get('solver') or 'highs',
@@ -146,6 +152,7 @@ def translate_model(model_data: dict) -> tuple[dict, list]:
     }
 
     buses = {}  # name -> record
+    cap_terms = {}  # tech name -> [(component, name, coef)]: output capacity = sum(coef * p_nom)
 
     def ensure_bus(loc_id, carrier, x=None, y=None, suffix=''):
         name = f"{loc_id}::{carrier}{suffix}"
@@ -256,6 +263,7 @@ def translate_model(model_data: dict) -> tuple[dict, list]:
                 if ep_pypsa:
                     gen['_engine_params'] = ep_pypsa
                 spec['generators'].append(gen)
+                cap_terms.setdefault(tname, []).append(('Generator', comp_name, 1.0))
 
             elif parent == 'demand':
                 carrier = ess.get('carrier_in') or ess.get('carrier') or 'electricity'
@@ -330,6 +338,14 @@ def translate_model(model_data: dict) -> tuple[dict, list]:
                 })
                 spec['link_ties'].append({'a': f"{comp_name}::charge",
                                           'b': f"{comp_name}::discharge", 'ratio': eff})
+                cap_terms.setdefault(tname, []).append(('Link', f"{comp_name}::discharge", eff))
+                r_eq = _finite(constraints.get('energy_cap_per_storage_cap_equals'))
+                r_min = r_eq if r_eq is not None else _finite(constraints.get('energy_cap_per_storage_cap_min'))
+                r_max = r_eq if r_eq is not None else _finite(
+                    constraints.get('energy_cap_per_storage_cap_max', constraints.get('charge_rate')))
+                if r_min is not None or r_max is not None:
+                    spec['storage_ratios'].append({'store': comp_name, 'link': f"{comp_name}::discharge",
+                                                   'coef': eff, 'min': r_min, 'max': r_max})
                 report.append(f"{ctx}: storage mapped to Store + charge/discharge Links (tied to one energy_cap)")
 
             elif parent in ('conversion', 'conversion_plus'):
@@ -384,6 +400,7 @@ def translate_model(model_data: dict) -> tuple[dict, list]:
                 })
                 if ep_pypsa:
                     spec['links'][-1]['_engine_params'] = ep_pypsa
+                cap_terms.setdefault(tname, []).append(('Link', comp_name, eff_out))
                 if extra:
                     report.append(f"{ctx}: conversion_plus with {len(extra)} secondary carrier(s) mapped to a multi-bus Link")
 
@@ -434,6 +451,17 @@ def translate_model(model_data: dict) -> tuple[dict, list]:
                 spec['links'][-1]['_engine_params'] = ep_pypsa
         spec['link_ties'].append({'a': f"{a}::{tid}:{b}", 'b': f"{b}::{tid}:{a}", 'ratio': 1.0})
         report.append(f"link {a}↔{b} ({tid}): two directed Links tied to equal capacity, half pair cost each")
+
+    # ── systemwide capacity limits (energy_cap_*_systemwide on the tech definition) ──
+    for tname, terms in cap_terms.items():
+        tc = techs[tname].get('constraints') or {}
+        eq = _finite(tc.get('energy_cap_equals_systemwide'))
+        lo = eq if eq is not None else _finite(tc.get('energy_cap_min_systemwide'))
+        hi = eq if eq is not None else _finite(tc.get('energy_cap_max_systemwide'))
+        if lo is not None or hi is not None:
+            spec['systemwide'].append({'tech': tname, 'terms': terms, 'min': lo, 'max': hi})
+            report.append(f"{safe_id(tname)}: systemwide capacity {lo if lo is not None else 0:g} .. "
+                          f"{hi if hi is not None else float('inf'):g} over {len(terms)} location(s)")
 
     # ── ensure_feasibility slack (mirrors calliope's unmet-demand bigM) ─────
     if model_config.get('ensureFeasibility'):

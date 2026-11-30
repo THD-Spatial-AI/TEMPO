@@ -318,20 +318,45 @@ def _extract_results(n, spec, technologies, model_name, solver, termination, loc
 # ---------------------------------------------------------------------------
 
 def _tie_links(spec):
-    """extra_functionality enforcing p_nom[a] == ratio * p_nom[b] for spec['link_ties']."""
+    """extra_functionality for the Calliope constraints PyPSA has no component for:
+    spec['link_ties'] (p_nom[a] == ratio * p_nom[b]), spec['systemwide'] (a tech's total output
+    capacity within [min, max]) and spec['storage_ratios'] (energy_cap per storage_cap)."""
     ties = spec.get('link_ties') or []
+    systemwide = spec.get('systemwide') or []
+    ratios = spec.get('storage_ratios') or []
+
+    def _var(m, component, name, attr='p_nom'):
+        key = f'{component}-{attr}'
+        if key not in m.variables:
+            return None
+        var = m[key]
+        dim = var.dims[0]
+        return var.sel({dim: name}) if name in set(var.coords[dim].values) else None
 
     def _apply(n, snapshots):
-        if not ties:
-            return
-        p_nom = n.model['Link-p_nom']
-        dim = p_nom.dims[0]
-        ext = set(p_nom.coords[dim].values)
+        m = n.model
         for i, tie in enumerate(ties):
-            if tie['a'] in ext and tie['b'] in ext:
-                n.model.add_constraints(
-                    p_nom.sel({dim: tie['a']}) - tie['ratio'] * p_nom.sel({dim: tie['b']}) == 0,
-                    name=f"tempo_link_tie_{i}")
+            a, b = _var(m, 'Link', tie['a']), _var(m, 'Link', tie['b'])
+            if a is not None and b is not None:
+                m.add_constraints(a - tie['ratio'] * b == 0, name=f"tempo_link_tie_{i}")
+        for i, sw in enumerate(systemwide):
+            terms = [(coef, _var(m, comp, name)) for comp, name, coef in sw['terms']]
+            terms = [(c, v) for c, v in terms if v is not None]
+            if not terms:
+                continue
+            expr = sum(c * v for c, v in terms)
+            if sw.get('max') is not None:
+                m.add_constraints(expr <= sw['max'], name=f"tempo_systemwide_max_{i}")
+            if sw.get('min') is not None:
+                m.add_constraints(expr >= sw['min'], name=f"tempo_systemwide_min_{i}")
+        for i, r in enumerate(ratios):
+            p, e = _var(m, 'Link', r['link']), _var(m, 'Store', r['store'], 'e_nom')
+            if p is None or e is None:
+                continue
+            if r.get('max') is not None:
+                m.add_constraints(r['coef'] * p - r['max'] * e <= 0, name=f"tempo_storage_ratio_max_{i}")
+            if r.get('min') is not None:
+                m.add_constraints(r['coef'] * p - r['min'] * e >= 0, name=f"tempo_storage_ratio_min_{i}")
 
     return _apply
 
