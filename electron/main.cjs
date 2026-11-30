@@ -1806,10 +1806,11 @@ const engines = {
     install: {
       stageLabel: 'Installing AdOpT-NET0…',
       note: 'This may take several minutes (many dependencies)…',
-      packages: ['adopt_net0>=0.1.10'],
+      requirements: 'requirements.adoptnet0.txt',
     },
-    verifySnippet: 'import adopt_net0; print("adopt_net0", adopt_net0.__version__)',
-    checkSnippet:  'import adopt_net0; print("ok", adopt_net0.__version__)',
+    // adopt_net0 has no __version__; handle_input_data imports tsam, so a venv that cannot run fails here.
+    verifySnippet: 'import adopt_net0.data_management.handle_input_data; from importlib.metadata import version; print("adopt_net0", version("adopt_net0"))',
+    checkSnippet:  'import adopt_net0.data_management.handle_input_data; from importlib.metadata import version; print("ok", version("adopt_net0"))',
     deps: engineDeps,
   }),
 

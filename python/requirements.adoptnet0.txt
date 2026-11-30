@@ -1,1 +1,18 @@
-adopt_net0>=0.1.10
+# AdOpT-NET0 – Advanced Optimization Tool for Networks and Energy
+# Requires Python 3.12+ (venv: adoptnet0-venv, service: adoptnet0_service.py, port 5001)
+#
+# Exact stack validated 2026-11-26 with scripts/verify_engines.py (all three reference models
+# match Calliope 0.6.8). Exact pins are re-installed when an existing venv drifts
+# (electron/serviceLayer.cjs ensurePinnedPackages). Re-validate before loosening.
+
+adopt_net0==0.1.10
+
+# adopt_net0 0.1.10 imports tsam.timeseriesaggregation, which tsam 4 removed; it only
+# declares tsam>=2.3.1, so an unpinned install resolves tsam 4 and every run fails.
+tsam==2.3.9
+# adopt_net0 0.1.10 predates pandas 3.
+pandas==2.3.3
+pyomo==6.11.0
+
+# LP solver used by the runner
+highspy>=1.7
