@@ -289,7 +289,7 @@ def _build_user_data_tables(model_data, config_dir):
     return user_tables
 
 
-def _build_file_ref_data_tables(techs_07, nodes, config_dir, warnings):
+def _build_file_ref_data_tables(techs_07, nodes, config_dir, warnings, csv_suffix=''):
     """Convert 0.6 'file=xxx.csv[:col]' resource references into 0.7 data
     tables. Per (tech, param) a derived CSV is written whose columns ARE the
     node ids, so a single simple data table covers all reference styles
@@ -380,7 +380,7 @@ def _build_file_ref_data_tables(techs_07, nodes, config_dir, warnings):
             continue
         out = pd.DataFrame(cols)
         out.index.name = 'timesteps'
-        csv_name = f'dt_{translate.safe_id(param)}_{tid}.csv'
+        csv_name = f'dt_{translate.safe_id(param)}_{tid}{csv_suffix}.csv'
         out.to_csv(config_dir / csv_name)
         data_tables[f'dt_{tid}_{translate.safe_id(param)}'] = {
             'data': f'model_config/{csv_name}',
@@ -392,6 +392,65 @@ def _build_file_ref_data_tables(techs_07, nodes, config_dir, warnings):
 
     covered = {(tid, nid) for (tid, _), node_refs in grouped.items() for nid in node_refs}
     return data_tables, covered
+
+
+def _is_file_marker(key) -> bool:
+    return key == '__resource_file__' or str(key).startswith('__cost_file__')
+
+
+def _prune_empty(d: dict) -> None:
+    """Drop the empty dicts popping file markers leaves in an override (an empty or None
+    tech entry would replace the base model's tech config when the override is applied)."""
+    for k in list(d):
+        if isinstance(d[k], dict):
+            _prune_empty(d[k])
+            if not d[k]:
+                d.pop(k)
+
+
+def _override_file_tables(name, ov, base_tables, nodes, config_dir, warnings):
+    """`file=` resources / costs set by a 0.6 override (translate_override_07 leaves them as
+    markers, which 0.7 rejects as keys) → data tables for the override's `data_tables`.
+
+    Each table takes the base model's table name, so when the override is applied it
+    replaces that table; columns of nodes the override leaves alone are copied from the
+    base table."""
+    import pandas as pd
+    techs_ov = {}
+    for tid, tcfg in (ov.get('techs') or {}).items():
+        if isinstance(tcfg, dict):
+            markers = {k: tcfg.pop(k) for k in list(tcfg) if _is_file_marker(k)}
+            if markers:
+                techs_ov[tid] = markers
+    # where each tech sits in the base model (a tech-level file ref applies at all of them)
+    nodes_ov = {nid: {'techs': {tid: None for tid in (ncfg.get('techs') or {})}}
+                for nid, ncfg in nodes.items()}
+    found = bool(techs_ov)
+    for nid, ncfg in (ov.get('nodes') or {}).items():
+        for tid, tcfg in ((ncfg or {}).get('techs') or {}).items():
+            if isinstance(tcfg, dict):
+                markers = {k: tcfg.pop(k) for k in list(tcfg) if _is_file_marker(k)}
+                if markers:
+                    nodes_ov.setdefault(nid, {'techs': {}})['techs'][tid] = markers
+                    found = True
+    if not found:
+        return {}
+    _prune_empty(ov)
+    tables, _ = _build_file_ref_data_tables(techs_ov, nodes_ov, config_dir, warnings,
+                                            csv_suffix=f'__{translate.safe_id(name)}')
+    for key, table in tables.items():
+        base = base_tables.get(key)
+        if not base:
+            continue
+        own = config_dir.parent / table['data']
+        df = pd.read_csv(own, index_col=0)
+        base_df = pd.read_csv(config_dir.parent / base['data'], index_col=0)
+        df = df.combine_first(base_df)[list(dict.fromkeys([*base_df.columns, *df.columns]))]
+        df.index.name = 'timesteps'
+        df.to_csv(own)
+    for key in tables:
+        log(f"  override '{name}': data table {key} replaced ({tables[key]['data']})")
+    return tables
 
 
 # ---------------------------------------------------------------------------
@@ -1249,6 +1308,11 @@ def run_model(model_data: dict, work_dir: str, log_fn=None) -> dict:
                                                       carrier_by_tid)
                 for name, ov in overrides.items() if isinstance(ov, dict)
             }
+            for name, ov in model_doc['overrides'].items():
+                ov_tables = _override_file_tables(name, ov, data_tables, nodes, config_dir,
+                                                  ov_warnings)
+                if ov_tables:
+                    ov['data_tables'] = ov_tables
             for w in ov_warnings:
                 log(f"  [translate] {w}")
     if scenarios:

@@ -625,9 +625,10 @@ def translate_override_07(override: dict, parent_by_tid: dict, warnings: list,
     out: dict = {}
     label = f"override '{override_name}'" if override_name else 'override'
 
-    for tid, tdef in (src.get('techs') or {}).items():
+    for raw_tid, tdef in (src.get('techs') or {}).items():
         if not isinstance(tdef, dict):
             continue
+        tid = safe_id(raw_tid)   # same ids as the base model's techs (e.g. oil_&_other → oil_other)
         parent = parent_by_tid.get(tid, 'supply')
         tgt: dict = {}
         ess = tdef.get('essentials') or {}
@@ -667,7 +668,8 @@ def translate_override_07(override: dict, parent_by_tid: dict, warnings: list,
             continue
         node_tgt: dict = {}
         ctx_id = ','.join(node_ids)
-        for tid, tdef in (ldef.get('techs') or {}).items():
+        for raw_tid, tdef in (ldef.get('techs') or {}).items():
+            tid = safe_id(raw_tid)
             parent = parent_by_tid.get(tid, 'supply')
             per = tdef.get('constraints') if isinstance(tdef, dict) and 'constraints' in tdef else tdef
             translated = translate_constraints(per if isinstance(per, dict) else {},
