@@ -24,6 +24,7 @@ import threading
 import engine_diagnostics as diag
 import pypsa_translate as translate
 from engine_common import highs_solver_options
+from engine_scenario import apply_scenario
 
 _thread_local = threading.local()
 
@@ -338,6 +339,8 @@ def _tie_links(spec):
 def run_model(model_data: dict, work_dir: str, log_fn=None) -> dict:
     _thread_local.log_fn = log_fn
 
+    # PyPSA has no native overrides: resolve the scenario / override names to a concrete model.
+    model_data = apply_scenario(model_data, log)
     model_name = model_data.get('name', 'Model')
     model_config = model_data.get('modelConfig') or {}
 

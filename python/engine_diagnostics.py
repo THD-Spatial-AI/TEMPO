@@ -425,7 +425,7 @@ def assess(model_data: dict, engine: str) -> dict:
         warnings.append(_issue("no_demand", "No demand technology is defined, so there is nothing to supply — results will be trivial."))
 
     if model_data.get("scenario") or model_data.get("override"):
-        if eng in ("pypsa", "osemosys", "adoptnet0"):
+        if eng in ("osemosys", "adoptnet0"):    # PyPSA resolves them itself (engine_scenario)
             critical.append(_issue(
                 "scenario_not_resolved",
                 "Scenario/override runs must be resolved to a concrete model before running on this engine "

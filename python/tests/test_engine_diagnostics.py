@@ -99,7 +99,8 @@ def test_engine_aliases():
 def test_critical_issues():
     assert D.assess({'locations': [], 'technologies': []}, 'pypsa')['critical']
     m = _model(scenario='high')
-    assert any(e['code'] == 'scenario_not_resolved' for e in D.assess(m, 'pypsa')['critical'])
+    assert any(e['code'] == 'scenario_not_resolved' for e in D.assess(m, 'osemosys')['critical'])
+    assert not D.assess(m, 'pypsa')['critical']                 # PyPSA resolves scenarios itself
     assert not D.assess(m, 'calliope-0.6.8')['critical']        # Calliope applies scenarios natively
     m = _model(); m['modelConfig']['mode'] = 'operate'
     assert any(e['code'] == 'operate_mode' for e in D.assess(m, 'osemosys')['critical'])

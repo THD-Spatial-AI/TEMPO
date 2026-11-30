@@ -31,6 +31,7 @@ import engine_diagnostics as diag
 from engine_common import contract_id as _contract_id, contract_id_maps, timeseries_rows
 from engine_common import HIGHS_OPTION_DEFAULTS, HIGHS_OPTION_MAP
 from engine_common import coerce_highs_option as _coerce_highs_option
+from engine_scenario import expand_scenario as _expand_scenario
 
 ENGINE_NAME = "calliope-0.7"
 
@@ -966,22 +967,6 @@ def _extract_results(model, techs_07, technologies, model_name, solver, location
 # ---------------------------------------------------------------------------
 # Main entry point (same contract as calliope_runner.run_model)
 # ---------------------------------------------------------------------------
-
-def _expand_scenario(name, scenarios: dict, seen: frozenset = frozenset()) -> list:
-    """Override names a scenario (or comma-joined override names) applies, in order."""
-    out = []
-    for part in (p.strip() for p in str(name or '').split(',')):
-        sc = scenarios.get(part)
-        if not part:
-            continue
-        if sc is None or part in seen:
-            out.append(part)
-            continue
-        for item in (sc if isinstance(sc, list) else str(sc).split(',')):
-            item = str(item).strip()
-            out += [item] if item == part else _expand_scenario(item, scenarios, seen | {part})
-    return list(dict.fromkeys(out))
-
 
 def _reserve_margins(raw) -> dict:
     """metadata.runConfig.reserve_margin ({carrier: margin}) with numeric margins only."""
