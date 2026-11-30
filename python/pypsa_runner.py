@@ -23,6 +23,7 @@ import threading
 
 import engine_diagnostics as diag
 import pypsa_translate as translate
+from engine_common import highs_solver_options
 
 _thread_local = threading.local()
 
@@ -350,6 +351,10 @@ def run_model(model_data: dict, work_dir: str, log_fn=None) -> dict:
     if requested_solver != 'highs':
         log(f"  Solver '{requested_solver}' mapped to 'highs' (PyPSA engine uses HiGHS via linopy)")
     solver = 'highs'
+    solver_options = highs_solver_options(model_config.get('solverOptions'))
+    if solver_options.get('log_file'):
+        solver_options['output_flag'] = True   # HiGHS writes no log file with output off
+    log("  HiGHS options: " + ', '.join(f'{k}={v}' for k, v in solver_options.items()))
 
     log(f"Translating '{model_name}' to PyPSA…")
     spec, report = translate.translate_model(model_data)
@@ -370,7 +375,12 @@ def run_model(model_data: dict, work_dir: str, log_fn=None) -> dict:
     try:
         log(f"Solving with {solver}…")
         status, condition = 'ok', 'optimal'
-        res = n.optimize(solver_name=solver, extra_functionality=_tie_links(spec))
+        # io_api='direct' hands the model to highspy in memory. The default LP-file path writes
+        # constraint right-hand sides with 12 significant digits, so a tie between two fixed
+        # capacities (existing storage, charge == eff x discharge) misses by ~1e-6 at 1e6 kW
+        # and HiGHS declares the model infeasible.
+        res = n.optimize(solver_name=solver, solver_options=solver_options, io_api='direct',
+                         extra_functionality=_tie_links(spec))
         if isinstance(res, tuple) and len(res) == 2:
             status, condition = str(res[0]), str(res[1])
     except Exception as exc:
