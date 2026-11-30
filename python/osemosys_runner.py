@@ -32,7 +32,7 @@ if _this_dir not in sys.path:
     sys.path.insert(0, _this_dir)
 
 import osemosys_translate as translate
-from engine_common import contract_id_maps, qualify_file_ref, resource_scale
+from engine_common import contract_id_maps, qualify_file_ref, resource_scale, result_units
 import engine_diagnostics as diag
 import osemosys_timeslices as timeslices
 
@@ -748,7 +748,7 @@ def _build_contract(results_dir: str, model_data: dict, model_name: str,
         for row in rows:
             tech = row.get("TECHNOLOGY", "")
             val = float(row.get("VALUE", 0)) * scale
-            if val <= 0 or tech not in reverse:
+            if val == 0 or tech not in reverse:
                 continue
             loc_name, tid, p = reverse[tech][:3]
             costs_by_tech[tid] = costs_by_tech.get(tid, 0.0) + val
@@ -833,10 +833,11 @@ def _build_contract(results_dir: str, model_data: dict, model_name: str,
         "dispatch": dispatch,
         "timestamps": timestamps,
         "demand_timeseries": [round(v, 3) for v in demand_total],
-        "costs_by_tech": {k: round(v, 3) for k, v in costs_by_tech.items() if v > 0},
+        "costs_by_tech": {k: round(v, 3) for k, v in costs_by_tech.items() if v != 0},
         "costs_by_location": costs_by_location,
         "tech_metadata": tech_meta,
         "tech_parents": tech_parents,
+        "units": result_units([1.0] * n_hours),
     }
     if transmission_flow:
         contract["transmission_flow"] = transmission_flow

@@ -112,6 +112,19 @@ def contract_id(name, location=False) -> str:
     return s.lower() if location else s
 
 
+def result_units(timestep_hours) -> dict:
+    """The `units` block of the result contract: what each field's numbers are, in the model's
+    own power unit P (kW, MW...). `dispatch`, `demand_timeseries` and the other series hold the
+    energy of each timestep (P x hours), not power, so a 3-hour step is 3 times the power;
+    `timestep_hours` gives the length of every step to convert them."""
+    return {
+        'capacities': 'P', 'storage_capacities': 'P h', 'generation': 'P h', 'consumption': 'P h',
+        'dispatch': 'P h per timestep', 'demand_timeseries': 'P h per timestep',
+        'transmission_flow': 'P h per timestep',
+        'timestep_hours': [float(h) for h in timestep_hours],
+    }
+
+
 def contract_id_maps(locations, technologies, loc_id, tech_id) -> tuple[dict, dict]:
     """({engine loc id: contract loc id}, {engine tech id: contract tech id}).
     *loc_id* / *tech_id* are the engine's own sanitisers applied to the raw TEMPO

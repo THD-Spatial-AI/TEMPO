@@ -23,7 +23,7 @@ import threading
 
 import engine_diagnostics as diag
 import pypsa_translate as translate
-from engine_common import highs_solver_options
+from engine_common import highs_solver_options, result_units
 from engine_scenario import apply_scenario
 
 _thread_local = threading.local()
@@ -131,7 +131,9 @@ def _extract_results(n, spec, technologies, model_name, solver, termination, loc
         return series * weights
 
     capacities = {}
+    storage_capacities = {}
     generation = {}
+    consumption = {}   # demand techs (loads and optional sinks): energy consumed, positive
     dispatch = {}
     costs_by_tech = {}
     costs_by_location = {}
@@ -180,10 +182,13 @@ def _extract_results(n, spec, technologies, model_name, solver, termination, loc
         capacities[f"{loc}::{tid}"] = p_nom
         cost = float(row.get('capital_cost', 0.0)) * p_nom
         if p is not None:
-            generation[f"{loc}::{tid}::{_bus_carrier(row['bus'])}"] = \
-                round(float(p.fillna(0.0).sum()), 3)
+            # an optional sink (export, curtailment) is a generator running at p <= 0
+            flows = consumption if parent_by_tid.get(tid) == 'demand' else generation
+            total = float(p.fillna(0.0).sum())
+            flows[f"{loc}::{tid}::{_bus_carrier(row['bus'])}"] = \
+                round(abs(total) if flows is consumption else total, 3)
             _add_dispatch(tid, p)
-            cost += float(row.get('marginal_cost', 0.0)) * float(p.fillna(0.0).sum())
+            cost += float(row.get('marginal_cost', 0.0)) * total
         _add_cost(loc, tid, cost)
 
     # ── Stores + their charge/discharge links (storage techs) ───────────────
@@ -195,6 +200,7 @@ def _extract_results(n, spec, technologies, model_name, solver, termination, loc
         loc, tid = split
         row = n.stores.loc[name]
         cost = float(row.get('capital_cost', 0.0)) * float(row.get('e_nom_opt', 0.0))
+        storage_capacities[f"{loc}::{tid}"] = float(row.get('e_nom_opt', 0.0))
 
         discharge_name = f"{name}::discharge"
         charge_name = f"{name}::charge"
@@ -282,6 +288,11 @@ def _extract_results(n, spec, technologies, model_name, solver, termination, loc
     if len(n.loads.index) > 0:
         p = n.loads_t.p if not n.loads_t.p.empty else n.loads_t.p_set
         results['demand_timeseries'] = _r3(_E(p.abs().sum(axis=1)))
+        for name in p.columns:
+            split = _split_component_name(name, loc_map, tech_map)
+            if split is not None:
+                consumption[f"{split[0]}::{split[1]}::{_bus_carrier(n.loads.loc[name, 'bus'])}"] = \
+                    round(float(_E(p[name].abs()).sum()), 3)
 
     # ── Objective + unmet demand, as the Calliope runner reports them ───────
     # Contract objective = system cost; the unmet x bigM penalty is reported apart.
@@ -300,13 +311,17 @@ def _extract_results(n, spec, technologies, model_name, solver, termination, loc
             f"{float(n.objective)} includes its bigM penalty")
 
     results['capacities'] = {k: (0.0 if (v != v or v == 0) else v) for k, v in capacities.items()}
+    results['storage_capacities'] = storage_capacities
     results['generation'] = generation
+    results['consumption'] = consumption
+    results['units'] = result_units(weights.values)
     results['dispatch'] = {
         tid: _r3(series) for tid, series in dispatch.items()
         if parent_by_tid.get(tid, '') not in ('demand', 'transmission')
         and float(series.sum()) > 0
     }
-    results['costs_by_tech'] = {k: v for k, v in costs_by_tech.items() if v > 0}
+    # revenues (exports, markets) are negative costs and part of the objective
+    results['costs_by_tech'] = {k: v for k, v in costs_by_tech.items() if v != 0}
     results['costs_by_location'] = costs_by_location
 
     log(f"Objective value: {results.get('objective', 'N/A')}")

@@ -2437,6 +2437,8 @@ def _run_model_impl(model_data, work_dir):
             parents_da = inputs['inheritance']
             for coord_val in parents_da['techs'].values:
                 tn = str(coord_val)
+                if ':' in tn:
+                    continue   # per-link 'tech:remote' copy of a transmission tech
                 # inheritance string: "supply_plus,supply,tech_groups,tech" — first = direct parent
                 inh_val = str(parents_da.sel(techs=coord_val).values)
                 parent = inh_val.split(',')[0].strip() if inh_val else 'supply'
@@ -2517,6 +2519,34 @@ def _run_model_impl(model_data, work_dir):
             }
         except Exception as e:
             log(f"  Could not extract generation: {e}")
+
+    # Storage capacity {loc::tech} (energy)
+    if 'storage_cap' in ds:
+        try:
+            results['storage_capacities'] = {
+                str(k): (float(v) if v == v else 0) for k, v in ds['storage_cap'].to_pandas().items()}
+        except Exception as e:
+            log(f"  Could not extract storage capacities: {e}")
+
+    # Consumption {loc::tech::carrier} of the demand techs (demands and optional sinks such as
+    # export / curtailment), positive, summed over timesteps
+    if 'carrier_con' in ds:
+        try:
+            parents = results.get('tech_parents') or {}
+            con = ds['carrier_con'].sum(dim='timesteps').to_pandas()
+            results['consumption'] = {
+                str(k): abs(float(v)) if v == v else 0.0 for k, v in con.items()
+                if parents.get(str(k).split('::')[1]) == 'demand'}
+        except Exception as e:
+            log(f"  Could not extract consumption: {e}")
+
+    try:
+        _res = getattr(model, 'inputs', None)
+        if _res is not None and 'timestep_resolution' in _res:
+            from engine_common import result_units
+            results['units'] = result_units(_res['timestep_resolution'].values)
+    except Exception as e:
+        log(f"  Could not extract units: {e}")
 
     # Dispatch timeseries: hourly carrier_prod per tech (summed over locations)
     if 'carrier_prod' in ds:
@@ -2795,19 +2825,22 @@ def _run_model_impl(model_data, work_dir):
                 else:
                     cost_flat = cost_da.sum(dim='costs')  # drop cost-class dim
                 costs_dict = {}
+                # "Berlin::solar_pv" → "solar_pv"; a link end "a::inter_zonal:b" → "inter_zonal"
                 for coord_val, val in zip(cost_flat[loc_dim].values, cost_flat.values):
-                    tech = str(coord_val).split('::')[-1]  # "Berlin::solar_pv" → "solar_pv"
+                    tech = str(coord_val).split('::')[-1].split(':')[0]
                     v = float(val) if val == val else 0.0
                     costs_dict[tech] = costs_dict.get(tech, 0.0) + v
-                results['costs_by_tech'] = {k: v for k, v in costs_dict.items() if v > 0}
+                # revenues (exports, markets) are negative costs and part of the objective
+                results['costs_by_tech'] = {k: v for k, v in costs_dict.items() if v != 0}
 
                 # Also expose a per-location breakdown for the Results UI
                 loc_breakdown = {}
                 for coord_val, val in zip(cost_flat[loc_dim].values, cost_flat.values):
                     parts = str(coord_val).split('::')
                     if len(parts) >= 2:
-                        loc, tech = parts[0], parts[-1]
-                        loc_breakdown.setdefault(loc, {})[tech] = float(val) if val == val else 0.0
+                        loc, tech = parts[0], parts[-1].split(':')[0]
+                        techs_at = loc_breakdown.setdefault(loc, {})
+                        techs_at[tech] = techs_at.get(tech, 0.0) + (float(val) if val == val else 0.0)
                 results['costs_by_location'] = loc_breakdown
             else:
                 # Fallback: legacy 'locs' dim

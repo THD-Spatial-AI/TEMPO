@@ -17,6 +17,7 @@ import threading
 
 import adoptnet0_translate as translate
 import engine_diagnostics as diag
+from engine_common import result_units
 
 
 def _patch_res_capfactor(Res):
@@ -390,7 +391,8 @@ def _to_frozen_contract(extracted: dict, timestamps: list, model_data: dict, nam
         "timestamps": timestamps,
         "transmission_flow": transmission_flow,
         "demand_timeseries": demand,
-        "costs_by_tech": {k: v for k, v in costs_by_tech.items() if v > 0},
+        "costs_by_tech": {k: v for k, v in costs_by_tech.items() if v != 0},
+        "units": result_units([1.0] * len(timestamps)),
         "costs_by_location": costs_by_location,
         "tech_metadata": {k: {"name": (t.get("essentials") or {}).get("name", n),
                               "carrier": translate._get_carrier_out(t),

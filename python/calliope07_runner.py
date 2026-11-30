@@ -29,7 +29,7 @@ from pathlib import Path
 
 import calliope07_translate as translate
 import engine_diagnostics as diag
-from engine_common import contract_id as _contract_id, contract_id_maps, timeseries_rows
+from engine_common import contract_id as _contract_id, contract_id_maps, result_units, timeseries_rows
 from engine_common import HIGHS_OPTION_DEFAULTS, HIGHS_OPTION_MAP
 from engine_common import coerce_highs_option as _coerce_highs_option
 from engine_scenario import expand_scenario as _expand_scenario
@@ -936,7 +936,7 @@ def _extract_results(model, techs_07, technologies, model_name, solver, location
             'color':        str(ess.get('color') or tdef.get('color', '')),
         }
     for tid, tdef in techs_07.items():
-        if tid not in tech_meta:
+        if tid not in tech_meta and tid not in link_map:
             tech_meta[tid] = {
                 'parent':       tdef.get('base_tech', ''),
                 'carrier_out':  str(tdef.get('carrier_out', '')).lower(),
@@ -996,6 +996,30 @@ def _extract_results(model, techs_07, technologies, model_name, solver, location
             }
         except Exception as e:
             log(f"  Could not extract generation: {e}")
+
+    # Storage capacity {node::tech} (energy)
+    if 'storage_cap' in ds:
+        try:
+            ser = ds['storage_cap'].to_series().dropna()
+            names = list(ser.index.names)
+            i_n, i_t = names.index('nodes'), names.index('techs')
+            results['storage_capacities'] = {LT(idx[i_n], idx[i_t]): _clean(v) for idx, v in ser.items()}
+        except Exception as e:
+            log(f"  Could not extract storage capacities: {e}")
+
+    # Consumption {node::tech::carrier} of the demand techs (demands and optional sinks such as
+    # export / curtailment), positive, summed over timesteps
+    sink_tids = {tid for tid, tdef in techs_07.items() if tdef.get('base_tech') == 'demand'}
+    if 'flow_in' in ds and sink_tids:
+        try:
+            con = ds['flow_in'].sum(dim='timesteps', min_count=1).to_series().dropna()
+            names = list(con.index.names)
+            i_n, i_t, i_c = names.index('nodes'), names.index('techs'), names.index('carriers')
+            results['consumption'] = {
+                f"{LT(idx[i_n], idx[i_t])}::{idx[i_c]}": abs(_clean(v))
+                for idx, v in con.items() if str(idx[i_t]) in sink_tids}
+        except Exception as e:
+            log(f"  Could not extract consumption: {e}")
 
     # Dispatch {tech: [hourly]} — flow_out summed over nodes/carriers,
     # skipping demand and transmission techs (0.6 behaviour)
@@ -1112,7 +1136,8 @@ def _extract_results(model, techs_07, technologies, model_name, solver, location
                 costs_by_tech[tech] = costs_by_tech.get(tech, 0.0) + v
                 costs_by_location.setdefault(node, {})[tech] = \
                     costs_by_location.get(node, {}).get(tech, 0.0) + v
-            results['costs_by_tech'] = {k: v for k, v in costs_by_tech.items() if v > 0}
+            # revenues (exports, markets) are negative costs and part of the objective
+            results['costs_by_tech'] = {k: v for k, v in costs_by_tech.items() if v != 0}
             results['costs_by_location'] = costs_by_location
         except Exception as e:
             log(f"  Could not extract cost breakdown: {e}")
@@ -1125,6 +1150,10 @@ def _extract_results(model, techs_07, technologies, model_name, solver, location
                 f"{unmet['unmet_demand_by_location']} — its bigM penalty is not in the objective")
     except Exception as e:
         log(f"  Could not extract unmet demand: {e}")
+
+    inputs = getattr(model, 'inputs', None)
+    if inputs is not None and 'timestep_resolution' in inputs:
+        results['units'] = result_units(inputs['timestep_resolution'].values)
 
     shadow = _extract_shadow_prices(model, results.get('timestamps') or [])
     if shadow:
