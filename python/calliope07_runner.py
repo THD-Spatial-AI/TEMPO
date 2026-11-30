@@ -20,6 +20,7 @@ patches: the 0.7 stack (pandas >=2.1, pyomo >=6.8) is used as-is.
 
 from __future__ import annotations
 
+import copy
 import logging
 import os
 import threading
@@ -392,6 +393,116 @@ def _build_file_ref_data_tables(techs_07, nodes, config_dir, warnings, csv_suffi
 
     covered = {(tid, nid) for (tid, _), node_refs in grouped.items() for nid in node_refs}
     return data_tables, covered
+
+
+_USE_PARAMS = ('source_use_max', 'source_use_equals', 'sink_use_max', 'sink_use_equals')
+
+
+def _scalar_use_tables(techs, nodes, data_tables, time_start, time_end, config_dir, csv_suffix=''):
+    """Scalar source_use_* / sink_use_* (a Calliope 0.6 constant resource) → hourly data tables.
+
+    A 0.6 resource is energy per timestep, so resampled to 3 hours it is 3 times the hourly
+    value. Calliope 0.7 sums these parameters when it resamples, but only along the timesteps
+    dimension: a scalar has none and would stay at its hourly value. As an hourly series it is
+    summed like any profile. Pops the scalars from `techs` / `nodes` (the model-doc copies);
+    (tech, node) pairs that already have a data table for the parameter are left alone."""
+    import pandas as pd
+
+    have = set()
+    for table in data_tables.values():
+        dims = table.get('add_dims') or {}
+        if dims.get('parameters') in _USE_PARAMS and dims.get('techs'):
+            cols = pd.read_csv(config_dir.parent / table['data'], index_col=0, nrows=0).columns
+            have.update((dims['techs'], dims['parameters'], str(c)) for c in cols)
+
+    def scalar(v):
+        return isinstance(v, (int, float)) and not isinstance(v, bool) and abs(v) != float('inf')
+
+    ts_index = pd.date_range(start=str(time_start)[:10],
+                             end=pd.Timestamp(str(time_end)[:10]) + pd.Timedelta(hours=23), freq='h')
+    tables = {}
+    for tid, tdef in techs.items():
+        if 'link_from' in tdef:
+            continue
+        for param in _USE_PARAMS:
+            tech_val = tdef.pop(param, None)
+            cols = {}
+            for nid, ncfg in nodes.items():
+                if tid not in (ncfg.get('techs') or {}):
+                    continue
+                ntech = ncfg['techs'][tid]
+                node_val = ntech.pop(param, None) if isinstance(ntech, dict) else None
+                val = node_val if node_val is not None else tech_val
+                if (tid, param, nid) in have or not scalar(val):
+                    if node_val is not None:
+                        ntech[param] = node_val     # not ours to move (inf, or covered by a table)
+                    continue
+                cols[nid] = abs(val) if param.startswith('sink') else val
+            if tech_val is not None and not cols:
+                tdef[param] = tech_val
+            if not cols:
+                continue
+            csv_name = f'use_{param}_{tid}{csv_suffix}.csv'
+            df = pd.DataFrame({nid: [v] * len(ts_index) for nid, v in cols.items()}, index=ts_index)
+            df.index.name = 'timesteps'
+            df.to_csv(config_dir / csv_name)
+            tables[f'use_{tid}_{param}'] = {
+                'data': f'model_config/{csv_name}', 'rows': 'timesteps', 'columns': 'nodes',
+                'add_dims': {'parameters': param, 'techs': tid}}
+            log(f"  Constant {tid}.{param} written per hour ({len(cols)} node(s)), so resampling sums it")
+    return tables
+
+
+def _override_scalar_use_tables(name, ov, base_tables, nodes, time_start, time_end, config_dir):
+    """Scalar source_use_* / sink_use_* set by an override → hourly tables in the override's
+    `data_tables` (see _scalar_use_tables), so they are resampled like the base model's.
+
+    0.6 merging: a location's own value beats the tech's, so a tech-level override value reaches
+    only the nodes without one in the base model or the override. Each table takes the base
+    table's name and keeps its other columns, so applying the override replaces it."""
+    import pandas as pd
+
+    def take(tcfg):
+        return {k: tcfg.pop(k) for k in _USE_PARAMS if isinstance(tcfg, dict) and k in tcfg}
+
+    tech_vals = {tid: take(tcfg) for tid, tcfg in (ov.get('techs') or {}).items()}
+    node_vals = {nid: {tid: take(tcfg) for tid, tcfg in ((ncfg or {}).get('techs') or {}).items()}
+                 for nid, ncfg in (ov.get('nodes') or {}).items()}
+    if not any(tech_vals.values()) and not any(v for d in node_vals.values() for v in d.values()):
+        return {}
+    _prune_empty(ov)
+    techs_ov = {tid: dict(vals) for tid, vals in tech_vals.items() if vals}
+    for d in node_vals.values():
+        for tid in d:
+            techs_ov.setdefault(tid, {})
+    nodes_ov = {}
+    for nid, ncfg in nodes.items():
+        for tid in techs_ov:
+            if tid not in (ncfg.get('techs') or {}):
+                continue
+            base_node = ncfg['techs'][tid] if isinstance(ncfg['techs'][tid], dict) else {}
+            own = dict(node_vals.get(nid, {}).get(tid) or {})
+            for param in _USE_PARAMS:   # a tech-level override value must not beat the base node's
+                if param not in own and param in base_node and param in techs_ov[tid]:
+                    own[param] = base_node[param]
+            nodes_ov.setdefault(nid, {'techs': {}})['techs'][tid] = own
+    tables = _scalar_use_tables(techs_ov, nodes_ov, {}, time_start, time_end, config_dir,
+                                csv_suffix=f'__{translate.safe_id(name)}')
+    for key in list(tables):    # a forced demand's base series is the 'demand_<tech>' table
+        dims = tables[key]['add_dims']
+        if key not in base_tables and dims['parameters'] == 'sink_use_equals'                 and f"demand_{dims['techs']}" in base_tables:
+            tables[f"demand_{dims['techs']}"] = tables.pop(key)
+    for key, table in tables.items():
+        base = base_tables.get(key)
+        if base:
+            own = config_dir.parent / table['data']
+            df = pd.read_csv(own, index_col=0)
+            base_df = pd.read_csv(config_dir.parent / base['data'], index_col=0)
+            df = df.combine_first(base_df)[list(dict.fromkeys([*base_df.columns, *df.columns]))]
+            df.index.name = 'timesteps'
+            df.to_csv(own)
+        log(f"  override '{name}': data table {key} {'replaced' if base else 'added'} ({table['data']})")
+    return tables
 
 
 def _is_file_marker(key) -> bool:
@@ -1248,10 +1359,16 @@ def run_model(model_data: dict, work_dir: str, log_fn=None) -> dict:
         time_resolution=model_config_payload.get('timeResolution'),
     )
 
+    # The model doc gets copies: _scalar_use_tables moves scalars into tables there, while
+    # result extraction reads techs_07 (sink_use_max marks an optional sink).
+    techs_doc = {tid: dict(d) for tid, d in techs_07.items()}
+    nodes_doc = copy.deepcopy(nodes)
+    data_tables.update(_scalar_use_tables(techs_doc, nodes_doc, data_tables, time_start, time_end,
+                                          config_dir))
     model_doc = {
         'config': config,
-        'techs': techs_07,
-        'nodes': nodes,
+        'techs': techs_doc,
+        'nodes': nodes_doc,
     }
     if data_tables:
         model_doc['data_tables'] = data_tables
@@ -1259,7 +1376,7 @@ def run_model(model_data: dict, work_dir: str, log_fn=None) -> dict:
         # 0.6's run.cyclic_storage is a per-technology `cyclic_storage` parameter in 0.7
         # (default True); without this, storage ends where it started even when the run says off
         cyclic = bool(model_config_payload['cyclicStorage'])
-        for d in techs_07.values():
+        for d in techs_doc.values():
             if d.get('base_tech') == 'storage':
                 d['cyclic_storage'] = cyclic
 
@@ -1312,6 +1429,8 @@ def run_model(model_data: dict, work_dir: str, log_fn=None) -> dict:
             for name, ov in model_doc['overrides'].items():
                 ov_tables = _override_file_tables(name, ov, data_tables, nodes, config_dir,
                                                   ov_warnings)
+                ov_tables.update(_override_scalar_use_tables(name, ov, data_tables, nodes,
+                                                             time_start, time_end, config_dir))
                 if ov_tables:
                     ov['data_tables'] = ov_tables
             for w in ov_warnings:
