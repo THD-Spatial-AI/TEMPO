@@ -432,6 +432,21 @@ def _extract_coords(loc: dict):
         return None
 
 
+def force_resource_by_tid(technologies: list) -> dict:
+    """{tid: force_resource} for techs that set it. A tech-level force_resource also applies to
+    a resource set per location (Calliope 0.6 merges the location config over the tech)."""
+    return {tech_id(t): (t.get('constraints') or {})['force_resource'] for t in technologies or []
+            if 'force_resource' in (t.get('constraints') or {})}
+
+
+def with_tech_force(constraints, force):
+    """Per-location constraints with the tech's force_resource added when they set a resource
+    and no force_resource of their own."""
+    if force is None or not isinstance(constraints, dict) or 'resource' not in constraints             or 'force_resource' in constraints:
+        return constraints
+    return {**constraints, 'force_resource': force}
+
+
 def build_nodes_07(locations: list, location_tech_assignments: dict,
                    technologies: list, warnings: list) -> dict:
     """0.6 locations → 0.7 nodes (latitude/longitude, techs with translated
@@ -440,6 +455,7 @@ def build_nodes_07(locations: list, location_tech_assignments: dict,
     tech_ref_map = {}
     parent_by_tid = {}
     carrier_by_tid = {}
+    force_by_tid = force_resource_by_tid(technologies)
     for tech in technologies or []:
         tid = tech_id(tech)
         tech_ref_map[tid] = tid
@@ -497,10 +513,15 @@ def build_nodes_07(locations: list, location_tech_assignments: dict,
                     per_loc = loc_techs_direct.get(ref) or loc_techs_direct.get(normalized)
                 if isinstance(per_loc, dict):
                     parent = parent_by_tid.get(tkey, 'supply')
-                    per_constraints = per_loc.get('constraints') if 'constraints' in per_loc else per_loc
-                    resolved[tkey] = translate_constraints(
-                        per_constraints, parent, warnings, f"{loc_id}.{tkey}",
-                        carrier_by_tid.get(tkey)) or None
+                    structured = 'constraints' in per_loc or 'costs' in per_loc
+                    per_constraints = per_loc.get('constraints') if structured else per_loc
+                    per_constraints = with_tech_force(per_constraints, force_by_tid.get(tkey))
+                    resolved[tkey] = {
+                        **translate_constraints(per_constraints, parent, warnings, f"{loc_id}.{tkey}",
+                                                carrier_by_tid.get(tkey)),
+                        **(translate_costs(per_loc.get('costs'), warnings, f"{loc_id}.{tkey}", parent,
+                                           carrier_by_tid.get(tkey)) if structured else {}),
+                    } or None
                     if parent == 'supply_plus' and _has_storage_constraint(per_constraints):
                         resolved[tkey] = dict(resolved[tkey] or {}, include_storage=True)
                 else:
@@ -585,6 +606,10 @@ def build_transmission_techs_07(links: list, techs_07: dict,
             translated = translate_constraints(link_constraints, 'transmission', warnings, link_tech_id)
             translated.pop('__energy_cap_scale__', None)
             entry.update(translated)
+        # Per-link costs (e.g. new lines priced per link). Both 0.6.8 and 0.7 split a link's
+        # cost between its two ends, so the value passes through unchanged.
+        entry.update(translate_costs((link.get('linkConfig') or {}).get('costs'), warnings,
+                                     link_tech_id, 'transmission'))
         out[link_tech_id] = entry
     return out
 
@@ -613,7 +638,8 @@ def _expand_dots(d: dict) -> dict:
 
 
 def translate_override_07(override: dict, parent_by_tid: dict, warnings: list,
-                          override_name: str = '', carrier_by_tid: dict | None = None) -> dict:
+                          override_name: str = '', carrier_by_tid: dict | None = None,
+                          force_by_tid: dict | None = None) -> dict:
     """Translate one 0.6-format override document into 0.7 vocabulary.
 
     Handles the common override shapes: techs.* (essentials/constraints/
@@ -622,6 +648,7 @@ def translate_override_07(override: dict, parent_by_tid: dict, warnings: list,
     """
     src = _expand_dots(override)
     carrier_by_tid = carrier_by_tid or {}
+    force_by_tid = force_by_tid or {}
     out: dict = {}
     label = f"override '{override_name}'" if override_name else 'override'
 
@@ -671,10 +698,17 @@ def translate_override_07(override: dict, parent_by_tid: dict, warnings: list,
         for raw_tid, tdef in (ldef.get('techs') or {}).items():
             tid = safe_id(raw_tid)
             parent = parent_by_tid.get(tid, 'supply')
-            per = tdef.get('constraints') if isinstance(tdef, dict) and 'constraints' in tdef else tdef
+            structured = isinstance(tdef, dict) and ('constraints' in tdef or 'costs' in tdef)
+            per = tdef.get('constraints') if structured else tdef
+            per = with_tech_force(per, force_by_tid.get(tid))
             translated = translate_constraints(per if isinstance(per, dict) else {},
                                                parent, warnings, f"{label}:{ctx_id}.{tid}",
                                                carrier_by_tid.get(tid))
+            if structured:
+                translated.update(translate_costs(tdef.get('costs'), warnings, f"{label}:{ctx_id}.{tid}",
+                                                  parent, carrier_by_tid.get(tid)))
+                if 'exists' in tdef:
+                    translated['active'] = bool(tdef['exists'])
             node_tgt.setdefault('techs', {})[tid] = translated or None
         if 'exists' in ldef:
             node_tgt['active'] = bool(ldef['exists'])

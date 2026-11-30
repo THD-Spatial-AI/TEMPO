@@ -44,6 +44,8 @@
   "equals_params": {
     "energy_cap_equals": ["flow_cap_min", "flow_cap_max"],
     "energy_cap_equals_systemwide": ["flow_cap_min_systemwide", "flow_cap_max_systemwide"],
+    "energy_cap_per_storage_cap_equals": ["flow_cap_per_storage_cap_min", "flow_cap_per_storage_cap_max"],
+    "resource_cap_equals": ["source_cap_min", "source_cap_max"],
     "storage_cap_equals": ["storage_cap_min", "storage_cap_max"],
     "resource_area_equals": ["area_use_min", "area_use_max"],
     "units_equals": ["purchased_units_min", "purchased_units_max"]

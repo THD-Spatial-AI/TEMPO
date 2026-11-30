@@ -1305,7 +1305,8 @@ def run_model(model_data: dict, work_dir: str, log_fn=None) -> dict:
             ov_warnings: list[str] = []
             model_doc['overrides'] = {
                 name: translate.translate_override_07(ov, parent_by_tid, ov_warnings, name,
-                                                      carrier_by_tid)
+                                                      carrier_by_tid,
+                                                      translate.force_resource_by_tid(technologies))
                 for name, ov in overrides.items() if isinstance(ov, dict)
             }
             for name, ov in model_doc['overrides'].items():
