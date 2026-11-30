@@ -497,6 +497,68 @@ def translate_model(model_data: dict) -> tuple[dict, list]:
     return spec, report
 
 
+# 0.6 keys translate_model carries (with the shared helpers it calls). Keys of features that
+# engine_diagnostics already reports (ramping, units, resource area, purchase) are left to it.
+_HANDLED_CONSTRAINTS = {
+    'energy_cap_equals', 'energy_cap_min', 'energy_cap_max', 'energy_cap_scale', 'energy_eff',
+    'lifetime', 'resource', 'resource_unit', 'resource_scale', 'resource_eff', 'parasitic_eff',
+    'force_resource', 'energy_cap_min_use', 'export_carrier', 'export_cap',
+    'storage_cap_equals', 'storage_cap_min', 'storage_cap_max', 'storage_loss', 'carrier_ratios',
+    'energy_cap_per_storage_cap_equals', 'energy_cap_per_storage_cap_min',
+    'energy_cap_per_storage_cap_max', 'charge_rate',
+    'energy_cap_equals_systemwide', 'energy_cap_min_systemwide', 'energy_cap_max_systemwide',
+    'energy_prod', 'energy_con',   # 0.6 flags implied by the tech class
+    'energy_ramping', 'units_max', 'units_min', 'units_equals', 'energy_cap_per_unit',
+    'resource_area_max', 'resource_area_min', 'resource_area_equals', 'resource_area_per_energy_cap',
+}
+_HANDLED_COSTS = {'energy_cap', 'energy_cap_per_distance', 'storage_cap', 'om_annual', 'om_prod',
+                  'om_con', 'interest_rate', 'export', 'purchase', 'resource_area'}
+_SYSTEMWIDE = ('energy_cap_equals_systemwide', 'energy_cap_min_systemwide', 'energy_cap_max_systemwide')
+
+
+def untranslated_keys(model_data: dict) -> list[str]:
+    """"<where>: <what> — dropped" for every 0.6 constraint / cost key at tech, location or link
+    level that translate_model does not carry, so no dropped key is silent."""
+    lines = []
+    techs = {t.get('name'): t for t in (model_data.get('technologies') or []) if t.get('name')}
+    weights = ((model_data.get('metadata') or {}).get('runConfig') or {}).get('objective_cost_class') or {}
+
+    def scan(where, parent, constraints, costs):
+        for key in constraints or {}:
+            if key not in _HANDLED_CONSTRAINTS:
+                lines.append(f"{where}: parameter '{key}' — dropped")
+            elif key in _SYSTEMWIDE and parent == 'transmission':
+                lines.append(f"{where}: parameter '{key}' on a transmission tech — dropped")
+        for cls, vals in (costs or {}).items():
+            if cls != 'monetary':
+                w = weights.get(cls)
+                note = f" (objective weight {w:g})" if isinstance(w, (int, float)) else ''
+                lines.append(f"{where}: cost class '{cls}'{note} — dropped")
+                continue
+            for key in vals or {}:
+                if key not in _HANDLED_COSTS:
+                    lines.append(f"{where}: cost '{key}' — dropped")
+
+    for name, tech in techs.items():
+        parent = str((tech.get('essentials') or {}).get('parent') or tech.get('parent') or '').lower()
+        scan(name, parent, tech.get('constraints'), tech.get('costs'))
+    for loc in model_data.get('locations') or []:
+        lname = loc.get('name') or loc.get('id') or ''
+        for tname, cfg in (loc.get('techs') or {}).items():
+            if isinstance(cfg, dict) and tname in techs:
+                parent = str((techs[tname].get('essentials') or {}).get('parent') or '').lower()
+                for key in cfg:
+                    if key not in ('constraints', 'costs'):
+                        lines.append(f"{lname}.{tname}: '{key}' — dropped")
+                scan(f"{lname}.{tname}", parent, cfg.get('constraints'), cfg.get('costs'))
+    for link in model_data.get('links') or []:
+        cfg = link.get('linkConfig') or {}
+        scan(f"link {link.get('from')}-{link.get('to')}.{link.get('tech')}", 'transmission',
+             {k: v for k, v in (cfg.get('constraints') or {}).items() if k not in _SYSTEMWIDE},
+             cfg.get('costs'))
+    return lines
+
+
 # ---------------------------------------------------------------------------
 # PyPSA network construction (requires pypsa)
 # ---------------------------------------------------------------------------

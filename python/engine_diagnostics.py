@@ -530,6 +530,27 @@ def limitations(a: dict) -> List[dict]:
     return [w for w in a.get("warnings", []) if _is_limitation(w)]
 
 
+def dropped_parameter_issues(engine_label: str, lines: List[str]) -> List[dict]:
+    """Limitations for the 0.6 keys a translation drops. `lines` are the translator's
+    "<tech or loc.tech>: <what> — dropped" messages; one issue per distinct <what>, listing every
+    place it occurs, so no dropped key is silent (it is returned with the run and logged)."""
+    groups: Dict[str, List[str]] = {}
+    for line in lines:
+        where, sep, what = str(line).partition(": ")
+        if not sep:
+            where, what = "", str(line)
+        wheres = groups.setdefault(what, [])
+        if where and where not in wheres:
+            wheres.append(where)
+    issues = []
+    for what, wheres in groups.items():
+        issue = _issue("unsupported_parameter", f"Not translated to {engine_label}: {what}", wheres)
+        if wheres:     # all of them: the run log and the limitations list are where they are found
+            issue["items"] = wheres
+        issues.append(issue)
+    return issues
+
+
 def run_issues(a: dict) -> List[dict]:
     """Problems in the model itself, worst first; returned with every run as `issues`."""
     return (a.get("critical", []) + a.get("errors", [])

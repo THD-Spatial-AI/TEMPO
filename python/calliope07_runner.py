@@ -1342,6 +1342,7 @@ def run_model(model_data: dict, work_dir: str, log_fn=None) -> dict:
 
     for w in warnings:
         log(f"  [translate] {w}")
+    dropped_lines = [w for w in warnings if 'dropped' in w]
 
     # ── Solver options ───────────────────────────────────────────────────
     opt_map = _SOLVER_OPTION_MAP.get(solver, {})
@@ -1435,8 +1436,13 @@ def run_model(model_data: dict, work_dir: str, log_fn=None) -> dict:
                     ov['data_tables'] = ov_tables
             for w in ov_warnings:
                 log(f"  [translate] {w}")
+            dropped_lines += [w for w in ov_warnings if 'dropped' in w]
     if scenarios:
         model_doc['scenarios'] = scenarios  # lists of override names — no renames needed
+    # Every 0.6 key the translation could not carry is a limitation of this run (never silent)
+    dropped = diag.dropped_parameter_issues('Calliope 0.7', dropped_lines)
+    for issue in dropped:
+        log(f"  [limitation] {issue['message']} ({', '.join(issue.get('items') or [])})")
 
     # Named math modules imported from a native 0.7 model (config.init.math_paths
     # + extra_math). Preserved so conditionally-activated math (e.g. baseline
@@ -1563,8 +1569,9 @@ def run_model(model_data: dict, work_dir: str, log_fn=None) -> dict:
     log("Optimisation finished. Extracting results …")
     results = _extract_results(model, techs_07, technologies, model_name, solver,
                                locations=model_data.get('locations') or [])
-    results['limitations'] = diag.limitations(assessment)
+    results['limitations'] = diag.limitations(assessment) + dropped
     results['issues'] = diag.run_issues(assessment)
-    results['fidelity'] = assessment['fidelity']
-    results['translation_report'] = (results.get('translation_report') or []) + diag.assessment_lines(assessment)
+    results['fidelity'] = 'reduced' if dropped else assessment['fidelity']
+    results['translation_report'] = ((results.get('translation_report') or []) + diag.assessment_lines(assessment)
+                                     + [f"[limitation] {i['message']}" for i in dropped])
     return results

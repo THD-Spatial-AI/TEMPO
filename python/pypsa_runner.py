@@ -388,6 +388,10 @@ def run_model(model_data: dict, work_dir: str, log_fn=None) -> dict:
     spec, report = translate.translate_model(model_data)
     for line in report:
         log(f"  [translate] {line}")
+    # Every 0.6 key the translation does not carry is a limitation of this run (never silent)
+    dropped = diag.dropped_parameter_issues('PyPSA', translate.untranslated_keys(model_data))
+    for issue in dropped:
+        log(f"  [limitation] {issue['message']} ({', '.join(issue.get('items') or [])})")
     log(f"  {len(spec['buses'])} buses, {len(spec['generators'])} generators, "
         f"{len(spec['loads'])} loads, {len(spec['stores'])} stores, "
         f"{len(spec['links'])} links, {len(spec['snapshots'])} snapshots")
@@ -432,8 +436,9 @@ def run_model(model_data: dict, work_dir: str, log_fn=None) -> dict:
     results = _extract_results(
         n, spec, model_data.get('technologies') or [],
         model_name, solver, termination, locations=model_data.get('locations') or [])
-    results['translation_report'] = report + diag.assessment_lines(assessment)
-    results['limitations'] = diag.limitations(assessment)
+    results['translation_report'] = (report + diag.assessment_lines(assessment)
+                                     + [f"[limitation] {i['message']}" for i in dropped])
+    results['limitations'] = diag.limitations(assessment) + dropped
     results['issues'] = diag.run_issues(assessment)
-    results['fidelity'] = assessment['fidelity']
+    results['fidelity'] = 'reduced' if dropped else assessment['fidelity']
     return results
