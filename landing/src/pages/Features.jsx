@@ -56,7 +56,7 @@ export default function Features() {
               </p>
               <div className="flex flex-col border-l border-outline-variant/30 pl-8 space-y-2">
                 <span className="text-[0.6875rem] font-bold uppercase tracking-widest text-outline">
-                  v4.2.3 Stable
+                  v4.2.4 Stable
                 </span>
                 <span className="text-[0.6875rem] font-bold uppercase tracking-widest text-outline">
                   Architecture: x64
@@ -75,7 +75,7 @@ export default function Features() {
             <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
               <div>
                 <span className="text-[0.6875rem] font-bold uppercase tracking-[0.3em] text-white/60 mb-4 block">
-                  Releases 4.2.0 to 4.2.3
+                  Releases 4.2.0 to 4.2.4
                 </span>
                 <h2 className="text-[2.75rem] md:text-[3.5rem] font-bold tracking-tighter leading-none">
                   WHAT&rsquo;S NEW IN 4.2
@@ -131,6 +131,18 @@ export default function Features() {
                   tag: 'Time',
                   title: '3-hour steps on three engines',
                   desc: 'A coarser time resolution, such as the res_3H override, now runs on Calliope 0.6.8, Calliope 0.7 and PyPSA. Calliope 0.7 also applies the reserve margin.',
+                },
+                {
+                  icon: 'balance',
+                  tag: 'Engines',
+                  title: 'Same objective on three engines',
+                  desc: 'On Calliope-Italy’s 2050_eff,no_old_techs,res_3H, Calliope 0.7 and PyPSA now match Calliope 0.6.8 to within 4e-7, with the same new capacities. Link costs, storage ratios, fixed resources and system-wide caps are translated, and anything that is not is listed in the run’s limitations. The HiGHS options from the Run page reach both engines, and PyPSA applies scenarios and overrides.',
+                },
+                {
+                  icon: 'receipt_long',
+                  tag: 'Results',
+                  title: 'Revenues, consumption and units',
+                  desc: 'Costs by technology include export and market revenues, so they add up to the objective. Demands, exports and curtailment sit in a consumption block, storage energy capacity is reported, and every result says what its fields hold.',
                 },
                 {
                   icon: 'system_update',

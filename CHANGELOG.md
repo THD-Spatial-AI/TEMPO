@@ -5,6 +5,43 @@ All notable changes to TEMPO are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.2.4] - 2026-11-30
+
+Calliope 0.7 and PyPSA now solve the same problem as Calliope 0.6.8. On Calliope-Italy's scenario `2050_eff,no_old_techs,res_3H` (HiGHS interior point without crossover) their objectives match 0.6.8 to within 2.4e-7 on one week and 3.9e-7 on the full year, with the same new capacities. Before, 0.7 was 8.5% and PyPSA 7.7% below it on the full year, because the translators dropped or rescaled parameters without saying so. The week objectives are in the release notes. Any parameter a translation can't carry is now listed in the run's limitations. Both engines also use the same HiGHS options and tolerances as 0.6.8, including a solver log file, and PyPSA runs scenarios and overrides itself.
+
+### Fixed
+
+- Calliope 0.7 dropped every HiGHS option set on the Run page. `method`, `crossover`, `logFile`, `threads`, `timeLimit`, `mipGap`, `primalTol`, `dualTol` and `optimalityTol` now map to the native HiGHS names. HiGHS also gets the 0.6.8 defaults (`mip_rel_gap` 1e-3, primal and dual feasibility 1e-6, `ipm_optimality_tolerance` 1e-6), and options you set override them.
+- Calliope 0.7 wrote no HiGHS log file, because output was switched off. With `logFile` set, output goes to the file (not the console). The `highs` CLI path now gets every option through an options file, so the CLI and highspy paths behave the same. The run log names the path used and the options HiGHS accepted.
+- PyPSA ignored the HiGHS options. They are now passed to linopy, with the same mapping, defaults and log-file behaviour.
+- PyPSA ignored `scenario` and `override` in the run payload. Scenarios and comma-joined override names are now expanded and applied before translation. This covers `techs.X.exists: false` and `locations.L.techs.X.exists: false` (the tech is removed), tech and location `constraints` and `costs.monetary` (for example a demand switched to another file), `model.subset_time` and the `model.time` resample. Each applied key is logged, and any key that can't be translated is logged as a warning.
+- Calliope 0.7 rejected 0.6 overrides that switch a demand to another file (Calliope-Italy's `2050_eff`: `locations.X.techs.demand_power.constraints.resource: file=demand_2050_eff.csv`) with 6 validation errors on `__resource_file__`. The file is now turned into a data table that replaces the base model's demand table while the override is active. Nodes the override leaves alone keep their base series.
+- Calliope 0.7 rejected overrides that name a tech by a name that isn't a valid 0.7 id (`techs.oil_&_other.exists: false` in `no_old_techs`). Override tech names now get the same id as the base model's techs (`oil_other`), so the switch reaches the tech.
+- PyPSA declared models with existing storage infeasible. A storage tech with a fixed capacity and an efficiency (Calliope-Italy's pumped hydro: 1356000 kW, 0.87) becomes two links tied by charge = 0.87 × discharge. linopy's default LP file writes the fixed capacities with 12 significant digits, so the tie missed HiGHS's tolerance. PyPSA now passes the model to HiGHS directly (`io_api='direct'`).
+- Calliope 0.7 dropped per-link costs (`linkConfig.costs`), so new transmission was free: Calliope-Italy's 11 `inter_zonal_new` links (450 to 1660 EUR/kW) were all built to their limit. Link costs now reach the link, with the same per-end split as 0.6.8.
+- Calliope 0.7 had no mapping for `energy_cap_per_storage_cap_equals`, so storage with a fixed power/energy ratio (Calliope-Italy's `phs_new`, 100 h) got unlimited free storage. It now maps to `flow_cap_per_storage_cap_min` and `_max`.
+- Calliope 0.7 did not scale constant resources to the time resolution. A 0.6 resource is energy per timestep, so at 3H it is 3 times the hourly value, but 0.7 kept the hourly value for sinks: exports, curtailment and markets were capped at a third. Constant resources are now written as hourly series, which 0.7 sums when it resamples, as 0.6.8 does. This also applies to constant resources set by an override.
+- Calliope 0.7 ignored a tech's `force_resource: true` when the resource was set per location (Calliope-Italy's PV and wind), so production was capped instead of fixed. The tech's setting now applies unless the location sets its own.
+- Calliope 0.7 dropped `resource_cap_equals` (now `source_cap_min` and `_max`) and per-location costs (now translated like tech costs).
+- PyPSA ignored `energy_cap_max_systemwide` (and `_min` and `_equals`): Calliope-Italy's 4 GW systemwide cap on `biogas_new` became six 4 GW caps. The tech's total output capacity is now constrained.
+- PyPSA ignored the storage power/energy ratios (`energy_cap_per_storage_cap_equals`, `_min`, `_max`, `charge_rate`), so `phs_new` storage was unlimited and free and batteries had no minimum duration. They are now constraints on the discharge capacity and the store.
+- Calliope 0.7 and PyPSA dropped parameters silently. Every 0.6 constraint, cost or cost class a translation does not carry, at tech, location, link or override level, is now in the run's `limitations` and in the run log, with the techs and locations it applies to.
+- `costs_by_tech` left out negative costs (export and market revenues), so it summed to more than the objective. They are now included on every engine.
+- PyPSA reported export and curtailment consumption as negative `generation`; Calliope reported none. On Calliope 0.6.8, Calliope 0.7 and PyPSA, demand techs (demands and optional sinks) are now in a separate `consumption` block, and `generation` holds production only.
+- Link costs and parents were named differently by engine (`inter_zonal:r4` on 0.6.8, per-link ids on 0.7). `costs_by_tech`, `costs_by_location`, `tech_parents` and `tech_metadata` now use the tech name on every engine; transmission capacities stay `loc::tech:remote`.
+- AdOpT-NET0 could not be installed. The install never finished, because its check read `adopt_net0.__version__`, which the package doesn't have. The install was also unpinned: it pulled tsam 4, which no longer has the `tsam.timeseriesaggregation` module adopt_net0 0.1.10 imports, so every run failed with "adopt_net0 package not found". The engine now installs a tested stack (adopt_net0 0.1.10, tsam 2.3.9, pandas 2.3.3, pyomo 6.11.0). Its check imports the module that broke. An existing AdOpT-NET0 environment with other versions is corrected when the service starts.
+
+### Added
+
+- `storage_capacities` (storage energy capacity per location and tech) in the results of Calliope 0.6.8, Calliope 0.7 and PyPSA.
+- `units` in every engine's results: what each field holds, and `timestep_hours`. `dispatch`, `demand_timeseries` and `transmission_flow` are energy per timestep, so a 3-hour step holds 3 times the power.
+- `scripts/audit_inputs.py`: a build-only audit that builds a model on Calliope 0.6.8 and 0.7, stops before the solve and compares every model input per location and tech with the Calliope 0.7 model and with the PyPSA network (including the constraints PyPSA adds at solve time). It passes when there is no difference.
+- `scripts/release_gate.py`: the release test for engine changes. It runs the audit, then solves each payload on Calliope 0.6.8, 0.7 and PyPSA and requires every run optimal, the same number of timesteps, and objectives within 1e-5 of 0.6.8.
+
+### Changed
+
+- `build/installer.nsh` is now version-controlled. It decides whether an update keeps your models. The 4.2.2 installer was built from an older, untracked copy of this script, which most likely explains why installing 4.2.3 emptied the model store. Since 4.2.3, an update or reinstall over an existing install keeps `%APPDATA%\TEMPO`.
+
 ## [4.2.3] - 2026-11-23
 
 Calliope 0.7 runs models whose overrides mix tech switches with a time resolution, PyPSA installs a dependency stack that gives the right objective, and updating from inside TEMPO no longer repeats the setup.
@@ -447,6 +484,7 @@ Initial public release.
 - Timeseries editor, override/scenario engine, and SPORES mode.
 - H₂ and CCS plant simulation services.
 
+[4.2.4]: https://github.com/THD-Spatial-AI/TEMPO/releases/tag/Release_V4.2.4
 [4.2.3]: https://github.com/THD-Spatial-AI/TEMPO/releases/tag/Release_V4.2.3
 [4.2.2]: https://github.com/THD-Spatial-AI/TEMPO/releases/tag/Release_V4.2.2
 [4.2.1]: https://github.com/THD-Spatial-AI/TEMPO/releases/tag/Release_V4.2.1
