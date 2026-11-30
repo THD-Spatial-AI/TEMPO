@@ -21,7 +21,9 @@ node_modules/
 dist/
 dist-ssr/
 *.local
-build/
+build/*
+# The NSIS script decides whether an update keeps user data: keep it versioned.
+!build/installer.nsh
 
 # Editor directories and files
 .vscode/*
