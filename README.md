@@ -1,121 +1,99 @@
-# TEMPO — Tool for Energy Model Planning and Optimization
+# TEMPO: Tool for Energy Model Planning and Optimization
 
 [![Docs](https://img.shields.io/badge/docs-MkDocs-blue)](https://thd-spatial-ai.github.io/TEMPO/)
 [![GitHub Release](https://img.shields.io/github/v/release/THD-Spatial-AI/TEMPO)](https://github.com/THD-Spatial-AI/TEMPO/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![GitHub Discussions](https://img.shields.io/github/discussions/THD-Spatial-AI/TEMPO)](https://github.com/THD-Spatial-AI/TEMPO/discussions)
 
+TEMPO is a desktop app for building energy system models on a map, solving them with one of five optimisation engines, and reading the results. It is developed at [TH Deggendorf](https://www.th-deg.de).
 
+To use the app, download the installer from [GitHub Releases](https://github.com/THD-Spatial-AI/TEMPO/releases/latest):
 
-Desktop and web application for building, running, and visualizing Calliope energy system models. Built with React + Go + Python + Electron at [TH Deggendorf](https://www.th-deg.de).
+- Windows: `TEMPO Setup x.y.z.exe`
+- Linux: `TEMPO-x.y.z.AppImage` or `tempo_x.y.z_amd64.deb`
 
-> **Just want the app?** Download the installer from the project website or directly from [GitHub Releases](https://github.com/THD-Spatial-AI/TEMPO/releases):
-> - **Windows** → `TEMPO-Setup-x.x.x.exe`
-> - **Linux** → `TEMPO-x.x.x.AppImage`
+On first start, a setup screen installs Python and the engines you pick. Installed copies update themselves from GitHub Releases.
 
----
+## What you can do with it
 
-## What it does
+- Draw locations and links on a map, or search a place name and let TEMPO build a zonal model from the OpenStreetMap grid of that area.
+- Estimate substation demand from gridded consumption data, and calculate PV and wind profiles from ERA5 weather.
+- Pick technologies from the [opentech-db](https://otdb.th-deg.de) catalogue and set their parameters once for every engine.
+- Run the same model on Calliope 0.6.8, Calliope 0.7, PyPSA, OSeMOSYS or AdOpT-NET0. Each engine returns the same result format.
+- Build year-by-year scenarios in Scenario Studio, run SPORES (near-optimal alternatives), or send runs to a remote MEME server.
+- Compare runs, export maps, charts and CSV data, and ask an LLM of your choice to explain a run (Model Advisor, bring your own key).
+- Import and export Calliope 0.6 and 0.7 YAML, PyPSA, OSeMOSYS (otoole) and AdOpT-NET0 archives.
 
-- Build multi-node energy system models visually on a map (MapLibre GL / Deck.gl)
-- Configure technologies from a built-in library (renewable, conventional, storage, H₂, CCS)
-- Run Calliope optimizations and stream solver logs in real time
-- Import locations/links from CSV; export full models as Calliope YAML or ZIP
-- Optionally load pre-processed OSM power infrastructure via GeoServer (PostGIS)
+## Engines
 
----
+| Engine | Default solver | Service port |
+|---|---|---|
+| Calliope 0.6.8 (always installed) | HiGHS | 5000 |
+| Calliope 0.7 | HiGHS | 5002 |
+| PyPSA 0.35 | HiGHS | 5003 |
+| OSeMOSYS (otoole + GLPK) | GLPK | 5004 |
+| AdOpT-NET0 | HiGHS | 5001 |
 
-## Installation (development)
+Ports are defaults. TEMPO picks a free port at startup if one is taken.
 
-**Prerequisites:** Node.js ≥ 16, Go ≥ 1.21, Python 3.9–3.11 (Calliope 0.6.8 constraint)
+## Running from source
 
-### Quick install (Makefile)
-
-```bash
-make install          # npm deps + Go binary + all Python venvs
-make dev              # start Vite dev server + Go backend
-```
-
-Individual venv targets: `make venv-calliope`, `make venv-pypsa`, `make venv-osemosys`, etc.  
-See `make help` for the full list.
-
-### Manual steps
-
-### 1. Frontend
+Prerequisites: Node.js 22, Go 1.26, Git. The engines need Python 3.11 (Calliope 0.6.8) and Python 3.12 (the other engines). Docker is optional.
 
 ```bash
+git clone https://github.com/THD-Spatial-AI/TEMPO.git
+cd TEMPO
 npm install
-npm run dev          # → http://localhost:5173
+npm run build:go        # Windows: backend-go/backend.exe
+npm run dev:electron    # Vite on :5173 + Electron
 ```
 
-### 2. Go backend
+On Linux or macOS, build the backend with `cd backend-go && go build -o backend .` instead.
+
+Electron starts the Go backend and the engine services itself. If an engine is missing, the setup screen offers to install it into `%APPDATA%\TEMPO`.
+
+With `make` available (Linux, macOS, or Git Bash on Windows):
 
 ```bash
-cd backend-go
-go run .             # → http://localhost:8082
+make help               # list targets
+make install            # Node/Go deps, backend, Docker images
+make dev                # Vite + Electron
+make install-native     # same, with native Python venvs instead of Docker
 ```
 
-### 3. Calliope runner service
+Run the tests:
 
 ```bash
-# Option A – local
-uvicorn python.calliope_service:app --host 0.0.0.0 --port 5000
-
-# Option B – Docker
-docker compose up calliope-runner
+npm test                                  # JS (vitest)
+python -m pytest python/tests -q          # Python, needs the matching engine venv for some tests
+python scripts/verify_engines.py --auto   # cross-engine comparison on the reference models
 ```
 
-### 4. Desktop (Electron)
+## Building installers
 
 ```bash
-npm run dev:electron     # starts Vite + Electron together
+npm run dist            # Windows  -> release/TEMPO Setup x.y.z.exe
+npm run dist:linux      # Linux    -> release/TEMPO-x.y.z.AppImage
+npm run dist:all        # both
 ```
 
----
-
-## Building a release
-
-```bash
-npm run dist            # Windows  → release/TEMPO-Setup-x.x.x.exe
-npm run dist:linux       # Linux    → release/TEMPO-x.x.x.AppImage
-npm run dist:all         # both
-```
-
----
-
-## GeoServer (optional)
-
-Provides cached OSM power infrastructure layers. Without it, the app falls back to the Overpass API automatically.
-
-```powershell
-# Start containers (PostGIS + GeoServer)
-.\scripts\setup_geoserver_docker.ps1
-
-# Load a region
-.\scripts\setup_geoserver_docker.ps1 -LoadRegion "Europe/Germany/Bayern"
-```
-
-GeoServer web UI: `http://localhost:8080/geoserver/web` (admin / geoserver)
-
----
+Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds and publishes both. See [Building the Desktop App](docs/development/building.md) for the release rules the in-app updater depends on.
 
 ## Stack
 
 | Layer | Technology |
 |---|---|
-| Frontend | React 19, Vite, Tailwind CSS, MapLibre GL, Deck.gl |
-| Backend | Go + Gin, SQLite (port 8082) |
-| Runner | Python 3, FastAPI, Calliope 0.7 (port 5000) |
-| Desktop | Electron + electron-builder |
-| Map data | OpenStreetMap via GeoServer/PostGIS or Overpass API |
+| Desktop shell | Electron 40, electron-builder |
+| Frontend | React 19, Vite 7, Tailwind CSS, MUI, MapLibre GL 6, Deck.gl 9 |
+| Backend | Go + Gin, SQLite (`modernc.org/sqlite`), port 8082 |
+| Engine services | Python, FastAPI, one virtual environment per engine |
+| Map data | OpenStreetMap through Overpass and Nominatim; optional GeoServer + PostGIS |
 
----
+## Documentation
 
-## Links
+- User and developer guide: [`docs/`](docs/index.md), published at <https://thd-spatial-ai.github.io/TEMPO/>. Run `mkdocs serve` to read it locally.
+- Architecture (arc42, LaTeX): [`documentation/`](documentation/).
+- Release history: [`CHANGELOG.md`](CHANGELOG.md).
+- Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
-- Project website & download: [https://github.com/THD-Spatial-AI/TEMPO](https://github.com/THD-Spatial-AI/TEMPO)
-- Documentation: `docs/` (run `mkdocs serve` to browse locally)
-- Architecture: `documentation/` (arc42 LaTeX)
-- Full setup guide for a new machine: [SETUP_NEW_COMPUTER.md](SETUP_NEW_COMPUTER.md)
-- Contact: ricardo.miranda-castillo@th-deg-de
-
+Contact: ricardo.miranda-castillo@th-deg.de

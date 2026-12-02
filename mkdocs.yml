@@ -1,13 +1,13 @@
 # Project information
 site_name: TEMPO
-site_author: THD-Spatial Group — Deggendorf Institute of Technology
+site_author: BigGeoData & Spatial AI, Deggendorf Institute of Technology
 site_description: >-
-  Desktop application for building, running, and visualizing Calliope energy system models.
-site_url: https://THD-Spatial.github.io/TEMPO
+  Desktop app for building energy system models on a map and solving them with Calliope, PyPSA, OSeMOSYS or AdOpT-NET0.
+site_url: https://thd-spatial-ai.github.io/TEMPO/
 
 # Repository
-repo_name: THD-Spatial/TEMPO
-repo_url: https://github.com/THD-Spatial/TEMPO
+repo_name: THD-Spatial-AI/TEMPO
+repo_url: https://github.com/THD-Spatial-AI/TEMPO
 edit_uri: edit/main/docs/
 
 # Theme configuration
@@ -152,4 +152,4 @@ nav:
 
 # Copyright
 copyright: |
-  &copy; 2026 <a href="https://github.com/THD-Spatial" target="_blank" rel="noopener">BigGeoData & Spatial AI, Technische Hochschule Deggendorf</a>
+  &copy; 2026 <a href="https://github.com/THD-Spatial-AI" target="_blank" rel="noopener">BigGeoData & Spatial AI, Technische Hochschule Deggendorf</a>
