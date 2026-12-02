@@ -1,73 +1,60 @@
 # TEMPO
 
-**TEMPO** is a desktop application developed at the [Deggendorf Institute of Technology](https://www.th-deg.de) that makes it easy to build, run, and visualize [Calliope](https://callio.pe/) energy system optimization models — without writing YAML by hand.
+TEMPO is a desktop app, developed at the [Deggendorf Institute of Technology](https://www.th-deg.de), for building energy system models on a map and solving them without writing model files by hand. One model runs on five engines: Calliope 0.6.8, Calliope 0.7, PyPSA, OSeMOSYS and AdOpT-NET0.
+
+This site covers TEMPO 4.2.
 
 ---
 
-## What it does
+## The workflow
 
-TEMPO takes you through the entire modelling workflow in one place:
-
-1. **Define your energy system** — add locations, transmission links, and technologies using form-based screens.
-2. **Visualize it on a map** — see your model topology overlaid on real geographic data, including OpenStreetMap power infrastructure (substations, power plants, transmission lines).
-3. **Run the optimizer** — submit the model to the Calliope solver and watch the log stream live.
-4. **Inspect results** — explore the optimization output in the built-in results view.
-5. **Export** — download a fully Calliope-compliant YAML package ready for independent use on the command line.
-
----
-
-## Key features
-
-| Feature | Description |
-|---|---|
-| Interactive map | MapLibre GL + Deck.gl rendering of model topology and real OSM infrastructure |
-| Technology library | Pre-built YAML templates for solar, wind, storage, hydrogen, conventional, and transmission technologies |
-| Bulk import | Import locations and links from CSV in one step |
-| Live solver log | Real-time log output from the Calliope Python process |
-| Multi-model management | Create, switch between, and compare multiple models and scenarios |
-| YAML / ZIP export | Export clean, Calliope-ready files at any time |
-| GeoServer integration | Optional vector tile layers from a local GeoServer instance |
+1. **Build the model.** Draw locations and links in **Creation**, or search a place and let the [Study Area](user-guide/study-area.md) tool build a zonal model from the OpenStreetMap grid. Add technologies from the Tech Library.
+2. **Add data.** Estimate [substation demand](user-guide/demand-profiles.md), calculate [PV and wind profiles](user-guide/tech-profiles.md), or upload your own [time series](user-guide/time-series.md).
+3. **Run it.** Pick an engine on the [Run](user-guide/running-optimization.md) page. The model check lists problems before the solver sees them, and the log streams while it solves.
+4. **Explore variants.** Build year-by-year scenarios in [Scenario Studio](user-guide/scenario-studio.md), or generate near-optimal alternatives with [SPORES](user-guide/spores.md).
+5. **Read the results.** Charts, maps and costs in [Results](user-guide/results.md), side-by-side [comparison](user-guide/comparing-exporting.md), and an optional LLM report from [Model Advisor](user-guide/model-advisor.md).
+6. **Take it elsewhere.** [Export](user-guide/import-export.md) the model as Calliope YAML or as a PyPSA, OSeMOSYS or AdOpT-NET0 archive, and export results as CSV, PNG and SVG.
 
 ---
 
-## Architecture overview
+## How it is built
 
 ```
-┌─────────────────────┐    HTTP (localhost:8082)    ┌──────────────────┐
-│  React 19 frontend  │ ─────────────────────────▶  │   Go REST API    │
-│  (Vite + MapLibre)  │                             │   + SQLite DB    │
-└─────────────────────┘                             └──────────────────┘
-          │                                                  │
-     Electron shell                                  spawns Python
-     (desktop app)                                   calliope_runner.py
+ Electron main process
+   ├── Go backend (Gin + SQLite)          :8082   models, run history, OSM proxy
+   ├── Calliope 0.6.8 service (FastAPI)   :5000
+   ├── Calliope 0.7 service               :5002
+   ├── AdOpT-NET0 service                 :5001   optional engines and tools,
+   ├── PyPSA service                      :5003   each in its own Python venv
+   ├── OSeMOSYS service                   :5004
+   ├── Renewables profiles service        :5005
+   └── Demand estimation service          :5006
+ Renderer: React 19 + Vite + MapLibre GL + Deck.gl
 ```
 
-- **Frontend**: React 19 · Vite · Tailwind CSS · MapLibre GL · Deck.gl · MUI
-- **Backend**: Go · Gin · SQLite
-- **Desktop**: Electron + NSIS installer (Windows)
-- **Solver runner**: Python · Calliope 0.7
+Ports are defaults; TEMPO moves a service to a free port if its default is taken. The renderer talks to the backend over HTTP and to the engine services directly, using the URLs the main process hands it. See [Project Structure](development/project-structure.md) for details.
 
 ---
 
-## Quick navigation
+## Start here
 
 <div class="grid cards" markdown>
 
-- :material-download: **[Installation](getting-started/installation.md)**  
-  Install on Windows using the desktop installer or run in dev mode.
+- **[Installation](getting-started/installation.md)**
+  Install TEMPO on Windows or Linux and set up the engines.
 
-- :material-rocket-launch: **[Quick Start](getting-started/quick-start.md)**  
-  Build and run your first energy model in minutes.
+- **[Quick Start](getting-started/quick-start.md)**
+  Draw a two-location model and solve it.
 
-- :material-map: **[Map Interface](map/map-interface.md)**  
-  Explore the geographic view and OSM infrastructure layers.
+- **[Study Area](user-guide/study-area.md)**
+  Build a model from a place name.
 
-- :material-code-braces: **[Development Setup](development/setup.md)**  
-  Set up the full development environment.
+- **[Development Setup](development/setup.md)**
+  Run TEMPO from source.
 
 </div>
 
 ---
 
-!!! info "Calliope documentation"
-    This documentation covers the TEMPO application. For the underlying Calliope framework, see the [official Calliope documentation](https://callio.pe/docs/).
+!!! info "Engine documentation"
+    These pages cover TEMPO. For the modelling frameworks themselves, see the documentation of [Calliope](https://calliope.readthedocs.io/), [PyPSA](https://pypsa.readthedocs.io/), [OSeMOSYS](https://osemosys.readthedocs.io/) and [AdOpT-NET0](https://adopt-net0.readthedocs.io/).

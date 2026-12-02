@@ -1,68 +1,72 @@
 # Configuration
 
-Most of the application configuration lives in the **Settings** screen, accessible from the sidebar at any time.
+TEMPO works without configuration. The settings below live in **Settings**, which you open from the bottom of the sidebar.
 
 ---
 
-## Backend connection
+## General
 
-The Go backend starts automatically when you launch the desktop application and listens on `localhost:8082`. This port is not configurable in the desktop build. In development mode you can pass `--port` to the backend binary.
-
-The Settings screen shows a live indicator of the backend connection status. If the backend fails to start (e.g. port already in use), the application shows an error on the setup screen.
-
----
-
-## Python environment
-
-The Settings screen exposes the Python / conda configuration:
-
-| Setting | Description |
+| Setting | What it does |
 |---|---|
-| **Conda executable** | Full path to `conda.exe`. Auto-detected on startup. |
-| **Environment** | The conda environment to activate when spawning the Calliope runner. |
-| **Python executable** | Resolved automatically from the selected environment. |
-
-Changes take effect immediately for the next solver run. No restart is needed.
+| **Default view** | The page TEMPO opens on: Dashboard, Models, Creation, Map View, Run or Results. Takes effect at the next start |
+| **Auto-save** | Saves model changes 1.5 s after you stop editing. When off, save with `Ctrl+S`; TEMPO still asks before you leave unsaved changes |
+| **Check for updates automatically** | Asks GitHub for a newer release at startup and every 6 hours |
 
 ---
 
-## GeoServer (optional)
+## Optimization Engines
 
-If you have a local GeoServer instance serving pre-processed OSM vector layers, configure its URL here:
+One panel per engine (Calliope 0.6.8, Calliope 0.7, PyPSA, OSeMOSYS, AdOpT-NET0). Each panel shows whether the engine's Python environment and service are working, and lets you install, repair or remove it.
 
-| Setting | Default | Description |
-|---|---|---|
-| **GeoServer URL** | *(empty)* | Base URL, e.g. `http://localhost:8080/geoserver`. |
-| **Workspace** | `osm` | GeoServer workspace that contains the OSM layers. |
-
-Leave these empty if you are not using GeoServer. The application falls back to the live Overpass API for OSM infrastructure data.
-
-See [GeoServer Setup](../map/geoserver.md) for instructions on how to set up the local stack.
+The **Components** list in the same section installs and removes engines, solvers (CBC, GLPK) and tools (OSM region tools, Demand estimation, Renewables profiles, PostGIS + GeoServer). See [Installation](installation.md#2-first-start-the-setup-screen).
 
 ---
 
-## Map tile provider
+## Remote Execution
 
-The map background uses OpenStreetMap raster tiles by default. The tile URL template can be changed in Settings if you have access to a different tile provider or want to use a local tile server:
-
-```
-https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png
-```
+Connects TEMPO to a MEME server, so runs can be solved on another machine. See [Remote Runs](../user-guide/remote-runs.md).
 
 ---
 
-## Application data location
+## Model Advisor
 
-All application data is stored in the Electron user-data directory:
+Chooses the LLM provider, model and API key for the Model Advisor tab in Results. See [Model Advisor](../user-guide/model-advisor.md).
 
-| File/Folder | Path (Windows) |
+---
+
+## Privacy & Data
+
+TEMPO stores model data on this computer only. It contacts GitHub to look for updates and sends no model data there. Model Advisor and remote runs are the only features that send model data elsewhere, and only when you use them.
+
+**Clear all data** deletes every model, export and the privacy consent record. It cannot be undone.
+
+---
+
+## About
+
+Shows the TEMPO version and the installed engines, and has a **Check for updates** button.
+
+---
+
+## Ports
+
+Every service has a default port. If the port is taken at startup, for example by another Docker project, TEMPO picks the next free one and tells the renderer where each service is. You never need to set a port by hand.
+
+| Service | Default port |
 |---|---|
-| Model database | `%AppData%\TEMPO\calliope.db` |
-| Settings | `%AppData%\TEMPO\config.json` |
-| Installed Miniconda (if used) | `%AppData%\TEMPO\miniconda3\` |
+| Go backend | 8082 |
+| Calliope 0.6.8 | 5000 |
+| AdOpT-NET0 | 5001 |
+| Calliope 0.7 | 5002 |
+| PyPSA | 5003 |
+| OSeMOSYS | 5004 |
+| Renewables profiles | 5005 |
+| Demand estimation | 5006 |
+| GeoServer | 8081 |
+| PostGIS | 5432 |
 
 ---
 
-## Resetting the configuration
+## Technology catalogue
 
-To reset to defaults, delete `config.json` from the user-data directory and restart the application. The model database is not affected.
+The Tech Library reads technologies from the public [opentech-db](https://otdb.th-deg.de) catalogue through the Go backend. To use another instance, set the environment variable `TEMPO_TECH_UPSTREAM_URL` before starting TEMPO. When the catalogue cannot be reached, TEMPO falls back to its built-in list.
