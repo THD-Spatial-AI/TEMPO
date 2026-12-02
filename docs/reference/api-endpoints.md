@@ -1,287 +1,89 @@
-# Backend API Reference
+# Backend API
 
-The Go backend exposes a REST API on `localhost:8082`. All endpoints are under the `/api` prefix. The frontend communicates exclusively through this API; direct calls from external tools are also supported.
+The Go backend serves a small REST API. Routes are defined in `backend-go/internal/api/server.go`.
 
----
+- **Base URL:** `http://localhost:8082/api` by default. The port can change at startup; in the app, get the real URL from `window.electronAPI.getBackendURL()`. In browser development, Vite proxies `/api` and `/tech`.
+- **Format:** JSON in and out.
+- **CORS:** only the Electron origin (`null`) and the Vite dev server (`localhost:5173`, `5174`) are allowed.
+- **Auth:** none. The backend binds to every network interface (`router.Run(":" + port)`), so keep the port closed in the firewall on shared networks. The strict CORS policy only stops browsers, not other clients.
+- **Body limit:** model payloads may be up to 256 MB, because models carry their time series as CSV text.
 
-## Base URL
-
-```
-http://localhost:8082/api
-```
-
-All responses are JSON. All request bodies must be `Content-Type: application/json`.
+Engine runs do not go through this API. The renderer calls the engine services directly (see [Codebase Reference](codebase-reference.md#running-a-model)).
 
 ---
 
 ## Health
 
-### `GET /api/health`
-
-Returns the backend status.
-
-**Response**
-```json
-{ "status": "ok" }
-```
+| Method | Path | Returns |
+|---|---|---|
+| GET | `/api/health` | `{"status": "ok"}` |
 
 ---
 
 ## Models
 
-### `GET /api/models`
+Models are stored as JSON blobs in SQLite.
 
-List all saved models.
+| Method | Path | Body | Returns |
+|---|---|---|---|
+| GET | `/api/models` | | Array of models |
+| POST | `/api/models` | Model JSON object | `201 {"id": "12", "name": "..."}` |
+| GET | `/api/models/:id` | | The model JSON |
+| PUT | `/api/models/:id` | Model JSON object (full replacement) | `{"id": "12", "name": "..."}` |
+| DELETE | `/api/models/:id` | | `{"message": "Model deleted"}` |
 
-**Response**
-```json
-[
-  {
-    "id": "3f7b...",
-    "name": "My First Model",
-    "description": "Quick test model",
-    "created_at": "2026-03-01T10:00:00Z",
-    "updated_at": "2026-03-02T14:30:00Z"
-  }
-]
-```
+Ids are integers sent as strings. An empty body or a body that is not a JSON object returns `400`.
 
 ---
 
-### `POST /api/models`
+## Completed runs
 
-Create a new model. The body is the full model JSON from the frontend.
+The run history shown on the Run page. The renderer saves each finished run here.
 
-**Request body**: any JSON object — the full frontend model state is stored as-is.
-
-**Response**
-```json
-{ "id": "3f7b..." }
-```
-
----
-
-### `GET /api/models/:id`
-
-Retrieve a single model by ID.
-
-**Response**: the full model JSON as saved.
+| Method | Path | Body | Returns |
+|---|---|---|---|
+| POST | `/api/completed-runs` | Run object (id, model, status, result, log) | `201 {"id": "..."}` |
+| GET | `/api/completed-runs` | | Array of runs |
+| DELETE | `/api/completed-runs/:id` | | `{"message": "deleted"}` |
 
 ---
 
-### `PUT /api/models/:id`
+## Jobs (legacy)
 
-Update an existing model. Full replacement — the entire model JSON is overwritten.
+The first versions of TEMPO ran Calliope through the backend. These routes remain, but the app no longer uses them for runs.
 
-**Response**
-```json
-{ "status": "updated" }
-```
-
----
-
-### `DELETE /api/models/:id`
-
-Delete a model and all associated jobs.
-
-**Response**
-```json
-{ "status": "deleted" }
-```
-
----
-
-## Jobs (solver runs)
-
-### `POST /api/models/:id/run`
-
-Submit a model to the Calliope solver. Creates a new job.
-
-**Optional body**
-```json
-{ "scenario": "high_carbon_price" }
-```
-
-**Response**
-```json
-{ "job_id": "a1b2c3..." }
-```
-
----
-
-### `GET /api/jobs/:id`
-
-Get the status of a job.
-
-**Response**
-```json
-{
-  "id": "a1b2c3...",
-  "model_id": "3f7b...",
-  "status": "running",   // "pending" | "running" | "completed" | "failed"
-  "created_at": "...",
-  "finished_at": null
-}
-```
-
----
-
-### `GET /api/jobs/:id/results`
-
-Retrieve the optimization results for a completed job.
-
-**Response**: the full results JSON as written by `calliope_runner.py`. Only available when `status == "completed"`.
-
----
-
-## OSM / Geographic data
-
-### `GET /api/osm/:layer`
-
-Fetch OSM features as GeoJSON.
-
-**Path parameter**: `layer` — one of:
-
-| Value | GeoServer table | Geometry |
+| Method | Path | Returns |
 |---|---|---|
-| `substations` | `osm:osm_substations` | Point |
-| `power_plants` | `osm:osm_power_plants` | Point |
-| `power_lines` | `osm:osm_power_lines` | LineString |
-| `communes` | `osm:osm_communes` | Polygon |
-| `districts` | `osm:osm_districts` | Polygon |
-
-**Query parameters**:
-
-| Parameter | Description |
-|---|---|
-| `bbox` | Bounding box as `minLon,minLat,maxLon,maxLat` |
-| `region` | GeoServer region path, e.g. `europe/germany/bavaria` |
-
-When GeoServer is unavailable, the backend automatically falls back to the public Overpass API.
-
-**Response**: GeoJSON `FeatureCollection`.
+| POST | `/api/models/:id/run` | A job record |
+| GET | `/api/jobs/:id` | Job status |
+| GET | `/api/jobs/:id/results` | Job results |
 
 ---
 
-### `GET /api/osm/layers`
+## OpenStreetMap
 
-List available OSM layer names.
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/overpass/query` | Runs an Overpass QL query. Body: `{"query": "<overpass ql>"}`. Used for mirrors that don't allow browser requests |
+| GET | `/api/overpass/power` | Power features in a box. Query: `kind` (`lines`, `substations`, `plants`), `bbox` (`minLon,minLat,maxLon,maxLat`), optional `min_voltage`. Cached for 10 minutes |
+| GET | `/api/geocode?q=<place>` | Nominatim search |
+| GET | `/api/osm/:layer` | A layer from the local GeoServer, as GeoJSON |
+| GET | `/api/osm/layers` | Available GeoServer layers |
+| GET | `/api/osm/regions` | Regions loaded into PostGIS |
+| GET | `/api/osm/regions-db` | The Geofabrik region index |
+| POST | `/api/osm/download` | Starts the OSM pipeline for a region (legacy, see [GeoServer Setup](../map/geoserver.md)) |
 
----
-
-### `GET /api/osm/regions`
-
-List geographic regions currently loaded into PostGIS/GeoServer.
-
-**Response**
-```json
-["europe/germany/bavaria", "europe/france"]
-```
-
----
-
-### `GET /api/osm/regions-db`
-
-Return the full Geofabrik regions metadata database (used by the region selection wizard).
-
-**Response**: JSON array of `{ name, path, url, parent }` objects covering all downloadable regions.
+`/api/osm/*` needs the optional GeoServer stack.
 
 ---
 
-### `POST /api/osm/download`
+## Technology catalogue proxy
 
-Trigger a background OSM region download and PostGIS import.
+These routes sit outside `/api`. They forward requests to the opentech-db catalogue, so the renderer avoids CORS.
 
-**Request body**
-```json
-{
-  "region": "europe/germany/bavaria",
-  "continent": "europe",
-  "country": "germany"
-}
-```
+| Method | Path | Forwards to |
+|---|---|---|
+| GET | `/tech/health` | Catalogue health |
+| any | `/tech/api/v1/*path` | `<upstream>/api/v1/*path`, query string included, request body up to 4 MB |
 
-**Response**
-```json
-{ "job_id": "osm-dl-xyz...", "status": "started" }
-```
-
----
-
-### `GET /api/geocode`
-
-Resolve a place name to coordinates using Nominatim.
-
-**Query parameter**: `q` — place name string.
-
-**Response**
-```json
-{
-  "lat": 48.83,
-  "lon": 12.95,
-  "display_name": "Deggendorf, Bavaria, Germany",
-  "bbox": [12.8, 48.7, 13.1, 48.95]
-}
-```
-
----
-
-## Completed runs (persistent history)
-
-These endpoints persist the results of completed solver runs so they can be browsed after the job record is cleaned up.
-
-### `POST /api/completed-runs`
-
-Save a completed run record (called internally by the backend when a job finishes).
-
-**Request body**: completed run JSON object.
-
-**Response**
-```json
-{ "id": "r1s2t3..." }
-```
-
----
-
-### `GET /api/completed-runs`
-
-List all saved completed runs.
-
-**Response**
-```json
-[
-  {
-    "id": "r1s2t3...",
-    "model_id": "3f7b...",
-    "model_name": "My First Model",
-    "created_at": "2026-03-01T14:00:00Z",
-    "status": "completed"
-  }
-]
-```
-
----
-
-### `DELETE /api/completed-runs/:id`
-
-Delete a completed run record.
-
-**Response**
-```json
-{ "status": "deleted" }
-```
-
----
-
-## Technology database proxy
-
-The backend proxies requests to the local OEO Technology Database API service (default: `http://localhost:8005`). This avoids CORS issues when the frontend calls the tech database directly.
-
-### `GET /tech/health`
-
-Health probe for the tech database service.
-
-### `ANY /tech/api/v1/*`
-
-Pass-through proxy for all OEO Technology Database API endpoints. See [Technology Templates](technology-templates.md#oeo-technology-database-api) for the available routes.
-
+The upstream is `https://otdb.th-deg.de`, or `TEMPO_TECH_UPSTREAM_URL` if set. See [Technology Templates](technology-templates.md).
