@@ -1,152 +1,148 @@
 # Project Structure
 
-A map of the repository layout and the purpose of each major directory and file.
+Where things are in the repository. For how the parts talk to each other at runtime, see the [Codebase Reference](../reference/codebase-reference.md).
 
 ---
 
-## Top-level layout
+## Top level
 
 ```
-calliope_visualizator/
-├── src/                    # React frontend source
-├── backend-go/             # Go REST API server
-├── electron/               # Electron main and preload scripts
-├── python/                 # Calliope runner, FastAPI service, and framework adapters
-├── osm_processing/         # OSM data download and extraction scripts
-├── public/                 # Static assets served by Vite
-│   ├── data/               # OSM PBF and GeoJSON data (not committed)
-│   └── templates/          # Example CSV model templates
-├── docs/                   # MkDocs documentation source
-├── documentation/          # LaTeX arc42 architecture documentation
-├── scripts/                # Helper PowerShell/Bash scripts
-├── docker-compose.yml      # Docker service for calliope-runner (port 5000)
-├── Dockerfile              # Container image for the Calliope runner service
-├── package.json            # Node.js config + Electron Builder config
-├── vite.config.js          # Vite bundler configuration
-├── tailwind.config.js      # Tailwind CSS configuration
-└── mkdocs.yml              # MkDocs site configuration
+TEMPO/
+├── src/                    React frontend
+├── electron/               Electron main process, preload bridge, installers, updater
+├── backend-go/             Go REST API (models, run history, OSM proxy)
+├── python/                 Engine and tool services (FastAPI) with their runners and translators
+├── osm_processing/         Geofabrik -> PostGIS -> GeoServer scripts
+├── scripts/                Verification, release gate, data preparation, reference payloads
+├── solvers/                Bundled solver binaries (GLPK, CBC)
+├── public/                 Static assets and the example Calliope models
+├── build/                  installer.nsh (NSIS install/update/uninstall rules)
+├── docs/                   This MkDocs site
+├── documentation/          arc42 architecture document (LaTeX + Markdown)
+├── landing/                Project website
+├── ollama-gateway/         Optional authenticated gateway for a shared Ollama server
+├── Dockerfile*, docker-compose*.yml   Engine containers and the GeoServer stack
+├── Makefile                Install, run, venv and Docker targets
+├── package.json            npm scripts and the electron-builder configuration
+└── mkdocs.yml
 ```
 
 ---
 
-## Frontend — `src/`
+## Frontend: `src/`
 
 ```
 src/
-├── App.jsx                 # Root component and router
-├── main.jsx                # Entry point
-├── App.css / index.css     # Global styles
-├── components/             # All React components
-│   ├── Dashboard.jsx       # Home/model list screen
-│   ├── Models.jsx              # Model list and creation
-│   ├── ModelSelector.jsx       # Model switcher dropdown
-│   ├── CalliopeModels.jsx      # Calliope-specific model management
-│   ├── Map.jsx             # Map wrapper
-│   ├── MapDeckGL.jsx       # Deck.gl map layer
-│   ├── MapView.jsx         # Combined map + sidebar layout
-│   ├── MapToolbar.jsx      # Map controls toolbar
-│   ├── Creation.jsx        # Main model-creation canvas / map interaction
-│   ├── Locations.jsx       # Location management screen
-│   ├── LocationEditDialog.jsx  # Location edit modal
-│   ├── Links.jsx           # Link management screen
-│   ├── Technologies.jsx    # Technology management screen
-│   ├── TechnologiesData.js # Static technology definitions and image map
-│   ├── Configuration.jsx   # Model configuration panel
-│   ├── TimeSeries.jsx      # Time series upload and management
-│   ├── Parameters.jsx      # Global model parameters
-│   ├── Scenarios.jsx       # Scenario editor
-│   ├── Overrides.jsx       # Raw YAML override editor
-│   ├── Run.jsx             # Solver submission and live log
-│   ├── Results.jsx         # Results visualization
-│   ├── Export.jsx          # YAML / ZIP export
-│   ├── BulkImport.jsx      # CSV bulk import screen
-│   ├── CSVUploader.jsx     # Reusable CSV upload widget
-│   ├── GlobalDataPanel.jsx # Global dataset browser
-│   ├── OsmInfrastructurePanel.jsx  # OSM layer controls
-│   ├── GeoServerRegionSelector.jsx # GeoServer region picker
-│   ├── RegionSelectionStepper.jsx  # Multi-step region selection wizard
-│   ├── OSMDownloader.jsx           # Triggers OSM region download and tracks progress
-│   ├── Settings.jsx        # Application settings screen
-│   ├── SetupScreen.jsx     # First-run Python environment setup
-│   ├── Sidebar.jsx         # Navigation sidebar
-│   ├── Notification.jsx    # Toast notification component
-│   ├── ErrorBoundary.jsx   # React error boundary
-│   ├── Tutorial.jsx        # In-app tutorial overlay
-│   ├── ModelStructureTutorial.jsx  # Model structure guided tour
-│   └── ui/                 # Shared low-level UI primitives
-│       ├── Badge.jsx        # Status badge chip (success / warning / error / neutral)
-│       ├── Button.jsx       # Standard button with variant props
-│       ├── Card.jsx         # Container card with optional header and action area
-│       ├── Modal.jsx        # Accessible modal dialog (Framer Motion)
-│       └── SaveBar.jsx      # Sticky bottom bar shown when unsaved changes exist
-├── context/
-│   └── DataContext.jsx     # Global model state, localStorage fallback, auto-save debounce
-├── services/               # HTTP clients for all backend and external services
-│   ├── api.js              # Go backend client (models, jobs, OSM, geocode)
-│   ├── calliopeClient.js   # Direct Calliope runner client (SSE streaming)
-│   └── techDatabaseApi.js  # OEO Technology Database API client
-├── hooks/                  # Custom React hooks
-│   ├── useLocationManager.js   # Location/link CRUD + Haversine distance calculation
-│   ├── useTechnologyManager.js # Technology assignment to locations
-│   ├── useMapInteractions.js   # Map click events, pin/polyline mode
-│   ├── usePolylineMode.js      # Link-drawing state machine
-│   ├── useGeoServerData.js     # Parallel OSM layer fetching via GeoServer api
-│   ├── useLocalOSMData.js      # OSM GeoJSON fetch from public/data/ (offline mode)
-│   ├── useLoadedRegions.js     # Fetch regions loaded in GeoServer/PostGIS
-│   └── useOSMLayerFilters.js   # Layer visibility state (persisted to localStorage)
-├── utils/                  # Pure utility functions
-└── config/                 # App-wide constants and configuration
+├── main.jsx, App.jsx        Entry; App.jsx switches views with useState (no router), all but Dashboard lazy-loaded
+├── context/DataContext.jsx  Global store: models, active model, auto-save (1.5 s debounce, Ctrl+S)
+├── components/
+│   ├── Creation.jsx         Map editor: drawing modes, Study Area wizard, Tech Library, Save dialog
+│   ├── MapView.jsx          Saved-model map
+│   ├── Models.jsx, Locations.jsx, Links.jsx, TimeSeries.jsx, Technologies.jsx
+│   ├── Run.jsx              Run form, model check, active and completed runs
+│   ├── Results.jsx          Results dashboard; tabs in results/tabs/
+│   ├── ScenarioStudio.jsx   Year board; parts in scenarioStudio/
+│   ├── Export.jsx           Model and results export
+│   ├── Settings.jsx, SetupScreen.jsx, ComponentInstaller.jsx
+│   ├── creation/            Creation sub-components, SaveModelDialog, TechParameterEditor, draftModel.js
+│   ├── profiles/            PV and wind profile dialogs
+│   ├── demand/              Substation demand estimate panel
+│   ├── map/                 Overlays, demand cells, legend
+│   ├── results/             Result maps, SPORES panels, batch comparison
+│   ├── shared/              Readiness panel, demand card, log fix links, time-window fields
+│   └── ui/                  Buttons, dialogs, icons, confirm
+├── services/                Clients and pure logic (see below)
+├── hooks/                   Location, technology, polyline and OSM layer state
+├── config/                  Carriers, link types, map styles, grid techs, frameworks
+├── utils/                   Units, colours, time window, result charts and exports
+└── meshGenerator/           Grid mesh from OSM lines (used by the Study Area builder)
 ```
+
+Key services:
+
+| File | Role |
+|---|---|
+| `api.js` | Go backend client |
+| `calliopeClient.js`, `engineClient.js`, `runService.js` | Engine runs over HTTP + server-sent events; export/import of engine archives |
+| `memeClient.js`, `memeFormat.js` | Remote runs on a MEME server |
+| `modelReadiness.js` | Model check (`checkModel`), shared issue codes with the engines |
+| `scenarioResolver.js` | Applies overrides to a model before sending it to OSeMOSYS or AdOpT-NET0 |
+| `calliopeYamlImport.js`, `calliope07Format.js`, `archiveFormat.js` | Model import/export formats |
+| `overpassClient.js`, `nominatim.js`, `zonalModelBuilder.js` | Study Area: boundary, grid fetch, network builder |
+| `demandServiceClient.js`, `substationDemand.js`, `renewablesClient.js`, `techProfiles.js` | Demand and resource profiles |
+| `sporesAnalysis.js`, `sporesFigures.js` | SPORES views and the Lombardi et al. figures |
+| `aiClient.js`, `aiContext.js`, `aiPrompts.js`, `aiSettings.js` | Model Advisor |
+| `techDatabaseApi.js`, `parameterOntology.js` | Technology catalogue and engine-neutral parameters |
+
+Tests live in `src/**/__tests__/` and run with `npm test`.
 
 ---
 
-## Backend — `backend-go/`
+## Electron: `electron/`
+
+| File | Role |
+|---|---|
+| `main.cjs` | Windows, IPC handlers, starts the backend and every service, picks ports |
+| `preload.cjs` | `window.electronAPI`, the only bridge from the renderer to the OS |
+| `setupComponents.cjs`, `engineService.cjs`, `pythonPick.cjs` | Component catalogue, venv creation, Python selection and download |
+| `serviceLayer.cjs` | Repairs a missing FastAPI/uvicorn layer in an engine venv before start |
+| `servicePorts.cjs` | Port choice; identifies TEMPO services by their `/health` answer |
+| `removeVenv.cjs` | Component removal |
+| `templateStore.cjs` | Example models: small ones ship with the app, UK and Cambridge are downloaded on first use and cached |
+| `updater.cjs` | GitHub release check, download, SHA-256 check, install |
+| `ai/providers.cjs`, `ai/keystore.cjs` | Model Advisor provider calls and encrypted key storage |
+| `windowControls.cjs` | Custom title bar |
+
+---
+
+## Go backend: `backend-go/`
 
 ```
 backend-go/
-├── main.go                 # Entry point — parses flags, starts server
-├── go.mod / go.sum         # Go module files
-├── config.yaml             # Optional static configuration
+├── main.go                  Flags --port and --db, opens SQLite, starts Gin
 └── internal/
-    ├── api/
-    │   └── server.go       # Gin router + all HTTP handlers
-    ├── models/             # Go structs for model and job data
-    ├── storage/            # SQLite wrapper (DB init, CRUD queries)
-    ├── calliope/           # Job lifecycle logic, runner invocation
-    ├── overpass/           # Overpass API + Nominatim HTTP client
-    └── geoserver/          # GeoServer REST API client
+    ├── api/                 server.go (routes, CORS), models.go, jobs.go, runs.go, osm.go, techproxy.go
+    ├── storage/database.go  SQLite (modernc.org/sqlite, WAL, one connection)
+    ├── models/              Go types
+    ├── calliope/client.go   Legacy client for the /api/models/:id/run path
+    ├── overpass/client.go   Overpass and Nominatim client with caching
+    └── geoserver/client.go  GeoServer WFS client
 ```
+
+Routes are listed in [Backend API](../reference/api-endpoints.md).
 
 ---
 
-## Electron — `electron/`
+## Python: `python/`
 
-```
-electron/
-├── main.cjs        # Main process: window, backend, Python process management
-└── preload.cjs     # Preload script: IPC bridge between main and renderer
-```
-
----
-
-## Python — `python/`
-
-```
-python/
-├── calliope_runner.py          # Converts model JSON → Calliope YAML, runs solver, writes results JSON
-├── calliope_service.py         # FastAPI HTTP wrapper around calliope_runner (port 5000)
-├── requirements.txt            # Dependencies for calliope_runner.py
-├── requirements.service.txt    # Additional dependencies for calliope_service.py
-├── adapters/
-│   ├── calliope_adapter.py     # Model-JSON → Calliope YAML conversion logic
-│   ├── pypsa_adapter.py        # (experimental) PyPSA export adapter
-│   └── osemosys_adapter.py     # (experimental) OSeMOSYS export adapter
-└── services/
-    └── tech_database.py        # Client for the OEO Technology Database API (port 8000)
-```
+| Files | Role |
+|---|---|
+| `calliope_service.py` | FastAPI service for both Calliope engines; `TEMPO_RUNNER_MODULE` picks the runner |
+| `calliope_runner.py`, `calliope07_runner.py`, `calliope07_translate.py`, `calliope07_mapping.json` | Calliope 0.6.8 and 0.7 runs; the mapping is the single source of 0.6 to 0.7 renames, also used by the JS export |
+| `pypsa_service.py`, `pypsa_runner.py`, `pypsa_translate.py` | PyPSA |
+| `osemosys_service.py`, `osemosys_runner.py`, `osemosys_translate.py`, `osemosys_import.py`, `osemosys_timeslices.py`, `osemosys/` | OSeMOSYS with TEMPO's vendored model file |
+| `adoptnet0_service.py`, `adoptnet0_runner.py`, `adoptnet0_translate.py` | AdOpT-NET0 |
+| `engine_service_base.py` | Shared FastAPI app for the engine services |
+| `engine_common.py` | Shared translator helpers: annuity, contract ids, time series rows, link distance, HiGHS options |
+| `engine_diagnostics.py` | `/assess` checks and the list of dropped parameters |
+| `engine_scenario.py` | Scenario and override resolution for PyPSA |
+| `engine_overlay.py`, `parameterOntology.json` | Engine-neutral and engine-specific technology parameters |
+| `spores_lombardi.py` | SPORES setup of Lombardi et al. (2020) |
+| `renewables_*.py` | PV and wind profiles, weather, atlas layers |
+| `demand_*.py`, `demandlib_profile.py` | Substation demand estimation and load shapes |
+| `requirements.*.txt` | One pinned dependency set per venv |
+| `tests/` | pytest suite |
 
 ---
 
-## OSM processing — `osm_processing/`
+## Scripts: `scripts/`
 
-See [OSM Data Processing — Overview](../osm-processing/overview.md) for the full description.
+| Script | Purpose |
+|---|---|
+| `verify_engines.py` | Solves the reference models on every installed engine and compares them |
+| `release_gate.py`, `audit_inputs.py` | Release gate and the build-only input audit |
+| `reference_model*.json`, `make_reference_rich.py` | Reference payloads; regenerate the rich one, don't edit it by hand |
+| `readiness_cases.json` | Model-check cases shared by the JS checker and `engine_diagnostics` |
+| `make_*.py`, `fetch_*.py`, `check_ec_raster.py` | Build the data behind demand estimation |
+| `smoke_*.py`, `smoke_*.mjs` | Smoke tests for services |
+| `build_linux_wsl.sh`, `download_cbc.ps1`, `install_calliope07.ps1` | Build and install helpers |
