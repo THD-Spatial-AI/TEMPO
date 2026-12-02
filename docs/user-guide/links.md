@@ -1,58 +1,46 @@
 # Links
 
-Links are transmission connections between two locations. They allow energy to flow from one node to another and are rendered as lines on the map.
+A link is a transmission connection between two locations. Energy can flow both ways on a link, so you never need a second link in the other direction.
 
 ---
 
 ## Adding a link
 
-Navigate to the **Links** tab in the sidebar.
+In **Creation**, choose **Link** mode, click the first location, then the second. A click picks the nearest model location within 24 px, so you can click an imported substation or plant directly. TEMPO tells you if you click the same location twice or if the two are already linked.
 
-1. Click **Add Link**.
-2. Fill in the fields:
+In **Links**, click **Add link** and fill in:
 
-| Field | Required | Description |
-|---|---|---|
-| **From** | Yes | Source location. |
-| **To** | Yes | Destination location. |
-| **Carrier** | Yes | Energy carrier (e.g. `electricity`, `heat`, `hydrogen`). |
-| **Distance (km)** | No | Used by Calliope to compute transmission losses if a loss-per-km coefficient is set on the technology. |
-| **Efficiency** | No | One-way transmission efficiency (0–1). Defaults to `1.0` (lossless). |
-
-3. Click **Save**. A line connecting the two locations appears on the map.
+| Field | Notes |
+|---|---|
+| **From**, **To** | Two existing locations |
+| **Carrier / Type** | The link type, which sets the carrier and default parameters (see below) |
+| **Distance (km)** | Leave on *auto* to use the straight-line distance between the locations |
+| **Capacity** | Optional |
 
 ---
 
-## Directed vs. bidirectional links
+## Link types
 
-In Calliope, transmission links are inherently bidirectional — defining a link from A to B also allows flow from B to A. You do **not** need to create a separate link in the other direction.
+The type decides the carrier and gives the link default efficiency, lifetime and cost per distance.
 
----
+| Carrier | Types |
+|---|---|
+| Electricity | HVAC Overhead Line, HVDC Overhead Line, HVAC Underground Cable, HVDC Subsea Cable |
+| Heat and cooling | District Heating Network, District Cooling Network |
+| Hydrogen | Hydrogen Pipeline, Hydrogen Truck Transport |
+| Gas | Natural Gas Pipeline, Biogas Pipeline |
+| Other | CO₂ Pipeline, Biomass Truck Transport, Biomass Rail Transport, Oil Pipeline, Fuel Truck, Water Pipeline, Generic Link |
 
-## Editing a link
-
-Click the link in the list, or click the line geometry on the map. The edit dialog opens with all current values pre-filled.
-
----
-
-## Bulk import from CSV
-
-Links can also be bulk-imported from a CSV file. Required columns: `from`, `to`, `carrier`. Optional columns: `distance`, `efficiency`.
-
-1. Go to **Bulk Import** in the sidebar.
-2. Download the links template or use `links_template.csv`.
-3. Upload the filled CSV and click **Import** → **Confirm**.
+Edit a link to change its parameters or costs.
 
 ---
 
-## Deleting a link
+## Distance and losses
 
-Click **⋯** → **Delete** next to the link in the list. The map line is removed immediately.
+Engines read the distance from the link's own setting if one is given, otherwise from the link. Losses come from the link type's efficiency, and costs can scale with distance.
 
 ---
 
-## Link display on the map
+## Editing and deleting
 
-In link mode, click the first and then the second location. A click picks the nearest model location within a few pixels, so you can click an imported OpenStreetMap substation or plant directly.
-
-Links are drawn as straight lines between location markers. The colour indicates the carrier type. Clicking a line opens the link edit dialog.
+The Links page lists every link with its route, carrier, capacity and length, with a search box and filters. Edit or delete from the row. When you move a location in Creation, its links' lengths update.

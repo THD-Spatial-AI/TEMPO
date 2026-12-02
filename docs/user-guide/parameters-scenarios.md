@@ -1,66 +1,60 @@
 # Parameters & Scenarios
 
-**Parameters** control the global settings of the optimization: the time horizon, solver choice, and objective function. **Scenarios** are named sets of parameter overrides that let you run what-if analyses without duplicating the entire model.
+This page covers the model-wide settings (time window, mode, solver) and the Calliope scenarios and overrides a model carries.
 
 ---
 
-## Parameters
+## Model settings
 
-Navigate to the **Parameters** tab to configure the following:
-
-### Time settings
-
-| Parameter | Description |
+| Setting | Where to set it |
 |---|---|
-| **Start date** | Beginning of the model time horizon (inclusive). Format: `YYYY-MM-DD`. |
-| **End date** | End of the model time horizon (inclusive). Format: `YYYY-MM-DD`. |
-| **Time resolution** | Step size as a pandas offset string: `1H` (hourly), `30min`, `1D`, etc. |
+| Time window (start and end date) | Save dialog in Creation, **Run → Time horizon**, or the Scenario Studio top bar. All three edit the same saved window |
+| Mode: planning or operate | Save dialog, **Run → Model & mode** |
+| Model unit (kW or MW) | **Run → Model & mode**. Runs convert to MW and MWh, and results are always shown in MW. A saved model in kW needs this set |
+| Solver and its options | Save dialog, **Run → Solver options** |
+| Cyclic storage, ensure feasibility | Save dialog (Advanced Options), **Run → Solver options** |
+| Time resolution (e.g. 3-hourly) | A `model.time` resample override in one of the model's overrides (see below). Calliope 0.6.8, Calliope 0.7 and PyPSA apply it; the log says `Time resolution: resample to 3H (N timesteps)` |
 
-!!! tip "Reducing model size"
-    For exploratory runs use a short time horizon (e.g. one week at hourly resolution). Scale to a full year only when the model structure is validated.
+!!! tip "Start small"
+    Validate a model on one week at hourly resolution. Move to a full year once it solves.
 
-### Solver settings
+### Solver options
 
-| Parameter | Default | Description |
+HiGHS is the default solver on every engine except OSeMOSYS (GLPK). The Run page's advanced options are passed to HiGHS under their native names:
+
+| Option | HiGHS name | Default |
 |---|---|---|
-| **Solver** | `glpk` | LP solver backend. Options: `glpk`, `gurobi`, `cplex`, `cbc`. The selected solver must be installed in the Python environment. |
-| **Solver options** | *(none)* | Key-value pairs passed directly to the solver (e.g. `mipgap: 0.01`). |
-| **Verbosity** | `True` | When enabled, solver progress is written to the run log. |
+| `method` | `solver` | HiGHS choice |
+| `crossover` | `run_crossover` | HiGHS choice |
+| `mipGap` | `mip_rel_gap` | 1e-3 |
+| `primalTol`, `dualTol` | `primal_feasibility_tolerance`, `dual_feasibility_tolerance` | 1e-6 |
+| `optimalityTol` | `ipm_optimality_tolerance` | 1e-6 |
+| `threads`, `timeLimit`, `logFile` | `threads`, `time_limit`, `log_file` | |
 
-### Objective function
-
-| Parameter | Default | Description |
-|---|---|---|
-| **Objective** | `minize_cost` | Calliope objective function. Leave as default unless you have a custom objective defined in the override block. |
+Calliope 0.6.8, Calliope 0.7 and PyPSA use the same mapping and defaults, so the same model gives the same objective on all three.
 
 ---
 
-## Scenarios
+## Scenarios and overrides
 
-Scenarios apply a named set of parameter overrides on top of the base model at run time. They are the Calliope way of exploring different assumptions without maintaining separate model files.
+These follow Calliope's own concepts:
 
-### Creating a scenario
+- An **override** is a named set of changes to the model, written as dotted keys, for example `techs.ccgt.costs.monetary.om_prod: 0.08`.
+- A **scenario** is a named list of overrides applied together.
 
-1. Go to the **Scenarios** tab.
-2. Click **Add Scenario**.
-3. Give it a name (e.g. `high_carbon_price`).
-4. Add one or more overrides — each override is a dot-separated Calliope parameter path and a new value:
+A model imported from Calliope YAML keeps its scenarios and overrides. You see and edit them in [Scenario Studio](scenario-studio.md#model-scenarios): select the model with no card selected, and they are listed in the side panel. From there you can edit values, add or remove settings, reorder overrides, create a **New override** or **Duplicate as…**. Edits are saved to the model and export back to Calliope as nested YAML.
 
-```
-techs.gas_ccgt.costs.monetary.cost_om_prod = 0.08
-techs.solar_pv.costs.monetary.cost_energy_cap = 400
-```
+To run one, select it on the **Run** page under **Scenarios / Overrides**, or put it on the Scenario Studio board as a **Model scenario** card.
 
-5. Click **Save**.
+How each engine applies them:
 
-### Running a specific scenario
+| Engine | How |
+|---|---|
+| Calliope 0.6.8, Calliope 0.7 | Receive the scenario name and apply it natively. 0.6 overrides are translated to 0.7 for the 0.7 engine |
+| PyPSA | Expands and applies the scenario itself before translating. Each applied key is logged; a key it can't translate is logged as a warning |
+| OSeMOSYS, AdOpT-NET0 | TEMPO resolves the scenario into a concrete model before sending it |
 
-In the **Run** screen, select the scenario from the **Scenario** dropdown before clicking Start. If no scenario is selected, the base model parameters are used.
+`techs.X.exists: false` (or `locations.L.techs.X.exists: false`) removes the technology on every engine.
 
----
-
-## Overrides
-
-The **Overrides** tab provides a raw YAML text editor for injecting arbitrary Calliope override blocks. This is intended for advanced users who need to express model features not exposed in the UI forms.
-
-The content of this block is appended verbatim to the exported YAML under the `overrides` key. Invalid YAML will cause the export and the run to fail.
+!!! warning "Scenario results from before 4.2.0"
+    Calliope 0.6.8 scenario and override runs in TEMPO before 4.2.0 solved the baseline model. Run old scenario comparisons again.

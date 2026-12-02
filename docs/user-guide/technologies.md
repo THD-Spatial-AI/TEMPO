@@ -1,86 +1,77 @@
 # Technologies
 
-Technologies are the core components of a Calliope energy system. They represent generation, conversion, storage, demand, and transmission assets assigned to specific locations.
+Technologies are what sits at a location: generators, storage, conversion plants, demands and transmission. TEMPO uses Calliope's technology types for every engine and translates them when a model runs elsewhere.
 
 ---
 
 ## Technology types
 
-Calliope defines the following base technology types, all of which are supported in TEMPO:
-
-| Type | Description |
+| Type | Example |
 |---|---|
-| `supply` | Produces an energy carrier from a resource (e.g. solar PV, wind turbine, gas plant) |
-| `supply_plus` | Supply with additional storage capability (e.g. concentrating solar with thermal storage) |
-| `demand` | Consumes an energy carrier (e.g. electricity demand, heat demand) |
-| `storage` | Stores and retrieves an energy carrier (e.g. battery, pumped hydro) |
-| `transmission` | Moves energy between locations (e.g. power line, pipeline) |
-| `conversion` | Converts one carrier to another (e.g. heat pump, electrolyser) |
-| `conversion_plus` | Multi-carrier conversion (e.g. combined heat and power plant) |
+| `supply` | Solar PV, wind turbine, gas plant |
+| `supply_plus` | Hydro reservoir, CSP with storage |
+| `demand` | Electricity demand, export |
+| `storage` | Battery, pumped hydro |
+| `conversion` | Electrolyser, heat pump |
+| `conversion_plus` | CHP, multi-output plants |
+| `transmission` | Power line, pipeline (see [Links](links.md)) |
 
 ---
 
-## Adding a technology from a template
+## Where technologies come from
 
-1. Navigate to the **Technologies** tab.
-2. Click **Add Technology** → **From template**.
-3. Browse the template library, organized by category:
-    - **Renewable**: `solar_pv`, `wind_onshore`, `wind_offshore`, `run_of_river`
-    - **Conventional**: `gas_ccgt`, `coal`, `nuclear`, `diesel_generator`
-    - **Storage**: `battery`, `pumped_hydro`, `hydrogen_storage`
-    - **Hydrogen**: `electrolyser`, `fuel_cell`, `hydrogen_pipeline`
-    - **Demand**: `demand_electricity`, `demand_heat`, `demand_hydrogen`
-    - **Transmission**: `ac_line`, `dc_link`, `heat_pipe`
-4. Select a template. The parameter form is pre-filled with typical default values.
-5. Assign the technology to one or more **locations**.
-6. Review and adjust parameters (see below), then click **Save**.
+The **Tech Library** reads the [opentech-db](https://otdb.th-deg.de) catalogue. When the catalogue cannot be reached, TEMPO uses its built-in list. See [Technology Templates](../reference/technology-templates.md).
+
+There are two ways in:
+
+- **Creation → Tech Library** (button on the map). Click **Add to model** on a technology to add its definition to the model, then assign it to locations in the location dialog.
+- **Tech Database** in the sidebar. Browse by category, look at a technology's parameters and sources, and **Add to active model**. **Duplicate to My Technologies** makes an editable copy for your own variants.
+
+Technologies taken from the catalogue are converted to the model unit.
 
 ---
 
-## Adding a custom technology
+## Editing parameters
 
-Click **Add Technology** → **Custom** to start from a blank form. You must specify at minimum:
+The parameter editor has two tiers.
 
-- **Name** — unique identifier (no spaces).
-- **Type** — one of the Calliope base types.
-- **Carrier in / Carrier out** — energy carriers consumed and produced.
-- **Assigned locations**.
+**Common parameters** work on every engine. You set them once and TEMPO maps them to each engine's own parameter:
 
----
-
-## Key parameters
-
-The parameters shown depend on the technology type. Common ones:
-
-| Parameter | Unit | Description |
+| Parameter | Unit | Calliope name |
 |---|---|---|
-| `energy_cap_max` | kW | Maximum installable capacity |
-| `energy_cap_min` | kW | Minimum installable capacity (if > 0, forces installation) |
-| `energy_eff` | — | Conversion or transmission efficiency (0–1) |
-| `resource` | — | Resource availability (can reference a time series) |
-| `resource_area_max` | km² | Maximum area available for resource-constrained technologies |
-| `cost_energy_cap` | currency/kW | Capital cost per unit of capacity |
-| `cost_om_annual` | currency/kW/year | Annual fixed O&M cost |
-| `cost_om_prod` | currency/kWh | Variable O&M cost per unit of generation |
-| `storage_cap_max` | kWh | Maximum storage capacity (storage types only) |
-| `charge_rate` | — | Storage charge/discharge rate relative to energy capacity |
+| Maximum installed capacity | kW | `energy_cap_max` |
+| Efficiency | fraction | `energy_eff` |
+| Lifetime | years | `lifetime` |
+| Ramp rate | fraction/hour | `energy_ramping` |
+| Capital cost (per capacity) | per kW | `energy_cap` |
+| Fixed O&M cost | per kW per year | `om_annual` |
+| Variable O&M cost | per kWh | `om_prod` |
+| Interest rate | fraction | `interest_rate` |
+| Maximum storage capacity | kWh | `storage_cap_max` |
+| Storage capital cost (per energy) | per kWh | `storage_cap` |
+| Storage standing loss | fraction/hour | `storage_loss` |
+| C-rate (power/energy) | ratio | `energy_cap_per_storage_cap_equals` |
+
+Units shown are for a model in kW; a model in MW uses MW and MWh.
+
+**Engine-specific parameters** are optional and collapsed. The **Calliope (advanced)** panel holds every other Calliope constraint and cost. The PyPSA, OSeMOSYS and AdOpT-NET0 panels hold native parameters for that engine only.
+
+The editor appears in the Tech Database view for the model-wide definition, and in the location dialog for per-location overrides.
+
+!!! note "Lifetime with capacity costs"
+    Calliope 0.6.8 refuses a capacity cost without a lifetime. The model check flags it before you run.
 
 ---
 
-## Linking time series to a parameter
+## Time-varying resources
 
-Parameters marked with a wave icon (`~`) can be driven by a time series instead of a fixed scalar. Click the icon to open the time series selector and pick an uploaded CSV column. See [Time Series](time-series.md) for upload instructions.
+Solar, wind and hydro need a resource series. You can:
 
-Weather-based and availability profiles can be generated per technology — see [Resource Profiles](tech-profiles.md).
-
----
-
-## Technology colours on the map
-
-Each technology type is assigned a colour. Location markers on the map mix the colours of all technologies assigned to that location, giving a quick visual summary of the generation mix.
+- calculate one from weather data, per technology: see [Resource Profiles](tech-profiles.md),
+- upload a CSV and point the technology at a column: see [Time Series](time-series.md).
 
 ---
 
-## Deleting a technology
+## Colours
 
-Click **⋯** → **Delete** next to the technology in the list. This removes the technology from the model and from all location assignments.
+Each technology has a colour and an icon. Location markers, the map legend and result charts all use the same colours.
