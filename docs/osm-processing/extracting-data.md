@@ -93,5 +93,5 @@ Extraction time scales with the PBF file size. As a rough guide:
 | Area | Extraction time |
 |---|---|
 | Small district (~80 MB) | < 1 minute |
-| German federal state (~600 MB) | 2–5 minutes |
-| Full country (~4 GB) | 15–30 minutes |
+| German federal state (~600 MB) | 2 to 5 minutes |
+| Full country (~4 GB) | 15 to 30 minutes |
