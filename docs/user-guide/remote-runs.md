@@ -22,7 +22,7 @@ Remote execution is in beta.
 
 ## Connecting to a server
 
-Open **Settings → Remote Execution (MEME)**.
+Open **Settings → Remote Execution**.
 
 1. Enter the **Server URL**, for example `http://192.168.1.50:8080`.
 2. Enter the **API key** if the server requires one. Leave it blank otherwise.

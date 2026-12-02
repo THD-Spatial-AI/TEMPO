@@ -69,13 +69,13 @@ The method of the stored profile, when there is one, is shown after the status.
 
 PV and wind profiles, the atlas overlays, the wind streamlines and the sunshine layer all run
 in a local service. Install
-it under Settings → Components as **Renewables profiles**. The only data that leaves your
+it under Settings → Optimization Engines → Components as **Renewables profiles**. The only data that leaves your
 computer is the weather and atlas requests listed under
 [Data sources and licences](#data-sources-and-licences).
 
 Wind profiles and the map overlays need packages that older installs of the component do not
 have (windpowerlib and the raster tools). If you installed the component earlier for PV only,
-reinstall it from Settings → Components. Until then, wind calculations and the overlays
+reinstall it from Settings → Optimization Engines → Components. Until then, wind calculations and the overlays
 report that the component is missing a package.
 
 In a profile dialog, a status block shows the state of the service:
