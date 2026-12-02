@@ -2,28 +2,32 @@
 
 ## Quality Scenarios
 
-The following scenarios make the quality goals from the introduction concrete and testable.
-
-### Usability
-
-- A researcher opens the application for the first time and successfully creates a two-location model with one transmission link and one solar PV technology within 30 minutes, guided only by the in-app tutorial.
-- A user imports 50 locations from a CSV file using the Bulk Import screen without manual data entry.
+These scenarios make the quality goals from the introduction testable.
 
 ### Correctness
 
-- A model exported as YAML from the application can be loaded and solved by the Calliope CLI without any modification.
-- Time series data uploaded as CSV is correctly aligned to the model time horizon in the generated YAML.
+- The Calliope-Italy week payload (`2050_eff,no_old_techs,res_3H`) solved on Calliope 0.7 and PyPSA gives an objective within 1e-5 of Calliope 0.6.8, with the same number of time steps. Checked by `scripts/release_gate.py`.
+- The build-only audit finds no difference between the inputs Calliope 0.6.8 builds and the inputs of the Calliope 0.7 model and PyPSA network. Checked by `scripts/audit_inputs.py`.
+- A parameter a translator cannot carry appears in the run's limitations and in the log.
+- The three reference models solve on every installed engine with objectives and capacities within the per-engine tolerances of `scripts/verify_engines.py`.
 
-### Portability
+### Usability
 
-- The NSIS installer completes successfully on a clean Windows 11 machine that has Anaconda installed. The application starts without requiring any manual path configuration.
-- The application detects an existing Calliope conda environment automatically and uses it for the first run.
+- A researcher opening TEMPO for the first time builds and solves a two-location model in under 30 minutes, guided by the in-app tutorial and the Quick Start.
+- A user builds a zonal model of a German district from its name with the Study Area tool, without installing Docker or downloading data.
+- Every model-check issue links to the row, field or map location that needs fixing.
+
+### Installability
+
+- On a clean Windows 11 machine without Python, the installer and setup screen produce a working Calliope 0.6.8 engine without administrator rights.
+- An in-app update keeps all models, results and Python environments.
 
 ### Performance
 
-- The frontend map renders 200 location markers and 300 link geometries without noticeable lag (frame rate above 30 fps) on a mid-range laptop with integrated graphics.
-- A model with 10 locations and 5 technologies completes the export-to-YAML step in under 2 seconds.
+- The map stays responsive with several hundred locations and links on a mid-range laptop with integrated graphics.
+- A one-week hourly model with a handful of locations solves on Calliope 0.6.8 in seconds.
 
 ### Extensibility
 
-- Adding a new technology category requires only adding an entry to `src/components/TechnologiesData.js`; no other source files need to be changed.
+- A new engine needs a translator, a runner that returns the result contract, and a service built on `engine_service_base.py`. The result views need no change.
+- A new Model Advisor provider needs one adapter in `electron/ai/providers.cjs` and one entry in `src/services/aiSettings.js`.

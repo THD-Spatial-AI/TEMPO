@@ -1,64 +1,79 @@
 # Glossary
 
+**AdOpT-NET0**
+An open-source optimisation framework for multi-energy systems and net-zero pathways. TEMPO runs it as a pure linear program.
+
 **Calliope**
-An open-source multi-scale energy systems modelling framework developed in Python. It uses a YAML-based configuration format to describe locations, technologies, and time series data, then formulates and solves a linear or mixed-integer program to find the cost-optimal system configuration.
+An open-source energy system modelling framework in Python. Models are written in YAML and CSV. TEMPO uses version 0.6.8 as its reference engine and 0.7 (pre-release) as an optional engine.
 
 **Carrier**
-In Calliope terminology, an energy carrier is the form of energy that flows between technologies (e.g. electricity, heat, hydrogen). Each technology declares which carriers it consumes or produces.
+A form of energy that flows between technologies, such as electricity, heat or hydrogen.
 
 **Deck.gl**
-A WebGL-based geospatial visualization framework from the OpenJS Foundation. Used in this application to render map layers with large numbers of geographic features at interactive frame rates.
+A WebGL framework for large geospatial layers. TEMPO draws the model and OSM layers with it.
 
 **Electron**
-A framework for building cross-platform desktop applications using Node.js and Chromium. It provides a main process (Node.js) that manages OS resources and one or more renderer processes (Chromium) that display the user interface.
+A framework for desktop applications built from Node.js (main process) and Chromium (renderer).
 
-**GeoJSON**
-A standard JSON-based format for encoding geographic data structures (points, lines, polygons) and their properties.
+**FastAPI**
+A Python web framework. Every engine and tool service in TEMPO is a FastAPI application.
 
-**GeoServer**
-An open-source Java-based server for serving geospatial data via OGC standards (WMS, WFS, WMTS). Used optionally in this project to serve pre-processed OSM vector tile layers.
+**GeoServer, PostGIS**
+A geospatial server and a spatial database. Optional in TEMPO, for a local OpenStreetMap snapshot.
 
-**Gin**
-A fast HTTP web framework for Go used to implement the REST API in the backend.
+**HiGHS**
+An open-source linear and mixed-integer solver. The default solver for every engine except OSeMOSYS.
 
 **GLPK**
-The GNU Linear Programming Kit, an open-source LP/MIP solver that Calliope can use as a backend solver when commercial options like Gurobi are not available.
-
-**Go (Golang)**
-A statically typed, compiled programming language developed by Google. Used here for the backend server.
-
-**IPC (Inter-Process Communication)**
-The mechanism by which the Electron main process and renderer process exchange messages. In Electron this is done through `ipcMain` and `ipcRenderer` APIs exposed via a preload script.
+The GNU Linear Programming Kit. Used by the OSeMOSYS engine.
 
 **Link**
-In Calliope, a transmission link connects two locations and allows energy to flow between them. Links have associated loss factors and capacity constraints.
+A transmission connection between two locations. Energy can flow both ways.
 
 **Location**
-A node in a Calliope model representing a geographic point or region. Each location can host technologies and is connected to others via links.
+A node of the model with coordinates and the technologies placed there.
 
 **MapLibre GL**
-An open-source JavaScript library for rendering interactive maps using WebGL. It is the rendering engine used for the base map in this application.
+An open-source WebGL map library that renders TEMPO's base map.
 
-**NSIS (Nullsoft Scriptable Install System)**
-A script-driven installer system for Windows. Used by electron-builder to create the application installer.
+**MEME**
+A remote execution server that solves TEMPO models on another machine.
 
-**OSM (OpenStreetMap)**
-A collaborative mapping project providing freely available geographic data. In this project, OSM data is used to source power infrastructure information (substations, power plants, transmission lines).
+**Model check**
+TEMPO's checks of a model before a run, graded critical, error or warning.
 
-**Overpass API**
-A read-only HTTP API for querying the OpenStreetMap database. The Go backend uses it to fetch real-time geographic features around a given area.
+**Model Advisor**
+The Results tab that asks a user-chosen LLM to explain a run.
 
-**PBF (Protocol Buffer Format)**
-A compact binary format used to distribute OpenStreetMap data dumps. The OSM processing scripts download and parse PBF files using the osmium-tool Python bindings.
+**Nominatim, Overpass API**
+OpenStreetMap's geocoder and query API. TEMPO uses them to find study-area boundaries and the power grid inside them.
 
-**React**
-A JavaScript library for building user interfaces from composable components. Version 19 is used in this project.
+**OSeMOSYS**
+The Open Source Energy Modelling System. TEMPO writes it through otoole-compatible CSVs and solves it with GLPK.
+
+**Override, scenario**
+Calliope concepts: an override is a named set of changes to a model, a scenario a named list of overrides.
+
+**PyPSA**
+Python for Power System Analysis, an open-source power and energy system framework.
+
+**Release gate**
+The check required before an engine-related release: an input audit and objective equivalence with Calliope 0.6.8.
+
+**Result contract**
+The JSON structure every runner returns, so results views work for every engine.
+
+**Scenario Studio**
+TEMPO's board for building year-by-year scenarios and running them as a batch.
+
+**SPORES**
+Spatially explicit Practically Optimal REsultS: a method that finds alternative systems that cost slightly more than the optimum but look different.
 
 **SQLite**
-A file-based relational database engine. Used in this project as the persistence layer for model and job data managed by the Go backend.
+A file-based database. TEMPO stores models and run history in `calliope.db`.
 
-**Vite**
-A frontend build tool that provides a fast development server with hot module replacement and bundles the production output using Rollup.
+**Study Area**
+TEMPO's tool that builds a zonal model from a place name and OpenStreetMap data.
 
-**YAML**
-A human-readable data serialization format. Calliope uses YAML files to define model configurations. The application generates YAML output from the internal JSON model representation.
+**Translator**
+The code that turns TEMPO's internal model into an engine's own model.

@@ -1,30 +1,38 @@
 # Context & Scope
-TEMPO is a standalone desktop application that mediates between three external domains: the user, the Calliope optimization framework, and geographic data sources.
+
+TEMPO is a desktop application used by one person at a time. It sits between the user, the optimisation engines it runs locally, and a set of external data services.
 
 ## Business Context
 
-The user interacts with the application exclusively through the graphical interface. The system accepts the following inputs from the user:
+The user works only through the graphical interface.
 
-- Model configuration (locations, links, technologies, time series, parameters, scenarios)
-- Requests to load or save models
-- Requests to run the solver on a selected model
-- Requests to visualize infrastructure data for a geographic region
+Inputs from the user:
 
-The system produces the following outputs visible to the user:
+- model structure: locations, links, technologies, time series, scenarios and overrides
+- model settings: time window, mode, model unit, engine and solver options
+- study areas (a place name), demand estimation and resource profile requests
+- requests to run, compare and export models and results
+- imported model archives in Calliope, PyPSA, OSeMOSYS or AdOpT-NET0 format
 
-- An interactive map view of the model topology overlaid on real geographic data
-- A live log stream from the solver process during optimization
-- A structured results view after a successful optimization run
-- Calliope-compliant YAML files that the user can export and share
+Outputs to the user:
+
+- the model on an interactive map, with OpenStreetMap infrastructure and weather overlays
+- model checks with links to the item that needs fixing
+- live solver logs, then results as charts, maps and tables
+- exported model archives for every engine, and results as CSV, PNG and SVG
 
 ## Technical Context
 
-The application interacts with the following external systems at runtime:
+External systems the application talks to:
 
-- **Calliope / Python solver process**: The Go backend spawns a Python subprocess running `calliope_runner.py`. All communication between the backend and the subprocess happens through the OS process interface (stdin/stdout) and two temporary JSON files.
-- **Overpass API / Nominatim**: The Go backend issues HTTP requests to the public Overpass API endpoint and the Nominatim geocoding service to fetch live OSM data and resolve place names.
-- **GeoServer (optional)**: When a local GeoServer instance is running, the frontend can load regional infrastructure tiles from it. This is configured through the application settings screen.
-- **Geofabrik download server**: The OSM processing scripts fetch raw PBF files from `download.geofabrik.de` during the offline data preparation phase.
-- **Map tile servers**: The MapLibre GL frontend loads background raster tiles from a configured tile provider (default: OpenStreetMap raster tiles).
+- **Engine services (local).** One FastAPI process per installed engine, started by Electron and called by the renderer over HTTP with server-sent events for logs.
+- **Nominatim.** Place search and boundaries for study areas.
+- **Overpass API.** Power lines, substations and plants inside a study area. Several public mirrors are tried; some are reached through the Go backend.
+- **Open-Meteo (ERA5).** Hourly weather for PV and wind profiles, fetched by the renewables service.
+- **opentech-db** (`otdb.th-deg.de`). Technology catalogue, reached through the Go backend's `/tech` proxy.
+- **GitHub.** Release check and installer download for in-app updates, release notes for the What's New dialog, and download of the larger example models.
+- **MEME server (optional).** Remote execution of large runs.
+- **LLM providers (optional).** Anthropic, Google, OpenAI, Groq, any OpenAI-compatible endpoint, or a local Ollama server, used by Model Advisor with the user's own key.
+- **Docker (optional).** PostGIS and GeoServer for a local OpenStreetMap snapshot, and container fallbacks for engines whose environment is missing.
 
-At startup, the Electron main process launches the compiled Go backend binary as a child process. The frontend communicates with the backend exclusively via HTTP on localhost port 8082. The Electron preload script bridges Electron IPC events (such as Calliope job progress) between the main process and the renderer.
+Model data leaves the computer only through Model Advisor (except with Ollama) and remote MEME runs, and only when the user starts them.

@@ -1,42 +1,57 @@
 # Risks & Technical Debt
-## Risk 1: Calliope API Compatibility
 
-**Description**: The Python runner is written against the Calliope 0.7 API. Upstream breaking changes to the Calliope Python API would require updates to `calliope_runner.py` and potentially to the YAML export logic in the frontend.
+## Risk 1: Engine Dependency Drift
 
-**Likelihood**: Medium -- the Calliope project is under active development.
+**Description**: The engines and their dependencies change upstream. Unpinned installs have already broken TEMPO: pandas 3 made PyPSA 0.35 build a wrong objective, and tsam 4 broke AdOpT-NET0 imports.
 
-**Impact**: High -- the optimization feature would be non-functional until the runner is updated.
+**Likelihood**: High.
 
-**Mitigation**: Pin the Calliope version in the conda environment setup scripts. Maintain an automated smoke test that runs a minimal model end-to-end.
+**Impact**: High. A run may fail, or worse, solve a different problem.
 
-## Risk 2: Calliope Runner Service Availability
+**Mitigation**: Every environment installs a tested, pinned stack and is corrected at service start. Changes to pins must pass the release gate.
 
-**Description**: The Go backend requires the Calliope runner service (`calliope_service.py`) to be running on `localhost:5000` to execute solver jobs. If the service is not started (or Docker is not running), job submissions fail.
+## Risk 2: Calliope 0.7 Is a Pre-Release
 
-**Likelihood**: Medium — the service must be started manually or via Docker Compose before submitting a run.
+**Description**: TEMPO uses Calliope 0.7.0.dev7. The 0.7.0 release changed parts of the schema (for example the data table keys).
 
-**Impact**: Medium — the rest of the application (model editing, map, OSM data) remains fully functional; only the solver is unavailable.
+**Likelihood**: Certain over time.
 
-**Mitigation**: Surface a clear status indicator in the Run screen showing whether the service is reachable. The `docker-compose.yml` includes a healthcheck. In the desktop distribution, document that the service must be started as a prerequisite.
+**Impact**: Medium. Import accepts both schemas, but the runner and exporter target dev7.
 
-## Risk 3: Large OSM Data Sets
+**Mitigation**: Keep 0.7 labelled experimental. Move to the 0.7 release only with a full pass of the release gate.
 
-**Description**: For large geographic regions (e.g. entire countries), the PBF extraction and PostGIS import steps can take hours and require tens of gigabytes of disk space.
+## Risk 3: Public Data Services
 
-**Likelihood**: High if users try to load continental-scale data.
+**Description**: Study areas, weather and the technology catalogue rely on public services (Nominatim, Overpass, Open-Meteo, opentech-db) that can be slow, rate-limited or unavailable.
 
-**Impact**: Low for correctness, but may degrade user experience and fill disk space unexpectedly.
+**Likelihood**: Medium.
 
-**Mitigation**: Document recommended region sizes. The OSM extraction scripts print progress output and can be interrupted and resumed.
+**Impact**: Medium. The affected feature stops working; existing models are unaffected.
 
-## Technical Debt 1: Duplicated YAML Conversion Logic
+**Mitigation**: Several Overpass mirrors, backend caching, a built-in technology list as fallback, and the optional local PostGIS/GeoServer pipeline.
 
-The logic for converting the frontend model JSON to Calliope YAML exists in two places: `python/adapters/calliope_adapter.py` (authoritative, used for running) and the frontend export component (`src/components/Export.jsx`). These can drift out of sync. The preferred resolution is to remove the frontend conversion entirely and have the export endpoint call the backend, which in turn invokes the runner service in a dry-run mode.
+## Risk 4: Unauthenticated Local Backend
 
-## Technical Debt 2: No Automated Tests
+**Description**: The Go backend has no authentication and binds to all network interfaces.
 
-There are currently no unit or integration tests for either the Go backend or the React frontend. The risk of regressions during refactoring is therefore high. Priority areas for test coverage are the storage layer, the YAML conversion in the runner, and the model save/load round-trip.
+**Likelihood**: Low on personal machines, higher on shared networks.
 
-## Technical Debt 3: Electron Version Pinning
+**Impact**: Medium. Another machine on the network could read or change models.
 
-The project is pinned to Electron 40.x. Security and Chromium updates in newer Electron versions should be adopted regularly but require regression testing of the Electron IPC channels.
+**Mitigation**: Close the port in the firewall. Binding the backend to the loopback interface would remove the risk.
+
+## Technical Debt 1: Calliope YAML Built in Two Places
+
+The renderer builds Calliope 0.6.8 YAML for export, and the Python runner builds it for runs. The two can drift. The 0.7 path already shares one rename table; the 0.6.8 export could be moved to the service the same way the other engines' exports were.
+
+## Technical Debt 2: Unused Legacy Code
+
+The backend run routes (`/api/models/:id/run`, `/api/jobs/*`), the legacy region selector and GIS download panel in the renderer, and the old Parameters, Overrides and Scenarios screens are no longer reachable from the interface. They should be removed or brought back deliberately.
+
+## Technical Debt 3: No Go Test Suite
+
+JavaScript and Python have unit tests and the engines have cross-engine verification, but the Go backend has none. Storage and the model round trip are the first candidates.
+
+## Technical Debt 4: Large Components
+
+`Creation.jsx` is about 2,800 lines and holds the map editor, the Study Area wizard and the save flow. Large views like this are hard to review and test and should be split along their sub-features.

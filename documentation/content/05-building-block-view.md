@@ -1,46 +1,41 @@
 # Building Block View
-## Level 1 -- System Overview
 
-The system is divided into four top-level subsystems that together form the application:
+## Level 1: System Overview
 
-- **Electron Host** manages the application lifecycle, spawns child processes, handles OS-level events (window management, file dialogs), and bridges IPC messages between the Go backend and the React renderer.
-- **React Frontend** provides the complete user interface. It is a standard single-page application that communicates with the Go backend via a local HTTP API.
-- **Go Backend** is a REST API server responsible for persistence, job management, and integration with external geographic data sources.
-- **Python Runner** is a standalone script invoked as a subprocess by the Go backend. It converts the model JSON to Calliope YAML and runs the solver.
+- **Electron host** (`electron/`). Manages windows and the lifecycle of every other process, installs components, picks ports, runs the updater, and calls LLM providers for Model Advisor. Exposes a narrow API to the renderer through `preload.cjs`.
+- **React renderer** (`src/`). The user interface: model editing, map, model checks, run submission, results, scenarios and exports.
+- **Go backend** (`backend-go/`). REST API for models and run history, SQLite storage, Overpass, Nominatim and technology catalogue proxies, optional GeoServer access.
+- **Engine services** (`python/`). Calliope 0.6.8, Calliope 0.7, PyPSA, OSeMOSYS and AdOpT-NET0, each a FastAPI service in its own virtual environment.
+- **Tool services** (`python/`). Renewables profiles (PV and wind) and demand estimation.
+- **Optional GIS stack.** PostGIS and GeoServer in Docker, fed by the scripts in `osm_processing/`.
 
-## Level 2 -- React Frontend
+## Level 2: React Renderer
 
-The frontend is organized around the following component groups:
+- **State** (`context/DataContext.jsx`). The single store for models, the active model and run state. Saves through the backend with a 1.5 s debounce.
+- **Model building** (`Creation.jsx`, `creation/`, `MapView.jsx`, `Locations.jsx`, `Links.jsx`, `Technologies.jsx`, `TimeSeries.jsx`). Map editor, Study Area wizard, Tech Library, parameter editor and lists.
+- **Model check** (`services/modelReadiness.js`, `shared/ReadinessPanel.jsx`). Authoring-time checks with Fix links; its issue codes match the engines' `/assess` checks.
+- **Runs** (`Run.jsx`, `services/runService.js`, `calliopeClient.js`, `engineClient.js`, `memeClient.js`). Submission, log streaming, cancel and history, locally or on a MEME server.
+- **Scenarios** (`ScenarioStudio.jsx`, `scenarioStudio/`, `services/scenarioResolver.js`). Year board, recipe cards, model scenarios and batch runs.
+- **Results** (`Results.jsx`, `results/`). Tabs for overview, flow, dispatch, costs, shadow prices, analysis, SPORES, Model Advisor and logs; comparison of runs.
+- **Import and export** (`Export.jsx`, `CalliopeYAMLImporter.jsx`, `CSVImportWizard.jsx`, `services/calliope07Format.js`, `archiveFormat.js`).
+- **Data services clients** (`overpassClient.js`, `nominatim.js`, `demandServiceClient.js`, `renewablesClient.js`, `techDatabaseApi.js`).
 
-- **Model Management** (`Models.jsx`, `ModelSelector.jsx`, `CalliopeModels.jsx`): creation, listing, selection, and deletion of models persisted in the backend.
-- **Map View** (`Map.jsx`, `MapDeckGL.jsx`, `MapView.jsx`, `MapToolbar.jsx`): interactive map built on MapLibre GL and Deck.gl showing model locations, transmission links, and OSM infrastructure layers.
-- **Data Entry** (`Locations.jsx`, `Links.jsx`, `Technologies.jsx`, `Parameters.jsx`, `TimeSeries.jsx`, `Scenarios.jsx`, `Overrides.jsx`, `Configuration.jsx`): form-based screens for editing every section of a Calliope model.
-- **Import / Export** (`BulkImport.jsx`, `Export.jsx`, `CSVUploader.jsx`): CSV bulk import for locations and links, and export to YAML or ZIP.
-- **Solver Integration** (`Run.jsx`, `Results.jsx`): job submission, live log streaming, and results visualisation.
-- **OSM Tools** (`OsmInfrastructurePanel.jsx`, `GeoServerRegionSelector.jsx`, `RegionSelectionStepper.jsx`): region selection and display of real power infrastructure data on the map.
-- **Shared UI** (`Dashboard.jsx`, `Sidebar.jsx`, `Notification.jsx`, `ErrorBoundary.jsx`, `Tutorial.jsx`, `ModelStructureTutorial.jsx`, `SetupScreen.jsx`): navigation chrome, notifications, and onboarding screens.
+## Level 2: Go Backend
 
-Global application state is managed through React Context providers located in `src/context/`.
+- **api**: Gin router, strict CORS, handlers for models, completed runs, OSM, geocoding and the technology proxy.
+- **storage**: SQLite through `modernc.org/sqlite` (no CGO), WAL mode, one connection.
+- **overpass**: Overpass and Nominatim client with a short cache.
+- **geoserver**: WFS access to the optional GeoServer.
+- **calliope**: client for the legacy backend-driven run path, no longer used by the renderer.
 
-## Level 2 -- Go Backend
+## Level 2: Engine Services
 
-The backend is structured into the following internal packages:
+Each engine has a service, a runner and (except Calliope 0.6.8) a translator:
 
-- **api** (`internal/api/server.go`): Gin HTTP router and all route handlers. Handles CORS, request parsing, and response serialization.
-- **storage** (`internal/storage/`): SQLite wrapper. Manages model records and job state.
-- **models** (`internal/models/`): Go data structures shared between the API and storage layers.
-- **calliope** (`internal/calliope/`): Logic for preparing solver input files and parsing result files in the context of the job lifecycle.
-- **overpass** (`internal/overpass/`): HTTP client for the Overpass API that retrieves power infrastructure features (substations, power plants, lines) as GeoJSON.
-- **geoserver** (`internal/geoserver/`): Optional integration for publishing and querying vector layers from a GeoServer instance.
+- **Calliope 0.6.8**: `calliope_service.py` with `calliope_runner.py`.
+- **Calliope 0.7**: the same service with `TEMPO_RUNNER_MODULE=calliope07_runner`; `calliope07_translate.py` and the rename table `calliope07_mapping.json`.
+- **PyPSA**: `pypsa_service.py`, `pypsa_runner.py`, `pypsa_translate.py`, with scenario resolution in `engine_scenario.py`.
+- **OSeMOSYS**: `osemosys_service.py`, `osemosys_runner.py`, `osemosys_translate.py`, `osemosys_import.py`, `osemosys_timeslices.py` and a vendored model file with a storage extension.
+- **AdOpT-NET0**: `adoptnet0_service.py`, `adoptnet0_runner.py`, `adoptnet0_translate.py`.
 
-## Level 2 -- Python Runner
-
-`python/calliope_service.py` is a FastAPI HTTP service (port 5000) that exposes the optimization engine over REST. On receiving a POST request with a model YAML and run configuration, it delegates to `calliope_runner.py`, which:
-
-1. Parses the model YAML and validates parameters.
-2. Writes a temporary Calliope YAML structure to a working directory.
-3. Calls the Calliope Python API to run the optimization.
-4. Serializes the optimization results to a JSON response.
-5. Emits tagged log lines (`[CALLIOPE] ...`) as Server-Sent Events, which the Go backend forwards to the Electron renderer.
-
-The `python/adapters/calliope_adapter.py` module contains the conversion logic from the application's model JSON to Calliope YAML. Alternative adapters for PyPSA and OSeMOSYS exist in the same package (experimental).
+Shared modules: `engine_service_base.py` (the common HTTP interface), `engine_common.py` (cost, capacity, storage and id conventions, HiGHS options), `engine_diagnostics.py` (checks and dropped-parameter reporting), `engine_overlay.py` with `parameterOntology.json` (engine-neutral and engine-specific technology parameters).
