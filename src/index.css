@@ -66,6 +66,391 @@
   --timing-slow: 400ms;
   --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+  /* Theme palette as RGB channels, read by tailwind.config.js. Light values are
+     the landing / Tailwind defaults; html.dark below swaps them. */
+  --c-white: 255 255 255;
+  --c-black: 0 0 0;
+  --c-slate-50: 248 250 252;
+  --c-slate-100: 241 245 249;
+  --c-slate-200: 226 232 240;
+  --c-slate-300: 203 213 225;
+  --c-slate-400: 148 163 184;
+  --c-slate-500: 100 116 139;
+  --c-slate-600: 71 85 105;
+  --c-slate-700: 51 65 85;
+  --c-slate-800: 30 41 59;
+  --c-slate-900: 15 23 42;
+  --c-slate-950: 2 6 23;
+  --c-gray-50: 249 250 251;
+  --c-gray-100: 243 244 246;
+  --c-gray-200: 229 231 235;
+  --c-gray-300: 209 213 219;
+  --c-gray-400: 156 163 175;
+  --c-gray-500: 107 114 128;
+  --c-gray-600: 75 85 99;
+  --c-gray-700: 55 65 81;
+  --c-gray-800: 31 41 55;
+  --c-gray-900: 17 24 39;
+  --c-gray-950: 3 7 18;
+  --c-electric-50: 242 243 255;
+  --c-electric-100: 234 237 255;
+  --c-electric-200: 198 198 198;
+  --c-electric-300: 158 158 158;
+  --c-electric-400: 119 119 119;
+  --c-electric-500: 59 59 59;
+  --c-surface: 250 248 255;
+  --c-surface-container-low: 242 243 255;
+  --c-surface-container: 234 237 255;
+  --c-outline: 119 119 119;
+  --c-outline-variant: 198 198 198;
+  --c-on-surface: 19 27 46;
+  --c-on-surface-variant: 71 71 71;
+  /* Status hues: only the pale (50–300) and deep (700–950) ends flip */
+  --c-red-50: 254 242 242;
+  --c-red-100: 254 226 226;
+  --c-red-200: 254 202 202;
+  --c-red-300: 252 165 165;
+  --c-red-700: 185 28 28;
+  --c-red-800: 153 27 27;
+  --c-red-900: 127 29 29;
+  --c-red-950: 69 10 10;
+  --c-green-50: 240 253 244;
+  --c-green-100: 220 252 231;
+  --c-green-200: 187 247 208;
+  --c-green-300: 134 239 172;
+  --c-green-700: 21 128 61;
+  --c-green-800: 22 101 52;
+  --c-green-900: 20 83 45;
+  --c-green-950: 5 46 22;
+  --c-blue-50: 239 246 255;
+  --c-blue-100: 219 234 254;
+  --c-blue-200: 191 219 254;
+  --c-blue-300: 147 197 253;
+  --c-blue-700: 29 78 216;
+  --c-blue-800: 30 64 175;
+  --c-blue-900: 30 58 138;
+  --c-blue-950: 23 37 84;
+  --c-amber-50: 255 251 235;
+  --c-amber-100: 254 243 199;
+  --c-amber-200: 253 230 138;
+  --c-amber-300: 252 211 77;
+  --c-amber-700: 180 83 9;
+  --c-amber-800: 146 64 14;
+  --c-amber-900: 120 53 15;
+  --c-amber-950: 69 26 3;
+  --c-emerald-50: 236 253 245;
+  --c-emerald-100: 209 250 229;
+  --c-emerald-200: 167 243 208;
+  --c-emerald-300: 110 231 183;
+  --c-emerald-700: 4 120 87;
+  --c-emerald-800: 6 95 70;
+  --c-emerald-900: 6 78 59;
+  --c-emerald-950: 2 44 34;
+  --c-indigo-50: 238 242 255;
+  --c-indigo-100: 224 231 255;
+  --c-indigo-200: 199 210 254;
+  --c-indigo-300: 165 180 252;
+  --c-indigo-700: 67 56 202;
+  --c-indigo-800: 55 48 163;
+  --c-indigo-900: 49 46 129;
+  --c-indigo-950: 30 27 75;
+  --c-orange-50: 255 247 237;
+  --c-orange-100: 255 237 213;
+  --c-orange-200: 254 215 170;
+  --c-orange-300: 253 186 116;
+  --c-orange-700: 194 65 12;
+  --c-orange-800: 154 52 18;
+  --c-orange-900: 124 45 18;
+  --c-orange-950: 67 20 7;
+  --c-sky-50: 240 249 255;
+  --c-sky-100: 224 242 254;
+  --c-sky-200: 186 230 253;
+  --c-sky-300: 125 211 252;
+  --c-sky-700: 3 105 161;
+  --c-sky-800: 7 89 133;
+  --c-sky-900: 12 74 110;
+  --c-sky-950: 8 47 73;
+  --c-rose-50: 255 241 242;
+  --c-rose-100: 255 228 230;
+  --c-rose-200: 254 205 211;
+  --c-rose-300: 253 164 175;
+  --c-rose-700: 190 18 60;
+  --c-rose-800: 159 18 57;
+  --c-rose-900: 136 19 55;
+  --c-rose-950: 76 5 25;
+  --c-violet-50: 245 243 255;
+  --c-violet-100: 237 233 254;
+  --c-violet-200: 221 214 254;
+  --c-violet-300: 196 181 253;
+  --c-violet-700: 109 40 217;
+  --c-violet-800: 91 33 182;
+  --c-violet-900: 76 29 149;
+  --c-violet-950: 46 16 101;
+  --c-purple-50: 250 245 255;
+  --c-purple-100: 243 232 255;
+  --c-purple-200: 233 213 255;
+  --c-purple-300: 216 180 254;
+  --c-purple-700: 126 34 206;
+  --c-purple-800: 107 33 168;
+  --c-purple-900: 88 28 135;
+  --c-purple-950: 59 7 100;
+  --c-teal-50: 240 253 250;
+  --c-teal-100: 204 251 241;
+  --c-teal-200: 153 246 228;
+  --c-teal-300: 94 234 212;
+  --c-teal-700: 15 118 110;
+  --c-teal-800: 17 94 89;
+  --c-teal-900: 19 78 74;
+  --c-teal-950: 4 47 46;
+  --c-cyan-50: 236 254 255;
+  --c-cyan-100: 207 250 254;
+  --c-cyan-200: 165 243 252;
+  --c-cyan-300: 103 232 249;
+  --c-cyan-700: 14 116 144;
+  --c-cyan-800: 21 94 117;
+  --c-cyan-900: 22 78 99;
+  --c-cyan-950: 8 51 68;
+  --c-yellow-50: 254 252 232;
+  --c-yellow-100: 254 249 195;
+  --c-yellow-200: 254 240 138;
+  --c-yellow-300: 253 224 71;
+  --c-yellow-700: 161 98 7;
+  --c-yellow-800: 133 77 14;
+  --c-yellow-900: 113 63 18;
+  --c-yellow-950: 66 32 6;
+  --c-pink-50: 253 242 248;
+  --c-pink-100: 252 231 243;
+  --c-pink-200: 251 207 232;
+  --c-pink-300: 249 168 212;
+  --c-pink-700: 190 24 93;
+  --c-pink-800: 157 23 77;
+  --c-pink-900: 131 24 67;
+  --c-pink-950: 80 7 36;
+  /* Mid shades used as text get lighter in dark (backgrounds keep them) */
+  --c-red-text-500: 239 68 68;
+  --c-red-text-600: 220 38 38;
+  --c-green-text-500: 34 197 94;
+  --c-green-text-600: 22 163 74;
+  --c-blue-text-500: 59 130 246;
+  --c-blue-text-600: 37 99 235;
+  --c-amber-text-500: 245 158 11;
+  --c-amber-text-600: 217 119 6;
+  --c-emerald-text-500: 16 185 129;
+  --c-emerald-text-600: 5 150 105;
+  --c-indigo-text-500: 99 102 241;
+  --c-indigo-text-600: 79 70 229;
+  --c-orange-text-500: 249 115 22;
+  --c-orange-text-600: 234 88 12;
+  --c-sky-text-500: 14 165 233;
+  --c-sky-text-600: 2 132 199;
+  --c-rose-text-500: 244 63 94;
+  --c-rose-text-600: 225 29 72;
+  --c-violet-text-500: 139 92 246;
+  --c-violet-text-600: 124 58 237;
+  --c-purple-text-500: 168 85 247;
+  --c-purple-text-600: 147 51 234;
+  --c-teal-text-500: 20 184 166;
+  --c-teal-text-600: 13 148 136;
+  --c-cyan-text-500: 6 182 212;
+  --c-cyan-text-600: 8 145 178;
+  --c-yellow-text-500: 234 179 8;
+  --c-yellow-text-600: 202 138 4;
+  --c-pink-text-500: 236 72 153;
+  --c-pink-text-600: 219 39 119;
+}
+
+/* Dark theme: the same monochrome look inverted. `white` is the card surface,
+   `black` the near-white accent; the grey ramps run the other way. */
+html.dark {
+  color-scheme: dark;
+  --c-white: 22 24 29;
+  --c-black: 237 239 242;
+  --c-slate-50: 27 31 39;
+  --c-slate-100: 33 38 49;
+  --c-slate-200: 43 50 64;
+  --c-slate-300: 59 67 83;
+  --c-slate-400: 107 118 138;
+  --c-slate-500: 138 149 168;
+  --c-slate-600: 164 174 191;
+  --c-slate-700: 192 200 212;
+  --c-slate-800: 216 222 230;
+  --c-slate-900: 234 238 243;
+  --c-slate-950: 246 248 250;
+  --c-gray-50: 28 30 34;
+  --c-gray-100: 34 36 41;
+  --c-gray-200: 44 47 53;
+  --c-gray-300: 60 64 72;
+  --c-gray-400: 110 115 125;
+  --c-gray-500: 141 146 155;
+  --c-gray-600: 168 172 180;
+  --c-gray-700: 195 198 204;
+  --c-gray-800: 219 221 225;
+  --c-gray-900: 235 236 239;
+  --c-gray-950: 247 247 248;
+  --c-electric-50: 27 30 38;
+  --c-electric-100: 32 36 46;
+  --c-electric-200: 58 58 58;
+  --c-electric-300: 106 106 106;
+  --c-electric-400: 154 154 154;
+  --c-electric-500: 207 207 207;
+  --c-surface: 15 17 21;
+  --c-surface-container-low: 27 30 38;
+  --c-surface-container: 32 36 46;
+  --c-outline: 138 141 148;
+  --c-outline-variant: 58 61 68;
+  --c-on-surface: 230 233 239;
+  --c-on-surface-variant: 184 187 193;
+  --c-red-50: 48 29 34;
+  --c-red-100: 61 32 36;
+  --c-red-200: 87 37 41;
+  --c-red-300: 120 44 47;
+  --c-red-700: 252 165 165;
+  --c-red-800: 254 202 202;
+  --c-red-900: 254 226 226;
+  --c-red-950: 254 242 242;
+  --c-green-50: 23 45 37;
+  --c-green-100: 24 55 41;
+  --c-green-200: 26 76 49;
+  --c-green-300: 27 102 58;
+  --c-green-700: 134 239 172;
+  --c-green-800: 187 247 208;
+  --c-green-900: 220 252 231;
+  --c-green-950: 240 253 244;
+  --c-blue-50: 26 37 55;
+  --c-blue-100: 29 43 68;
+  --c-blue-200: 33 56 94;
+  --c-blue-300: 39 72 127;
+  --c-blue-700: 147 197 253;
+  --c-blue-800: 191 219 254;
+  --c-blue-900: 219 234 254;
+  --c-blue-950: 239 246 255;
+  --c-amber-50: 49 40 27;
+  --c-amber-100: 62 48 26;
+  --c-amber-200: 89 64 24;
+  --c-amber-300: 122 84 21;
+  --c-amber-700: 252 211 77;
+  --c-amber-800: 253 230 138;
+  --c-amber-900: 254 243 199;
+  --c-amber-950: 255 251 235;
+  --c-emerald-50: 21 43 41;
+  --c-emerald-100: 21 53 47;
+  --c-emerald-200: 20 72 59;
+  --c-emerald-300: 19 96 74;
+  --c-emerald-700: 110 231 183;
+  --c-emerald-800: 167 243 208;
+  --c-emerald-900: 209 250 229;
+  --c-emerald-950: 236 253 245;
+  --c-indigo-50: 31 33 54;
+  --c-indigo-100: 36 38 67;
+  --c-indigo-200: 45 47 93;
+  --c-indigo-300: 57 59 124;
+  --c-indigo-700: 165 180 252;
+  --c-indigo-800: 199 210 254;
+  --c-indigo-900: 224 231 255;
+  --c-indigo-950: 238 242 255;
+  --c-orange-50: 49 35 28;
+  --c-orange-100: 63 40 28;
+  --c-orange-200: 90 51 27;
+  --c-orange-300: 124 65 26;
+  --c-orange-700: 253 186 116;
+  --c-orange-800: 254 215 170;
+  --c-orange-900: 255 237 213;
+  --c-orange-950: 255 247 237;
+  --c-sky-50: 21 41 53;
+  --c-sky-100: 21 49 66;
+  --c-sky-200: 20 66 90;
+  --c-sky-300: 18 87 121;
+  --c-sky-700: 125 211 252;
+  --c-sky-800: 186 230 253;
+  --c-sky-900: 224 242 254;
+  --c-sky-950: 240 249 255;
+  --c-rose-50: 49 29 37;
+  --c-rose-100: 62 31 41;
+  --c-rose-200: 89 36 49;
+  --c-rose-300: 122 42 58;
+  --c-rose-700: 253 164 175;
+  --c-rose-800: 254 205 211;
+  --c-rose-900: 255 228 230;
+  --c-rose-950: 255 241 242;
+  --c-violet-50: 36 32 55;
+  --c-violet-100: 43 36 68;
+  --c-violet-200: 57 44 94;
+  --c-violet-300: 75 55 127;
+  --c-violet-700: 196 181 253;
+  --c-violet-800: 221 214 254;
+  --c-violet-900: 237 233 254;
+  --c-violet-950: 245 243 255;
+  --c-purple-50: 40 31 55;
+  --c-purple-100: 48 35 68;
+  --c-purple-200: 66 42 94;
+  --c-purple-300: 88 51 127;
+  --c-purple-700: 216 180 254;
+  --c-purple-800: 233 213 255;
+  --c-purple-900: 243 232 255;
+  --c-purple-950: 250 245 255;
+  --c-teal-50: 22 43 45;
+  --c-teal-100: 22 53 54;
+  --c-teal-200: 21 72 70;
+  --c-teal-300: 21 96 91;
+  --c-teal-700: 94 234 212;
+  --c-teal-800: 153 246 228;
+  --c-teal-900: 204 251 241;
+  --c-teal-950: 240 253 250;
+  --c-cyan-50: 20 43 51;
+  --c-cyan-100: 19 52 62;
+  --c-cyan-200: 17 71 84;
+  --c-cyan-300: 15 95 111;
+  --c-cyan-700: 103 232 249;
+  --c-cyan-800: 165 243 252;
+  --c-cyan-900: 207 250 254;
+  --c-cyan-950: 236 254 255;
+  --c-yellow-50: 47 43 26;
+  --c-yellow-100: 60 52 25;
+  --c-yellow-200: 86 71 23;
+  --c-yellow-300: 117 94 20;
+  --c-yellow-700: 253 224 71;
+  --c-yellow-800: 254 240 138;
+  --c-yellow-900: 254 249 195;
+  --c-yellow-950: 254 252 232;
+  --c-pink-50: 48 30 44;
+  --c-pink-100: 61 33 51;
+  --c-pink-200: 86 38 66;
+  --c-pink-300: 118 46 85;
+  --c-pink-700: 249 168 212;
+  --c-pink-800: 251 207 232;
+  --c-pink-900: 252 231 243;
+  --c-pink-950: 253 242 248;
+  --c-red-text-500: 248 113 113;
+  --c-red-text-600: 248 113 113;
+  --c-green-text-500: 74 222 128;
+  --c-green-text-600: 74 222 128;
+  --c-blue-text-500: 96 165 250;
+  --c-blue-text-600: 96 165 250;
+  --c-amber-text-500: 251 191 36;
+  --c-amber-text-600: 251 191 36;
+  --c-emerald-text-500: 52 211 153;
+  --c-emerald-text-600: 52 211 153;
+  --c-indigo-text-500: 129 140 248;
+  --c-indigo-text-600: 129 140 248;
+  --c-orange-text-500: 251 146 60;
+  --c-orange-text-600: 251 146 60;
+  --c-sky-text-500: 56 189 248;
+  --c-sky-text-600: 56 189 248;
+  --c-rose-text-500: 251 113 133;
+  --c-rose-text-600: 251 113 133;
+  --c-violet-text-500: 167 139 250;
+  --c-violet-text-600: 167 139 250;
+  --c-purple-text-500: 192 132 252;
+  --c-purple-text-600: 192 132 252;
+  --c-teal-text-500: 45 212 191;
+  --c-teal-text-600: 45 212 191;
+  --c-cyan-text-500: 34 211 238;
+  --c-cyan-text-600: 34 211 238;
+  --c-yellow-text-500: 250 204 21;
+  --c-yellow-text-600: 250 204 21;
+  --c-pink-text-500: 244 114 182;
+  --c-pink-text-600: 244 114 182;
 }
 
 * {
@@ -77,13 +462,13 @@
 input[type="checkbox"],
 input[type="radio"],
 input[type="range"] {
-  accent-color: #000000;
+  accent-color: rgb(var(--c-black));
 }
 
 body {
   font-family: var(--font-display);
-  background-color: #faf8ff;
-  color: #131b2e;
+  background-color: rgb(var(--c-surface));
+  color: rgb(var(--c-on-surface));
   line-height: 1.6;
 }
 
@@ -167,12 +552,12 @@ code, pre {
 /* Entity reached through a readiness Fix link (fixIntent.revealFix) */
 /* White gap first so the ring also shows on black elements */
 @keyframes fixPulse {
-  0%, 100% { box-shadow: 0 0 0 2px #fff, 0 0 0 4px rgb(0 0 0 / 0.9); }
-  50% { box-shadow: 0 0 0 2px #fff, 0 0 0 7px rgb(0 0 0 / 0.25); }
+  0%, 100% { box-shadow: 0 0 0 2px rgb(var(--c-white)), 0 0 0 4px rgb(var(--c-black) / 0.9); }
+  50% { box-shadow: 0 0 0 2px rgb(var(--c-white)), 0 0 0 7px rgb(var(--c-black) / 0.25); }
 }
 .fix-highlight {
   animation: fixPulse 0.9s ease-in-out 3;
-  box-shadow: 0 0 0 2px #fff, 0 0 0 4px rgb(0 0 0 / 0.9);
+  box-shadow: 0 0 0 2px rgb(var(--c-white)), 0 0 0 4px rgb(var(--c-black) / 0.9);
   position: relative;
   z-index: 1;
 }
@@ -226,10 +611,13 @@ code, pre {
   background-image: radial-gradient(circle, #e2e2e2 1px, transparent 1px);
   background-size: 40px 40px;
 }
+html.dark .grid-bg {
+  background-image: radial-gradient(circle, #2a2d33 1px, transparent 1px);
+}
 
 .technical-frost {
   backdrop-filter: blur(20px);
-  background-color: rgba(255, 255, 255, 0.9);
+  background-color: rgb(var(--c-white) / 0.9);
 }
 
 .ghost-border {
@@ -239,6 +627,10 @@ code, pre {
 /* Remove white background from logo on light surfaces */
 .logo-on-light {
   mix-blend-mode: multiply;
+}
+html.dark .logo-on-light {
+  filter: invert(1);
+  mix-blend-mode: screen;
 }
 
 /* Custom styles for map markers */
