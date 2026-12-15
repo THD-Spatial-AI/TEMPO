@@ -377,7 +377,7 @@ const Links = () => {
 
       {/* ── Add Link Modal ────────────────────────────────────────────────────── */}
       {isAdding && (
-        <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-scrim-deep/50 p-4 backdrop-blur-sm">
           <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-900/5">
             <div className="flex items-start justify-between border-b border-black/10 px-6 py-5">
               <div>

@@ -1137,7 +1137,7 @@ const Locations = ({ onNavigate }) => {
         const available = PARENT_CONSTRAINTS[techTemplate?.parent]?.filter(c => !allConstraints[c]) || [];
         
         return (
-          <div key={sectionKey} className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[10001]" onClick={() => { setConstraintSearch({ ...constraintSearch, [sectionKey]: '' }); setSelectedConstraintGroup({}); }}>
+          <div key={sectionKey} className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-[10001]" onClick={() => { setConstraintSearch({ ...constraintSearch, [sectionKey]: '' }); setSelectedConstraintGroup({}); }}>
             <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[80vh] overflow-hidden" onClick={(e) => e.stopPropagation()}>
               <div className="p-4 border-b border-black/15 bg-gray-600 text-white">
                 <h3 className="text-lg font-bold">Available Constraints for {formatTechName(techTemplate?.parent || '')}</h3>
@@ -1243,7 +1243,7 @@ const Locations = ({ onNavigate }) => {
         const available = Object.keys(COST_DEFINITIONS).filter(c => !allCosts[c]);
         
         return (
-          <div key={sectionKey} className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[10001]" onClick={() => { setCostSearch({ ...costSearch, [sectionKey]: '' }); setSelectedCostGroup({}); }}>
+          <div key={sectionKey} className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-[10001]" onClick={() => { setCostSearch({ ...costSearch, [sectionKey]: '' }); setSelectedCostGroup({}); }}>
             <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[80vh] overflow-hidden" onClick={(e) => e.stopPropagation()}>
               <div className="p-4 border-b border-black/15 bg-gray-600 text-white">
                 <h3 className="text-lg font-bold">Available Costs</h3>
@@ -1340,7 +1340,7 @@ const Locations = ({ onNavigate }) => {
 
       {/* Add Location Modal */}
       {isAdding && (
-        <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-scrim-deep/50 p-4 backdrop-blur-sm">
           <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-900/5">
             <div className="flex items-start justify-between border-b border-black/10 px-6 py-5">
               <div>
@@ -1432,7 +1432,7 @@ const Locations = ({ onNavigate }) => {
 
       {/* Delete Confirmation Dialog */}
       {deleteConfirmDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[10000]">
+        <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-[10000]">
           <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
             <div className="p-6 border-b border-black/15">
               <h3 className="text-xl font-bold text-slate-800">Confirm Deletion</h3>

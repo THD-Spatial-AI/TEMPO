@@ -374,7 +374,7 @@ const Models = () => {
 
       {/* Calliope import method chooser modal */}
       {showCreatePanel && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full">
             <div className="flex items-center justify-between px-6 py-4 border-b border-black/15">
               <div>
@@ -649,7 +649,7 @@ const Models = () => {
         const em = models.find(m => m.id === editingModelId);
         if (!em) return null;
         return (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-xl shadow-2xl max-w-xl w-full max-h-[85vh] flex flex-col">
               <div className="flex items-center justify-between px-6 py-4 border-b border-black/15">
                 <h3 className="text-lg font-bold text-slate-800">Edit Model</h3>

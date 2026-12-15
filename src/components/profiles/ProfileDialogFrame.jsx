@@ -22,7 +22,7 @@ export default function ProfileDialogFrame({ title, subtitle, onClose, onApply, 
   useEffect(() => { closeRef.current?.focus(); }, []);
 
   return createPortal(
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[10001]">
+    <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-[10001]">
       <div
         role="dialog"
         aria-modal="true"
