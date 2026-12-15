@@ -17,6 +17,7 @@ import { internalTo07Yaml } from '../services/calliope07Format';
 import { modelTimeWindow, timeSeriesRange } from '../utils/modelTimeWindow';
 import { exportModelArchive, checkEngineRunService } from '../services/engineClient';
 import { resolveScenario } from '../services/scenarioResolver';
+import { addBundleToZip } from '../services/bundleArchive';
 import TranslationReport from './TranslationReport';
 import { FiCheck } from './ui/icons';
 import SelectField from './ui/SelectField';
@@ -243,6 +244,11 @@ const RESULT_OUTPUT_DEFS = [
     id: 'json', group: 'raw', label: 'Full Result (JSON)', filename: 'full_result.json',
     hasData: (r) => !!r,
     build: (r) => JSON.stringify(r, null, 2),
+  },
+  {
+    id: 'provenance', group: 'raw', label: 'Run provenance (replication)', filename: 'provenance.json',
+    hasData: (r) => !!r?.provenance,
+    build: (r) => JSON.stringify(r.provenance, null, 2),
   },
   {
     id: 'svg_node_capacity', group: 'svg', label: 'Map — Capacity (SVG)', filename: 'map_capacity.svg',
@@ -1036,6 +1042,7 @@ calliope run model.yaml --scenario=Main
 - Timeseries: ${timeSeries.filter(ts => ts.modelId === currentModel.id).length}
 `;
       zip.file('README.md', readme);
+      addBundleToZip(zip, { ...currentModel, scenarios }, completedJobs);
 
       // Generate and download
       const content = await zip.generateAsync({ type: 'blob' });
@@ -1080,6 +1087,7 @@ calliope run model.yaml --scenario=Main
         zip.file(fname, content);
       }
 
+      addBundleToZip(zip, { ...currentModel, scenarios }, completedJobs);
       const content = await zip.generateAsync({ type: 'blob' });
       const fileName = `${(currentModel.name || 'model').replace(/\s+/g, '_').toLowerCase()}_calliope07_export.zip`;
       saveAs(content, fileName);
@@ -1134,8 +1142,10 @@ calliope run model.yaml --scenario=Main
       }
 
       const { zipBlob, report } = await exportModelArchive(engine, { datasets });
+      const zip = await JSZip.loadAsync(zipBlob);
+      addBundleToZip(zip, { ...currentModel, scenarios }, completedJobs);
       const fileName = `${(currentModel.name || 'model').replace(/\s+/g, '_').toLowerCase()}_${engine}_export.zip`;
-      saveAs(zipBlob, fileName);
+      saveAs(await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' }), fileName);
       setExportReport([...resolverReports, ...report]);
       setExportStatus({ type: 'success', message: `Model exported as ${fileName}` });
     } catch (error) {

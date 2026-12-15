@@ -22,6 +22,7 @@ import {
   FiServer, FiFolder,
 } from './ui/icons';
 import JSZip from 'jszip';
+import { readBundleFromZip } from '../services/bundleArchive';
 import jsyaml from 'js-yaml';
 import Papa from 'papaparse';
 import { fetchTemplate, templateAvailable } from '../utils/templateFetch';
@@ -80,12 +81,15 @@ export default function CalliopeYAMLImporter({ onImport, onClose, initialTemplat
   }), [addLog]);
   // Unreferenced CSVs a server template asks to carry (see SERVER_TEMPLATES.extraCsvFiles).
   const extraCsvRef = useRef([]);
+  // The scenario bundle carried by an imported archive (scenario_bundle.json), if any.
+  const bundleRef = useRef(null);
 
   const reset = () => {
     setStatus('idle'); setErrorMsg(''); setParseLog([]);
     setPreview(null);  setShowLog(false); setModelName(''); setLoadingTpl(null); setPowerUnit('kW');
     setRootCandidates([]); setPendingFilesMap(null);
     extraCsvRef.current = [];
+    bundleRef.current = null;
   };
 
   // ── shared: parse a filesMap against a chosen (or auto-detected) root ───────
@@ -124,11 +128,13 @@ export default function CalliopeYAMLImporter({ onImport, onClose, initialTemplat
   // ── ZIP mode ───────────────────────────────────────────────────────────────
   const handleZIP = useCallback(async (file) => {
     extraCsvRef.current = [];
+    bundleRef.current = null;
     setStatus('parsing');
     setParseLog([]);
     addLog('Opening ZIP: ' + file.name);
     try {
       const zip      = await JSZip.loadAsync(file);
+      bundleRef.current = await readBundleFromZip(zip);
       const filesMap = new Map();
       for (const [path, entry] of Object.entries(zip.files)) {
         if (entry.dir) continue;
@@ -151,6 +157,7 @@ export default function CalliopeYAMLImporter({ onImport, onClose, initialTemplat
   // ── files/folder mode ─────────────────────────────────────────────────────
   const handleFileList = useCallback(async (fileList) => {
     extraCsvRef.current = [];
+    bundleRef.current = null;
     setStatus('parsing');
     setParseLog([]);
     const filesMap = new Map();
@@ -183,6 +190,7 @@ export default function CalliopeYAMLImporter({ onImport, onClose, initialTemplat
 
   // ── server template mode ──────────────────────────────────────────────────
   const loadServerTemplate = useCallback(async (tpl) => {
+    bundleRef.current = null;
     setPowerUnit(tpl.powerUnit || 'kW');
     setLoadingTpl(tpl.id);
     setTplProgress(null);
@@ -338,6 +346,7 @@ export default function CalliopeYAMLImporter({ onImport, onClose, initialTemplat
         runConfig: preview.runConfig,
         subsetTime: preview.subsetTime,
         description: 'Imported: ' + name,
+        ...(bundleRef.current ? { bundle: bundleRef.current } : {}),
         // 0.7 archives run on the 0.7 engine; absent for 0.6 imports
         modelConfig: {
           ...(preview.calliopeVersion ? { calliopeVersion: preview.calliopeVersion } : {}),
