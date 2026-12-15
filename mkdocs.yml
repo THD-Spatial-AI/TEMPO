@@ -126,6 +126,7 @@ nav:
       - Time Series: user-guide/time-series.md
       - Parameters & Scenarios: user-guide/parameters-scenarios.md
       - Scenario Studio: user-guide/scenario-studio.md
+      - Study Metadata: user-guide/scenario-bundles.md
       - Running Optimization: user-guide/running-optimization.md
       - Remote Runs (MEME): user-guide/remote-runs.md
       - SPORES: user-guide/spores.md
