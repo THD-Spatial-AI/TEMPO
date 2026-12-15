@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell, dialog, session } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog, session, nativeTheme } = require('electron');
 const path = require('path');
 const { spawn, execFile, execFileSync } = require('child_process');
 const fs = require('fs');
@@ -577,6 +577,28 @@ ipcMain.handle('privacy:set-consent', (_event, accepted) => {
   } catch (err) {
     return { success: false, error: err.message };
   }
+});
+
+// ─── IPC: Theme ─────────────────────────────────────────────────────────────
+// The renderer keeps the preference in localStorage; a copy is kept here so the
+// next window opens with the right background before the page loads.
+function getThemeFilePath() {
+  return path.join(app.getPath('userData'), 'theme.json');
+}
+
+function readThemePref() {
+  try {
+    const pref = JSON.parse(fs.readFileSync(getThemeFilePath(), 'utf-8')).theme;
+    return ['light', 'dark', 'system'].includes(pref) ? pref : 'system';
+  } catch {
+    return 'system';
+  }
+}
+
+ipcMain.handle('theme:set', (_event, pref) => {
+  if (!['light', 'dark', 'system'].includes(pref)) return;
+  nativeTheme.themeSource = pref;
+  try { fs.writeFileSync(getThemeFilePath(), JSON.stringify({ theme: pref }), 'utf-8'); } catch { /* not critical */ }
 });
 
 // ─── IPC: Clear all user data (GDPR right to erasure) ───────────────────────
@@ -2146,13 +2168,14 @@ ipcMain.handle('setup:uninstall', async (_event, id) => {
 
 // ─── Window ────────────────────────────────────────────────────────────────
 async function createWindow() {
+  nativeTheme.themeSource = readThemePref();
   mainWindow = new BrowserWindow({
     width: 1600,
     height: 1000,
     minWidth: 900,
     minHeight: 600,
     frame: false,
-    backgroundColor: '#ffffff',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#0f1115' : '#ffffff',
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
