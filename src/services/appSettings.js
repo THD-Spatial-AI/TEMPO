@@ -14,6 +14,7 @@ const DEFAULTS = {
   autoUpdateCheck: true,    // UpdateNotifier checks GitHub on start and every 6 h
   demandCellsVisible: true,     // Creation + Map View demand-cells overlay
   demandCellsColorBy: 'density', // 'density' (GWh/km²) | 'total' (GWh/yr)
+  theme: 'system',              // 'light' | 'dark' | 'system' (follows the OS)
 };
 
 export function getSettings() {

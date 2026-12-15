@@ -6,6 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TEMPO – Energy System Modeling</title>
     <meta name="description" content="TEMPO is a visual energy system modeling tool powered by Calliope. Define locations, technologies, and links to build and optimize renewable energy models.">
+    <script>
+      // Set the theme before first paint (same rule as src/services/theme.js)
+      try {
+        var t = (JSON.parse(localStorage.getItem('tempoSettings') || '{}').theme) || 'system';
+        if (t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
