@@ -392,6 +392,24 @@ function GeneralPanel() {
 
   return (
     <div className="divide-y divide-black/10">
+      <SettingRow title="Appearance" description="Light or dark theme. System follows your operating system setting.">
+        <div role="radiogroup" aria-label="Appearance" className="inline-flex border border-black/15">
+          {[['light', 'Light'], ['dark', 'Dark'], ['system', 'System']].map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={settings.theme === value}
+              onClick={() => update('theme', value)}
+              className={`px-4 py-1.5 text-sm transition-colors ${
+                settings.theme === value ? 'bg-black text-white' : 'text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </SettingRow>
       <SettingRow title="Default view" description="The page TEMPO opens on. Takes effect the next time TEMPO starts.">
         <div className="w-48">
           <Select
@@ -855,7 +873,7 @@ function AboutPanel() {
 }
 
 const SECTIONS = [
-  { id: 'general', label: 'General',              icon: LuSlidersHorizontal, hint: 'Startup and saving' },
+  { id: 'general', label: 'General',              icon: LuSlidersHorizontal, hint: 'Appearance, startup and saving' },
   { id: 'engines', label: 'Optimization Engines', icon: LuCpu,               hint: 'Install and manage solvers' },
   { id: 'remote',  label: 'Remote Execution',     icon: LuServer,            hint: 'Run on a MEME server' },
   { id: 'ai',      label: 'Model Advisor',        icon: LuMessageSquare,     hint: 'AI provider and API key' },
@@ -1024,7 +1042,7 @@ const Settings = () => {
                 <button
                   onClick={() => setConfirmOpen(true)}
                   disabled={clearing}
-                  className="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg bg-red-600 px-4 text-sm font-semibold text-white  transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg bg-red-600 px-4 text-sm font-semibold text-paper  transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {clearing ? (
                     <>
@@ -1055,7 +1073,7 @@ const Settings = () => {
 
       {/* Confirmation dialog */}
       {confirmOpen && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-[10000]">
+        <div className="fixed inset-0 bg-scrim-slate/60 backdrop-blur-sm flex items-center justify-center z-[10000]">
           <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full mx-4 border border-black/15">
             <div className="flex items-center gap-3 p-6 border-b border-black/10">
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-red-50 text-red-600">
@@ -1081,7 +1099,7 @@ const Settings = () => {
               </button>
               <button
                 onClick={handleClearAll}
-                className="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-red-600 hover:bg-red-700  transition-colors"
+                className="px-4 py-2 rounded-lg text-sm font-semibold text-paper bg-red-600 hover:bg-red-700  transition-colors"
               >
                 Yes, delete everything
               </button>

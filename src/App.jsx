@@ -153,7 +153,7 @@ function AppContent() {
 
       {/* ── Navigation guard — only shown when isDirty=true ─────────── */}
       {pendingNavigation && isDirty && currentModelId && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-[10000]">
+        <div className="fixed inset-0 bg-scrim-slate/60 backdrop-blur-sm flex items-center justify-center z-[10000]">
           <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full mx-4 border border-black/15">
 
             {/* Header */}
