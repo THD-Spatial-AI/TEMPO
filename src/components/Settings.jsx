@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { requestUpdateCheck } from '../services/updates';
-import { FiDownload, FiRefreshCw, FiTerminal, FiCheckCircle, FiAlertCircle, FiBox, FiCpu, FiZap, FiShield, FiChevronDown, FiServer, FiMessageSquare } from './ui/icons';
+import { FiDownload, FiRefreshCw, FiTerminal, FiCheckCircle, FiAlertCircle, FiBox, FiCpu, FiZap, FiShield, FiChevronDown, FiServer, FiMessageSquare, FiGlobe } from './ui/icons';
 import { LuSlidersHorizontal, LuCpu, LuServer, LuMessageSquare, LuShield, LuInfo, LuTrash2 } from './ui/icons';
 import tempoLogo from '../assets/Logo_TEMPO.PNG';
 import Select from './ui/Select';
@@ -809,6 +809,59 @@ function AIPanel() {
   );
 }
 
+// ── Open Energy Platform panel ───────────────────────────────────────────────
+// The user's OEP API token for publishing scenario bundles. Stored encrypted in the
+// main process (electron/oep/client.cjs makes the requests); never held in the renderer.
+function OepPanel() {
+  const [hasToken, setHasToken] = useState(false);
+  const [input, setInput] = useState('');
+  const [error, setError] = useState('');
+  const api = window.electronAPI?.oep;
+
+  const refresh = () => api?.tokenStatus().then(r => setHasToken(Boolean(r?.hasToken))).catch(() => setHasToken(false));
+  useEffect(() => { refresh(); }, []);
+
+  const save = async (token) => {
+    setError('');
+    try {
+      const r = await api?.setToken(token);
+      if (r?.success === false) setError(r.error || 'Could not save the token.');
+      else setInput('');
+    } catch {
+      setError('Could not save the token.');
+    } finally {
+      refresh();
+    }
+  };
+
+  return (
+    <div>
+      <h3 className="mb-1 text-lg font-semibold text-slate-900">Open Energy Platform</h3>
+      <p className="mb-6 text-sm text-slate-500">
+        Publishing a model&apos;s scenario bundle sends its study metadata (titles, authors, sectors, technologies,
+        scenarios, dataset links) to openenergyplatform.org, where it is public. Model data and results are never sent.
+        Get a token from your OEP profile → Settings → Show Token.
+      </p>
+      {!api ? (
+        <p className="text-sm text-slate-500">Publishing needs the desktop app.</p>
+      ) : (
+        <div className="space-y-3">
+          <div className="text-sm text-slate-700">Token: <strong>{hasToken ? 'stored' : 'not set'}</strong></div>
+          <div className="flex gap-2">
+            <input
+              type="password" value={input} onChange={e => setInput(e.target.value)} placeholder="Paste your OEP API token"
+              className="flex-1 border border-black/15 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
+            />
+            <button disabled={!input.trim()} onClick={() => save(input.trim())} className="bg-black px-4 py-2 text-sm text-white disabled:opacity-40">Save</button>
+            {hasToken && <button onClick={() => save('')} className="border border-black/15 px-4 py-2 text-sm">Remove</button>}
+          </div>
+          {error && <p className="text-sm text-red-600">{error}</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── About panel ───────────────────────────────────────────────────────────────
 function AboutPanel() {
   const [version, setVersion] = useState(null);
@@ -859,6 +912,7 @@ const SECTIONS = [
   { id: 'engines', label: 'Optimization Engines', icon: LuCpu,               hint: 'Install and manage solvers' },
   { id: 'remote',  label: 'Remote Execution',     icon: LuServer,            hint: 'Run on a MEME server' },
   { id: 'ai',      label: 'Model Advisor',        icon: LuMessageSquare,     hint: 'AI provider and API key' },
+  { id: 'oep',     label: 'Open Energy Platform', icon: FiGlobe,            hint: 'Token for publishing scenario bundles' },
   { id: 'data',    label: 'Privacy & Data',       icon: LuShield,            hint: 'Local data and consent' },
   { id: 'about',   label: 'About',                icon: LuInfo,              hint: 'Version information' },
 ];
@@ -1006,6 +1060,11 @@ const Settings = () => {
           {/* AI Assistant */}
           <div className={activeSection === 'ai' ? '' : 'hidden'}>
             <AIPanel />
+          </div>
+
+          {/* Open Energy Platform */}
+          <div className={activeSection === 'oep' ? '' : 'hidden'}>
+            <OepPanel />
           </div>
 
           {/* Privacy & Data */}

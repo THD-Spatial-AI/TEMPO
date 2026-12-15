@@ -298,6 +298,19 @@ contextBridge.exposeInMainWorld('electronAPI', {
     },
   },
 
+  // ── Open Energy Platform (scenario bundles) ───────────────────────────────
+  // The OEP token stays in the main process; see electron/oep/client.cjs.
+  oep: {
+    /** Store the OEP API token (encrypted at rest). token='' clears it. */
+    setToken: (token) => ipcRenderer.invoke('oep:set-token', token),
+    /** @returns Promise<{ hasToken: boolean }> */
+    tokenStatus: () => ipcRenderer.invoke('oep:token-status'),
+    /** Create or replace a bundle. @param {{payload, oep}} req */
+    publish: (req) => ipcRenderer.invoke('oep:publish', req),
+    /** Read a bundle. @param {{uid?, acronym?}} req */
+    pull: (req) => ipcRenderer.invoke('oep:pull', req),
+  },
+
   // ── Custom title bar (frameless window) ───────────────────────────────────
   window: {
     action: (name) => ipcRenderer.send('window:action', name),

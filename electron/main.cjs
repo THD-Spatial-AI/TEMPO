@@ -649,11 +649,15 @@ const aiAbortControllers = new Map();
 // Local providers run on the user's machine and need no API key.
 const AI_KEYLESS_PROVIDERS = new Set(['ollama']);
 
-ipcMain.handle('ai:set-key',    (_e, provider, key) => aiKeystore.setKey(provider, key));
-ipcMain.handle('ai:clear-key',  (_e, provider)      => aiKeystore.clearKey(provider));
-ipcMain.handle('ai:key-status', (_e, provider)      => ({ hasKey: aiKeystore.hasKey(provider) }));
+// 'oep' shares the keystore but is not an AI provider; the ai:* handlers must not touch its token.
+const aiReserved = (provider) => provider === 'oep';
+
+ipcMain.handle('ai:set-key',    (_e, provider, key) => (aiReserved(provider) ? { success: false, error: 'Unknown AI provider.' } : aiKeystore.setKey(provider, key)));
+ipcMain.handle('ai:clear-key',  (_e, provider)      => (aiReserved(provider) ? { success: false, error: 'Unknown AI provider.' } : aiKeystore.clearKey(provider)));
+ipcMain.handle('ai:key-status', (_e, provider)      => ({ hasKey: aiReserved(provider) ? false : aiKeystore.hasKey(provider) }));
 
 ipcMain.handle('ai:test-key', async (_e, { provider, model, baseUrl } = {}) => {
+  if (aiReserved(provider)) return { success: false, error: 'Unknown AI provider.' };
   const apiKey = aiKeystore.getKey(provider);
   if (!apiKey && !AI_KEYLESS_PROVIDERS.has(provider)) return { ok: false, error: 'No API key stored for this provider.' };
   try {
@@ -705,6 +709,24 @@ ipcMain.handle('ai:cancel', (_e, reqId) => {
   if (c) c.abort();
   return { success: true };
 });
+
+// ─── IPC: Open Energy Platform (scenario bundles) ────────────────────────────
+// The OEP API token is kept in the same encrypted keystore as the AI keys (id 'oep')
+// and every OEP request is made here, so the token never reaches the renderer.
+const oep = require('./oep/client.cjs');
+const oepClient = oep.createOepClient();
+const oepSafe = (fn) => async (_e, req = {}) => {
+  try { return await fn(req); } catch (e) { console.error('[oep]', e); return { ok: false, message: 'Cannot reach the OEP. Check the connection and try again.' }; }
+};
+
+ipcMain.handle('oep:set-token', (_e, token) => {
+  const t = typeof token === 'string' ? token.trim() : '';
+  if (t && !/^[A-Za-z0-9_-]+$/.test(t)) return { success: false, error: 'That does not look like an OEP token.' };
+  return aiKeystore.setKey('oep', t);
+});
+ipcMain.handle('oep:token-status', () => ({ hasToken: aiKeystore.hasKey('oep') }));
+ipcMain.handle('oep:publish', oepSafe(req => oep.publishBundle(oepClient, aiKeystore.getKey('oep'), req)));
+ipcMain.handle('oep:pull',    oepSafe(req => oep.pullBundle(oepClient, req)));
 
 // ─── IPC: MEME server proxy (avoids CORS from renderer) ──────────────────
 ipcMain.handle('meme:check', async (_event, rawUrl) => {
