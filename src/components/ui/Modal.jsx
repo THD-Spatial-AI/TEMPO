@@ -43,13 +43,13 @@ export const Modal = ({
 
   const contentClasses = isFullscreen
     ? 'w-full h-full'
-    : `relative w-full ${maxWidth} mx-4 bg-surface-container-lowest border border-black/15 shadow-2xl dark:bg-gray-900`;
+    : `relative w-full ${maxWidth} mx-4 bg-surface-container-lowest border border-black/15 shadow-2xl`;
 
   return (
     <div className="fixed inset-0 flex items-center justify-center overflow-y-auto z-[9999]">
       {!isFullscreen && (
         <div
-          className="fixed inset-0 h-full w-full bg-black/50 backdrop-blur-sm"
+          className="fixed inset-0 h-full w-full bg-scrim/50 backdrop-blur-sm"
           onClick={onClose}
         ></div>
       )}
@@ -61,7 +61,7 @@ export const Modal = ({
         {showCloseButton && (
           <button
             onClick={onClose}
-            className="absolute right-3 top-3 z-50 flex h-9 w-9 items-center justify-center text-black/60 transition-colors hover:bg-black hover:text-white dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white sm:right-6 sm:top-6 sm:h-10 sm:w-10"
+            className="absolute right-3 top-3 z-50 flex h-9 w-9 items-center justify-center text-black/60 transition-colors hover:bg-black hover:text-white sm:right-6 sm:top-6 sm:h-10 sm:w-10"
           >
             <svg
               width="20"

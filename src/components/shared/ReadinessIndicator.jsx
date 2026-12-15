@@ -96,7 +96,7 @@ export default function ReadinessIndicator({ open, selected, setSelected }) {
       </button>
 
       {drawer && createPortal(
-        <div className="fixed inset-0 z-[9000] flex justify-end bg-black/20" onClick={() => setDrawer(false)}>
+        <div className="fixed inset-0 z-[9000] flex justify-end bg-scrim/20" onClick={() => setDrawer(false)}>
           <aside
             role="dialog"
             aria-label="Model check"

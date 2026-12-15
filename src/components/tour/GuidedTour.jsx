@@ -101,7 +101,7 @@ export default function GuidedTour({ view }) {
           style={{ ...rect, boxShadow: '0 0 0 9999px rgba(2, 6, 23, 0.55)' }}
         />
       ) : (
-        <div className="fixed inset-0 bg-slate-950/55" />
+        <div className="fixed inset-0 bg-scrim-deep/55" />
       )}
       <div className="fixed inset-0" onMouseDown={(e) => e.preventDefault()} />
 

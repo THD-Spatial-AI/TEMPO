@@ -21,13 +21,13 @@ const Badge = ({
   // Define color styles for variants
   const variants = {
     light: {
-      primary: 'bg-gray-50 text-gray-600 dark:bg-gray-500/15 dark:text-gray-400',
-      success: 'bg-gray-50 text-gray-600 dark:bg-gray-500/15 dark:text-gray-500',
-      error: 'bg-gray-50 text-gray-600 dark:bg-gray-500/15 dark:text-gray-500',
-      warning: 'bg-gray-50 text-gray-600 dark:bg-gray-500/15 dark:text-gray-400',
-      info: 'bg-gray-50 text-gray-600 dark:bg-gray-500/15 dark:text-gray-500',
-      light: 'bg-gray-100 text-gray-700 dark:bg-white/5 dark:text-white/80',
-      dark: 'bg-gray-500 text-white dark:bg-white/5 dark:text-white',
+      primary: 'bg-gray-50 text-gray-600',
+      success: 'bg-gray-50 text-gray-600',
+      error: 'bg-gray-50 text-gray-600',
+      warning: 'bg-gray-50 text-gray-600',
+      info: 'bg-gray-50 text-gray-600',
+      light: 'bg-gray-100 text-gray-700',
+      dark: 'bg-gray-500 text-white',
     },
     solid: {
       primary: 'bg-gray-500 text-white',

@@ -100,7 +100,7 @@ const Screenshot = ({ src, alt, caption }) => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setZoomed(false)}
-            className="fixed inset-0 z-[10000] flex cursor-zoom-out items-center justify-center bg-slate-950/80 p-8 backdrop-blur-sm"
+            className="fixed inset-0 z-[10000] flex cursor-zoom-out items-center justify-center bg-scrim-deep/80 p-8 backdrop-blur-sm"
           >
             <motion.img
               initial={{ scale: 0.96 }}

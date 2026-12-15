@@ -58,7 +58,7 @@ export function ConfirmHost() {
 
   return createPortal(
     <div className="fixed inset-0 z-[10050] flex items-center justify-center p-4" onMouseDown={() => close(false)}>
-      <div className="tempo-confirm-backdrop absolute inset-0 bg-slate-950/45 backdrop-blur-[2px]" />
+      <div className="tempo-confirm-backdrop absolute inset-0 bg-scrim-deep/45 backdrop-blur-[2px]" />
       <div
         role="alertdialog"
         aria-modal="true"
