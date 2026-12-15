@@ -1,4 +1,4 @@
-﻿import React, { useState, useRef, useEffect } from 'react';
+﻿import React, { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import { FiFolder, FiTrash2, FiEdit2, FiCheck, FiX, FiPlus, FiDownload, FiUpload, FiMap, FiZap, FiInfo, FiEye, FiChevronDown, FiChevronRight, FiCpu, FiDatabase, FiActivity, FiLayers, FiUploadCloud, FiPackage, FiSearch } from './ui/icons';
 import Papa from 'papaparse';
 import JSZip from 'jszip';
@@ -9,6 +9,7 @@ import { SERVER_TEMPLATES } from '../services/serverTemplates';
 import CSVImportWizard from './CSVImportWizard';
 import TranslationReport from './TranslationReport';
 import { detectArchiveFormat } from '../services/archiveFormat';
+import { readBundleFromZip } from '../services/bundleArchive';
 import { importModelArchive } from '../services/engineClient';
 import { useCsvImportWizard } from '../hooks/useCsvImportWizard';
 import Select from './ui/Select';
@@ -17,8 +18,11 @@ import { usePinnedModels, togglePinnedModel, sortPinnedFirst } from '../services
 import { LuPin } from './ui/icons';
 import { iconBtn, ICON_PX } from './ui/iconButton';
 
+const BundleDialog = lazy(() => import('./bundle/BundleDialog'));
+
 const Models = () => {
-  const { models, setModels, currentModelId, loadModel, deleteModel, renameModel, createModel, setTimeSeries, setOverrides, setScenarios, showNotification } = useData();
+  const { models, setModels, currentModelId, loadModel, deleteModel, renameModel, createModel, setTimeSeries, setOverrides, setScenarios, showNotification, setModelBundle, completedJobs, scenarios: liveScenarios, technologies: liveTechnologies } = useData();
+  const [bundleModelId, setBundleModelId] = useState(null);
   const [importerTemplate, setImporterTemplate] = useState(null);
   const importerRef = useRef(null);
   const [showYAMLImporter, setShowYAMLImporter] = useState(false);
@@ -51,6 +55,7 @@ const Models = () => {
     try {
       const zip = await JSZip.loadAsync(file);
       const format = detectArchiveFormat(Object.keys(zip.files));
+      const bundle = await readBundleFromZip(zip);
 
       if (format === 'calliope') {
         setShowCreatePanel(false);
@@ -76,6 +81,7 @@ const Models = () => {
           source: `${format}_import`,
           modelConfig: model.modelConfig || {},
           description: `Imported from ${format} archive: ${file.name}`,
+          ...(bundle ? { bundle } : {}),
         },
         model.overrides || {},
         model.scenarios || {},
@@ -691,6 +697,17 @@ const Models = () => {
                   </div>
                 </div>
 
+                {/* Study metadata (scenario bundle) */}
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 mb-1.5">Study metadata</label>
+                  <button onClick={() => setBundleModelId(em.id)} className="px-4 py-2 border border-black/15 text-sm hover:bg-black/5">
+                    {em.metadata?.bundle ? 'Edit scenario bundle' : 'Describe this study (scenario bundle)'}
+                  </button>
+                  {em.metadata?.bundle?.oep?.url && (
+                    <a href={em.metadata.bundle.oep.url} target="_blank" rel="noreferrer" className="ml-3 text-sm underline">On the OEP</a>
+                  )}
+                </div>
+
                 {/* Time Series Files */}
                 <div>
                   <div className="flex items-center justify-between mb-2">
@@ -835,6 +852,18 @@ const Models = () => {
           showNotification={showNotification}
         />
       )}
+
+      {bundleModelId && (() => {
+        const bm = models.find(m => m.id === bundleModelId);
+        if (!bm) return null;
+        // The loaded model's scenarios live in context state, which may be newer than models[].
+        const live = bm.id === currentModelId ? { ...bm, scenarios: liveScenarios, technologies: liveTechnologies } : bm;
+        return (
+          <Suspense fallback={null}>
+            <BundleDialog model={live} completedJobs={completedJobs} onSave={b => setModelBundle(bm.id, b)} onClose={() => setBundleModelId(null)} />
+          </Suspense>
+        );
+      })()}
     </div>
   );
 };
