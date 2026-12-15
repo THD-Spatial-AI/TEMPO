@@ -201,6 +201,9 @@ export const DataProvider = ({ children }) => {
   const updateRunningJobStats = useCallback((jobId, stats) => setRunningJobs(prev =>
     prev.map(j => j.id === jobId ? { ...j, stats } : j)
   ), []);
+  const setRunningJobProvenance = useCallback((jobId, provenance) => setRunningJobs(prev =>
+    prev.map(j => j.id === jobId ? { ...j, provenance } : j)
+  ), []);
   const getRunningJob = useCallback((jobId) => runningJobsRef.current.find(j => j.id === jobId) ?? null, []);
 
   // Completed Calliope jobs – shared between Run and Results views
@@ -729,6 +732,19 @@ export const DataProvider = ({ children }) => {
     });
   }, []);
 
+  // A model's study metadata (scenario bundle, metadata.bundle); see services/scenarioBundle.js.
+  const setModelBundle = useCallback((modelId, bundle) => {
+    setModels(prev => {
+      const updated = prev.map(m => (m.id === modelId ? { ...m, metadata: { ...m.metadata, bundle } } : m));
+      const model = updated.find(m => m.id === modelId);
+      if (model && stateRef.current.backendAvailable && confirmedBackendIds.current.has(modelId)) {
+        api.updateModel(modelId, prepareModelForBackend(model))
+          .catch(e => console.error('Failed to save the scenario bundle:', e));
+      }
+      return updated;
+    });
+  }, []);
+
   // A model's own overrides / scenarios (Calliope vocabulary), edited from the Scenario Studio.
   // The loaded model's copy lives in context state (autosaved); any other model is saved directly.
   const setModelOverrides = useCallback((modelId, { overrides: ov, scenarios: sc }) => {
@@ -813,10 +829,10 @@ export const DataProvider = ({ children }) => {
     setModels,
     navigationWarning,
     setNavigationWarning,
-    runningJobs, addRunningJob, removeRunningJob, appendRunningJobLog, updateRunningJobStats, getRunningJob,
+    runningJobs, addRunningJob, removeRunningJob, appendRunningJobLog, updateRunningJobStats, setRunningJobProvenance, getRunningJob,
     completedJobs: completedJobsInMW,
     addCompletedJob,
-    setModelPowerUnit, setModelTimeWindow, setModelReadinessIgnored, setModelOverrides,
+    setModelPowerUnit, setModelTimeWindow, setModelReadinessIgnored, setModelOverrides, setModelBundle,
     removeCompletedJob,
     activeResultJobId,
     setActiveResultJobId,

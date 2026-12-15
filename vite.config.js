@@ -1,5 +1,8 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import { readFileSync } from 'fs'
+
+const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf-8'))
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
@@ -14,6 +17,7 @@ export default defineConfig(({ mode }) => {
     optimizeDeps: {
       exclude: ['maplibre-gl'],
     },
+    define: { __APP_VERSION__: JSON.stringify(pkg.version) },
     base: './',   // relative paths so Electron can load dist/index.html from file://
     test: {
       // release/ holds packaged builds (incl. a stale copy of the test files)

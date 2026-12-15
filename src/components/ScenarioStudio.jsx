@@ -8,6 +8,7 @@ import { runMemeModel, getMemeServerConfig } from '../services/memeClient';
 import { engineSupportedByMeme } from '../services/memeFormat';
 import { modelPowerUnit, stampPowerUnit } from '../utils/modelUnits';
 import { applyOps } from '../services/scenarioStudio/transform.js';
+import { buildProvenance, withProvenance } from '../services/runProvenance';
 import { resolveScenario } from '../services/scenarioResolver';
 import { checkModel } from '../services/modelReadiness';
 import { issueLogLines, markSetBy } from '../services/scenarioReadiness';
@@ -130,7 +131,7 @@ function actuatorNoMatch(model, data) {
 export default function ScenarioStudio({ onNavigate }) {
   const {
     models, getCurrentModel, showNotification, addCompletedJob, completedJobs, timeSeries, technologies,
-    runningJobs, addRunningJob, removeRunningJob, appendRunningJobLog, getRunningJob, setModelTimeWindow,
+    runningJobs, addRunningJob, removeRunningJob, appendRunningJobLog, setRunningJobProvenance, getRunningJob, setModelTimeWindow,
   } = useData();
 
   const [selectedModel, setSelectedModel] = useState(null);
@@ -353,7 +354,7 @@ export default function ScenarioStudio({ onNavigate }) {
           solver: 'highs', mode: result?.spores_data ? 'spores' : 'plan', status: result?.success === false ? 'failed' : 'completed',
           completedAt: new Date().toISOString(), duration, objective: result?.objective || null,
           terminationCondition: result?.termination_condition || 'optimal',
-          result: stampPowerUnit(result, job.powerUnit) || {}, logs: job.logs, batchId, variantLabel, modelLabel,
+          result: withProvenance(stampPowerUnit(result, job.powerUnit) || {}, job.provenance), logs: job.logs, batchId, variantLabel, modelLabel,
         });
         showNotification(
           result?.success === false ? `Run failed: ${result.error}` : `Completed: ${job.displayName} (${duration})`,
@@ -375,7 +376,7 @@ export default function ScenarioStudio({ onNavigate }) {
           id: jobId, modelName: job.displayName, framework: ENGINE_FRAMEWORK[job.engine] || 'calliope',
           solver: 'highs', mode: 'plan', status: 'failed', completedAt: new Date().toISOString(),
           duration: 'N/A', objective: null, terminationCondition: 'error',
-          result: { success: false, error }, logs: [...job.logs, `[ERROR] ${error}`],
+          result: withProvenance({ success: false, error }, job.provenance), logs: [...job.logs, `[ERROR] ${error}`],
           batchId, variantLabel, modelLabel,
         });
         showNotification(`Run failed: ${error}`, 'error');
@@ -444,11 +445,17 @@ export default function ScenarioStudio({ onNavigate }) {
       onDone: result => { _handleDone(jobId, batchId, variant.label, m.name, result); resolve(result || {}); },
       onError: error => { _handleError(jobId, batchId, variant.label, m.name, error); resolve({ success: false, error }); },
     };
-    const start = computeRemote
-      ? runMemeModel(selectedEngine, { ...opts, server: remoteServer, mode: concreteModel.modelConfig?.mode, solver: 'highs' })
-      : (selectedEngine === 'calliope06' || selectedEngine === 'calliope07')
-        ? runCalliopeModel(opts) : runEngineModel(selectedEngine, opts);
-    start.then(({ cancel }) => { cancelFnsRef.current[jobId] = cancel; })
+    // Stamp first, so even a fast failure carries its provenance; a failed stamp never blocks the run.
+    buildProvenance({
+      modelData: concreteModel, modelId: m.id, framework: ENGINE_FRAMEWORK[selectedEngine] || 'calliope',
+      solver: 'highs', scenario: concreteModel.scenario ?? null, source: 'scenario_studio',
+    }).catch(e => { appendRunningJobLog(jobId, `[TEMPO] Provenance stamp skipped: ${e?.message || e}`); return null; }).then(p => {
+      if (p) setRunningJobProvenance(jobId, p);
+      return computeRemote
+        ? runMemeModel(selectedEngine, { ...opts, server: remoteServer, mode: concreteModel.modelConfig?.mode, solver: 'highs' })
+        : (selectedEngine === 'calliope06' || selectedEngine === 'calliope07')
+          ? runCalliopeModel(opts) : runEngineModel(selectedEngine, opts);
+    }).then(({ cancel }) => { cancelFnsRef.current[jobId] = cancel; })
       .catch(err => { removeRunningJob(jobId); showNotification(`Failed to start "${displayName}": ${err.message}`, 'error'); resolve({ success: false, error: err.message }); });
   });
 

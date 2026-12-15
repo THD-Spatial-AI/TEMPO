@@ -7,6 +7,7 @@ import { checkAdoptnet0Service, runAdoptnet0Model } from '../services/adoptnet0C
 import { checkEngineRunService, runEngineModel, assessEngineModel } from '../services/engineClient';
 import { runMemeModel, getMemeServerConfig } from '../services/memeClient';
 import { SETTINGS_EVENT } from '../services/appSettings';
+import { buildProvenance, withProvenance } from '../services/runProvenance';
 import { resolveScenario } from '../services/scenarioResolver';
 import { checkRunConfigs } from '../services/scenarioReadiness';
 import { modelPowerUnit, stampPowerUnit } from '../utils/modelUnits';
@@ -30,7 +31,7 @@ const Run = ({ onNavigate }) => {
   const {
     models, getCurrentModel, showNotification, addCompletedJob, removeCompletedJob, completedJobs, setModelPowerUnit, setModelTimeWindow,
     setActiveResultJobId, timeSeries, technologies, overrides, scenarios,
-    runningJobs, addRunningJob, removeRunningJob, appendRunningJobLog, updateRunningJobStats, getRunningJob,
+    runningJobs, addRunningJob, removeRunningJob, appendRunningJobLog, updateRunningJobStats, setRunningJobProvenance, getRunningJob,
   } = useData();
 
   const [selectedModel, setSelectedModel]       = useState(null);
@@ -318,7 +319,7 @@ const Run = ({ onNavigate }) => {
           id: jobId, modelId: job.modelId, modelName: labeledName, framework: job.framework, solver: job.solver,
           mode: job.mode || 'plan', status: result?.success === false ? 'failed' : 'completed',
           completedAt: new Date().toISOString(), duration, objective: result?.objective || null,
-          terminationCondition: result?.termination_condition || 'optimal', result: stampPowerUnit(result, job.powerUnit) || {}, logs: job.logs,
+          terminationCondition: result?.termination_condition || 'optimal', result: withProvenance(stampPowerUnit(result, job.powerUnit) || {}, job.provenance), logs: job.logs,
         });
         showNotification(
           result?.success === false ? `Model run failed: ${result.error}` : `Model run completed in ${duration}`,
@@ -346,7 +347,7 @@ const Run = ({ onNavigate }) => {
           id: jobId, modelId: job.modelId, modelName: labeledName, framework: job.framework, solver: job.solver,
           mode: job.mode || 'plan', status: 'failed', completedAt: new Date().toISOString(),
           duration: 'N/A', objective: null, terminationCondition: 'error',
-          result: { success: false, error }, logs: [...job.logs, `[ERROR] ${error}`],
+          result: withProvenance({ success: false, error }, job.provenance), logs: [...job.logs, `[ERROR] ${error}`],
         });
         showNotification(`Run failed: ${error}`, 'error');
       }, 0);
@@ -518,6 +519,17 @@ const Run = ({ onNavigate }) => {
           }
         }
       }
+
+      // Stamp what this run is, so its result can be replicated (services/runProvenance.js).
+      let stampError = null;
+      const provenance = await buildProvenance({
+        modelData, modelId: selectedModel.id, framework: selectedFramework, solver: selectedSolver,
+        scenario: config?.type === 'scenario' ? config.name : null,
+        override: config?.type === 'override' ? config.name : null,
+        source: 'run',
+      }).catch(e => { stampError = e?.message || String(e); return null; });
+      if (provenance) setRunningJobProvenance(jobId, provenance);
+      else appendRunningJobLog(jobId, `[TEMPO] Provenance stamp skipped: ${stampError}`);
 
       try {
         const { cancel } = await runFn({
