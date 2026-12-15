@@ -43,7 +43,7 @@ export default function MapLocationEditDialog({
   updateDialogEssential,
 }) {
   return (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[10000]">
+        <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-[10000]">
           <div className="bg-surface-container-lowest rounded-lg max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto border border-black/15 shadow-xl">
             <div className="p-6 border-b border-black/15 sticky top-0 bg-white z-10">
               <div className="flex items-center justify-between mb-4">
@@ -377,7 +377,7 @@ export default function MapLocationEditDialog({
 
                                   {/* Constraint Browser Modal */}
                                   {constraintSearch[techName] === 'open' && (
-                                    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[10001]" onClick={() => setConstraintSearch({ ...constraintSearch, [techName]: '' })}>
+                                    <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-[10001]" onClick={() => setConstraintSearch({ ...constraintSearch, [techName]: '' })}>
                                       <div className="bg-surface-container-lowest rounded-lg max-w-2xl w-full mx-4 max-h-[80vh] overflow-hidden border border-black/15 shadow-xl" onClick={(e) => e.stopPropagation()}>
                                         <div className="p-4 border-b border-black/15 bg-gray-600 text-white">
                                           <h3 className="text-lg font-bold">Available Constraints for {formatTechName(techTemplate.parent || '')}</h3>
@@ -537,7 +537,7 @@ export default function MapLocationEditDialog({
 
                                   {/* Cost Browser Modal */}
                                   {costSearch[techName] === 'open' && (
-                                    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[10001]" onClick={() => setCostSearch({ ...costSearch, [techName]: '' })}>
+                                    <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-[10001]" onClick={() => setCostSearch({ ...costSearch, [techName]: '' })}>
                                       <div className="bg-surface-container-lowest rounded-lg max-w-2xl w-full mx-4 max-h-[80vh] overflow-hidden border border-black/15 shadow-xl" onClick={(e) => e.stopPropagation()}>
                                         <div className="p-4 border-b border-black/15 bg-gray-600 text-white">
                                           <h3 className="text-lg font-bold">Available Costs</h3>

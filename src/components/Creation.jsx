@@ -2013,7 +2013,7 @@ const Creation = ({ onNavigate }) => {
         {/* Breathing badge while calculating; the contour glows around the area */}
         {calculating && (
           <div className="absolute top-4 left-1/2 -translate-x-1/2 z-[500] pointer-events-none">
-            <div className="tempo-calc-badge flex items-center gap-2 px-3.5 py-1.5 bg-blue-600/95 text-white text-xs font-medium shadow-lg">
+            <div className="tempo-calc-badge flex items-center gap-2 px-3.5 py-1.5 bg-blue-600/95 text-paper text-xs font-medium shadow-lg">
               <span className="inline-block w-2 h-2 rounded-full bg-white animate-ping" />
               {osmLoading
                 ? 'Calculating power lines, substations & plants…'
@@ -2588,7 +2588,7 @@ const Creation = ({ onNavigate }) => {
           data-tour="tech-library"
           className={`absolute top-4 left-4 z-30 flex items-center gap-1.5 px-3 py-1.5 rounded-lg  text-[11px] font-semibold transition-colors border ${
             showTechLibrary
-              ? 'bg-indigo-600 text-white border-indigo-700'
+              ? 'bg-indigo-600 text-paper border-indigo-700'
               : 'bg-white text-slate-600 border-black/15 hover:bg-slate-50'
           }`}
         >
@@ -2596,7 +2596,7 @@ const Creation = ({ onNavigate }) => {
           Tech Library
           {technologies.filter(t => t.uuid).length > 0 && (
             <span className={`text-[9px] font-bold px-1 py-0.5 ml-0.5 ${
-              showTechLibrary ? 'bg-indigo-500 text-white' : 'bg-indigo-50 text-indigo-600'
+              showTechLibrary ? 'bg-indigo-500 text-paper' : 'bg-indigo-50 text-indigo-600'
             }`}>
               {technologies.filter(t => t.uuid).length}
             </span>

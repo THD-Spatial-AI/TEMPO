@@ -227,7 +227,7 @@ export default function SubstationDemandEstimate({ boundary, inputs, country, va
         <div className="rounded-md border border-amber-200 bg-amber-50 px-2 py-1.5 space-y-1">
           <button
             type="button" disabled={download.active} onClick={handleDownload}
-            className="w-full px-2 py-1 text-[11px] font-medium rounded-md bg-amber-500 text-white disabled:opacity-60 hover:bg-amber-600"
+            className="w-full px-2 py-1 text-[11px] font-medium rounded-md bg-amber-500 text-paper disabled:opacity-60 hover:bg-amber-600"
           >
             {download.active
               ? `Downloading…${download.pct != null ? ` ${download.pct}%` : ''}`
