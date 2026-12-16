@@ -33,12 +33,13 @@ const sections = [
     icon: 'play_circle',
     category: 'User Guide',
     title: 'Running & Results',
-    desc: 'Set up scenarios, run the optimization, read the results, and move models in and out of TEMPO.',
+    desc: 'Set up scenarios, run the optimization, read the results, move models in and out of TEMPO, and publish study metadata.',
     links: [
       { label: 'Parameters & Scenarios', href: `${MKDOCS}/user-guide/parameters-scenarios/` },
       { label: 'Running Optimization', href: `${MKDOCS}/user-guide/running-optimization/` },
       { label: 'Results', href: `${MKDOCS}/user-guide/results/` },
       { label: 'Import & Export', href: `${MKDOCS}/user-guide/import-export/` },
+      { label: 'Scenario Bundles', href: `${MKDOCS}/user-guide/scenario-bundles/` },
     ],
   },
   {
@@ -212,6 +213,59 @@ export default function Docs() {
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Open Energy Platform publishing */}
+        <section className="px-8 py-24 bg-surface-container-lowest border-t border-outline-variant/20">
+          <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16">
+            <div>
+              <p className="font-bold text-[0.6875rem] uppercase tracking-[0.2em] text-outline mb-4">
+                Scenario Bundles
+              </p>
+              <h2 className="font-black text-2xl uppercase tracking-tight mb-6">
+                What TEMPO sends to the Open Energy Platform
+              </h2>
+              <p className="text-[0.875rem] text-on-surface-variant leading-[1.8] mb-4">
+                A model&apos;s study metadata can be published as a scenario bundle on the{' '}
+                <a href="https://openenergyplatform.org/scenario-bundles/main" target="_blank" rel="noopener noreferrer"
+                  className="underline hover:opacity-70">Open Energy Platform</a>{' '}
+                (OEP). Nothing is sent until you add your own OEP token in Settings and click Publish.
+                Published metadata is public on openenergyplatform.org.
+              </p>
+              <p className="text-[0.875rem] text-on-surface-variant leading-[1.8]">
+                Names of people, organisations and regions become shared entries on the OEP and stay there
+                after a bundle is deleted, so list only people who agreed to be named. The token is stored
+                encrypted on your device and sent only to openenergyplatform.org. Pulling a bundle sends
+                nothing about your model.
+              </p>
+            </div>
+            <div className="space-y-8">
+              <div>
+                <p className="font-bold text-[0.6875rem] uppercase tracking-widest mb-4">Sent when you publish</p>
+                <ul className="space-y-2">
+                  {[
+                    'Study title, acronym and abstract',
+                    'Names of contacts, organisations, funders, frameworks and models',
+                    'Study descriptors, sectors, technologies and energy carriers, as Open Energy Ontology terms',
+                    'For each scenario: name, acronym, abstract, region names, years, scenario types and dataset links',
+                    'For each study report: title, DOI, publication date, author names and reference link',
+                  ].map((item) => (
+                    <li key={item} className="flex items-start gap-4">
+                      <span className="material-symbols-outlined text-[1rem] mt-0.5 flex-shrink-0">chevron_right</span>
+                      <span className="text-[0.875rem] leading-[1.7] text-on-surface-variant">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="bg-black text-[#E2E2E2] p-8">
+                <p className="font-bold text-[0.6875rem] uppercase tracking-widest mb-3 text-[#C6C6C6]">Never sent</p>
+                <p className="text-[0.875rem] leading-[1.8]">
+                  Locations and coordinates, technology parameters, time series, links, overrides, run results
+                  and run provenance stay on your machine.
+                </p>
+              </div>
             </div>
           </div>
         </section>

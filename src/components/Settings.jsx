@@ -837,11 +837,23 @@ function OepPanel() {
   return (
     <div>
       <h3 className="mb-1 text-lg font-semibold text-slate-900">Open Energy Platform</h3>
-      <p className="mb-6 text-sm text-slate-500">
-        Publishing a model&apos;s scenario bundle sends its study metadata (titles, authors, sectors, technologies,
-        scenarios, dataset links) to openenergyplatform.org, where it is public. Model data and results are never sent.
+      <p className="mb-3 text-sm text-slate-500">
+        Publishing a model&apos;s scenario bundle sends its study metadata to openenergyplatform.org, where it is public.
         Get a token from your OEP profile → Settings → Show Token.
       </p>
+      <div className="mb-6 border border-black/15 p-3 text-xs text-slate-600">
+        <p className="mb-1 font-medium text-slate-700">What is sent when you publish</p>
+        <ul className="mb-2 list-disc space-y-0.5 pl-4">
+          <li>Study: title, acronym, abstract</li>
+          <li>Names of contacts, organisations, funders, frameworks and models</li>
+          <li>Study descriptors, sectors, technologies and energy carriers (OEO terms)</li>
+          <li>Each scenario: name, acronym, abstract, region names, years, scenario types, dataset links</li>
+          <li>Each study report: title, DOI, publication date, author names, reference link</li>
+        </ul>
+        <p className="mb-1 font-medium text-slate-700">Never sent</p>
+        <p className="mb-2">Locations and coordinates, technology parameters, time series, links, overrides, run results and run provenance.</p>
+        <p>The token is only sent to openenergyplatform.org. Names of people, organisations and regions become shared entries on the OEP and stay there after a bundle is deleted. Pulling a bundle sends nothing about your model.</p>
+      </div>
       {!api ? (
         <p className="text-sm text-slate-500">Publishing needs the desktop app.</p>
       ) : (
