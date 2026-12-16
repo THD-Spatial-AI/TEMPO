@@ -641,6 +641,7 @@ ipcMain.handle('setup:mark-complete', () => {
 const { registerUpdater } = require('./updater.cjs');
 registerUpdater();
 const { registerWindowControls, attachWindowEvents } = require('./windowControls.cjs');
+const { externalLinkHandler } = require('./externalLinks.cjs');
 registerWindowControls();
 
 const aiKeystore = require('./ai/keystore.cjs');
@@ -2186,6 +2187,7 @@ async function createWindow() {
 
   mainWindow.once('ready-to-show', () => mainWindow.show());
   attachWindowEvents(mainWindow);
+  mainWindow.webContents.setWindowOpenHandler(externalLinkHandler(shell));
 
   if (app.isPackaged) {
     mainWindow.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));

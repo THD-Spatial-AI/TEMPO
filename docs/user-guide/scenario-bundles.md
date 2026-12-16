@@ -83,7 +83,6 @@ not upload data.
 - Regions, organisations, funders and contacts are sent by label only, so the OEP matches or creates them.
 - The provenance hash covers the payload TEMPO sends. It does not cover solver binaries or the engine's
   package versions, which follow the pinned requirements of that TEMPO version.
-- OEP links open in an in-app window, not the system browser. This applies to the whole app.
 - Pulling into a model with no OEP ids can show a scenario twice when the acronyms differ.
 - Organisations, contacts, authors and regions created by a publish are shared OEP nodes: deleting the bundle
   on the OEP leaves them in place.
