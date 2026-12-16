@@ -24,11 +24,11 @@ export function searchOeo(list, query, limit = 30) {
   return hits.slice(0, limit);
 }
 
-/** Sectors belonging to the chosen sector divisions; every sector when none is chosen. */
+/** Sectors belonging to the chosen sector divisions; every sector when none is chosen or the chosen ones have none. */
 export function sectorsForDivisions(divisionIris) {
   if (!divisionIris?.length) return terms.sectors;
   const wanted = new Set(terms.sectorDivisions.filter(d => divisionIris.includes(d.iri)).flatMap(d => d.sectors));
-  return terms.sectors.filter(t => wanted.has(t.iri));
+  return wanted.size ? terms.sectors.filter(t => wanted.has(t.iri)) : terms.sectors;
 }
 
 // TEMPO / Calliope tech-name fragments → words used in OEO 2.15 technology labels.

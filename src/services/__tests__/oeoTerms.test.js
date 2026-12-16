@@ -15,6 +15,15 @@ describe('generated OEO lists', () => {
     expect(new Set(items.map(t => t.iri)).size).toBe(items.length);
   });
 
+  it('each list holds exactly the IRIs the OEP validation shape allows', () => {
+    expect(terms.shapeCommit).toMatch(/^[0-9a-f]{40}$/);
+    const counts = { studyDescriptors: 31, sectorDivisions: 17, sectors: 153, technologies: 43, energyCarriers: 121, scenarioTypes: 18 };
+    for (const [list, n] of Object.entries(counts)) {
+      expect(terms[list]).toHaveLength(n);
+      expect(terms[list].map(t => t.iri).sort()).toEqual([...terms.allowed[list]].sort());
+    }
+  });
+
   it('every sector of a division is in the sector list', () => {
     const sectorIris = new Set(terms.sectors.map(t => t.iri));
     for (const d of terms.sectorDivisions) for (const s of d.sectors) expect(sectorIris.has(s)).toBe(true);
@@ -38,6 +47,12 @@ describe('lookups', () => {
     const d = terms.sectorDivisions.find(x => x.sectors.length);
     expect(sectorsForDivisions([d.iri]).map(t => t.iri).sort()).toEqual([...d.sectors].sort());
     expect(sectorsForDivisions([])).toHaveLength(terms.sectors.length);
+  });
+
+  it('sectors for divisions: all sectors when the chosen divisions have none', () => {
+    const d = terms.sectorDivisions.find(x => !x.sectors.length);
+    expect(d).toBeTruthy();
+    expect(sectorsForDivisions([d.iri])).toHaveLength(terms.sectors.length);
   });
 });
 

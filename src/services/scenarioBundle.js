@@ -139,6 +139,8 @@ export function validateBundle(bundle) {
   if (!bundle.acronym?.trim()) add('critical', 'acronym', 'The study needs an acronym (unique on the OEP).');
   if (!bundle.sectors.length) add('critical', 'sectors', 'Pick at least one sector; the OEP refuses a bundle without one.');
   if (!bundle.technologies.length) add('critical', 'technologies', 'Pick at least one technology; the OEP refuses a bundle without one.');
+  if (!bundle.descriptors.length) add('critical', 'descriptors', 'Pick at least one study descriptor; the OEP refuses a bundle without one.');
+  if (!bundle.sectorDivisions.length) add('critical', 'sectorDivisions', 'Pick at least one sector division; the OEP refuses a bundle without one.');
 
   const acronyms = new Set();
   bundle.scenarios.forEach((s, i) => {
@@ -148,6 +150,7 @@ export function validateBundle(bundle) {
     if (!s.acronym?.trim()) add('critical', `${p}.acronym`, `Scenario "${name}" needs an acronym.`);
     else if (acronyms.has(s.acronym)) add('critical', `${p}.acronym`, `Two scenarios share the acronym ${s.acronym}.`);
     acronyms.add(s.acronym);
+    if (!s.scenarioTypes.length) add('critical', `${p}.scenarioTypes`, `Scenario "${name}" needs at least one scenario type.`);
     if (s.orphan) add('warning', p, `Scenario "${name}" is no longer in the model.`);
     s.datasets.forEach((d, j) => {
       const dp = `${p}.datasets.${j}`;

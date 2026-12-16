@@ -84,7 +84,7 @@ export default function BundleDialog({ model, completedJobs, onSave, onClose }) 
           </>}
 
           {tab === 'classification' && <>
-            <Field group label="Sector divisions"><OeoTermPicker list="sectorDivisions" value={bundle.sectorDivisions} onChange={sectorDivisions => set({ sectorDivisions })} /></Field>
+            <Field group label="Sector divisions" hint="At least one is required by the OEP."><OeoTermPicker list="sectorDivisions" value={bundle.sectorDivisions} onChange={sectorDivisions => set({ sectorDivisions })} /></Field>
             <Field group label="Sectors" hint="At least one is required by the OEP.">
               <OeoTermPicker list="sectors" options={sectorsForDivisions(bundle.sectorDivisions)} value={bundle.sectors} onChange={sectors => set({ sectors })} />
             </Field>
@@ -92,7 +92,7 @@ export default function BundleDialog({ model, completedJobs, onSave, onClose }) 
               <OeoTermPicker list="technologies" value={bundle.technologies} onChange={technologies => set({ technologies })} suggestions={techSuggestions} />
             </Field>
             <Field group label="Energy carriers"><OeoTermPicker list="energyCarriers" value={bundle.energyCarriers} onChange={energyCarriers => set({ energyCarriers })} /></Field>
-            <Field group label="Study descriptors"><OeoTermPicker list="studyDescriptors" value={bundle.descriptors} onChange={descriptors => set({ descriptors })} /></Field>
+            <Field group label="Study descriptors" hint="At least one is required by the OEP."><OeoTermPicker list="studyDescriptors" value={bundle.descriptors} onChange={descriptors => set({ descriptors })} /></Field>
           </>}
 
           {tab === 'scenarios' && <>
@@ -117,7 +117,7 @@ export default function BundleDialog({ model, completedJobs, onSave, onClose }) 
                 </Field>
                 <Field group label="Study regions"><LabelList value={s.studyRegions} onChange={studyRegions => setScenario(i, { studyRegions })} placeholder="Region, Enter" /></Field>
                 <Field group label="Interacting regions"><LabelList value={s.interactingRegions} onChange={interactingRegions => setScenario(i, { interactingRegions })} placeholder="Region, Enter" /></Field>
-                <Field group label="Scenario types"><OeoTermPicker list="scenarioTypes" value={s.scenarioTypes} onChange={scenarioTypes => setScenario(i, { scenarioTypes })} /></Field>
+                <Field group label="Scenario types" hint="At least one is required."><OeoTermPicker list="scenarioTypes" value={s.scenarioTypes} onChange={scenarioTypes => setScenario(i, { scenarioTypes })} /></Field>
                 <DatasetLinks value={s.datasets} onChange={datasets => setScenario(i, { datasets })} />
                 <RunList runs={runsFor(completedJobs, model.id, s)} />
               </div>

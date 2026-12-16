@@ -75,22 +75,31 @@ const full = () => ({
   organisations: [{ iri: null, label: 'THD' }],
   sectors: ['https://openenergyplatform.org/ontology/oeo/OEO_S'],
   technologies: ['https://openenergyplatform.org/ontology/oeo/OEO_T'],
+  descriptors: ['https://openenergyplatform.org/ontology/oeo/OEO_D'],
+  sectorDivisions: ['https://openenergyplatform.org/ontology/oeo/OEO_V'],
   scenarios: [{
     key: 'high_re', label: 'High RE', acronym: 'HIGH-RE', abstract: '', studyRegions: [{ iri: null, label: 'Chile' }],
-    interactingRegions: [], years: [2030], scenarioTypes: [], oepUid: 's-uid',
+    interactingRegions: [], years: [2030], scenarioTypes: ['https://openenergyplatform.org/ontology/oeo/OEO_C'], oepUid: 's-uid',
     datasets: [{ type: 'input', ref: 'table', name: 'arica_demand', url: null }],
   }],
   studyReports: [{ label: 'Report', doi: null, publicationDate: '2026-12-01', authors: [{ iri: null, label: 'R. Miranda' }], reference: null, oepUid: 'r-uid' }],
 });
 
 describe('validateBundle', () => {
-  it('an empty bundle has the four critical OEP requirements', () => {
+  it('an empty bundle has the six critical OEP requirements', () => {
     const paths = validateBundle(emptyBundle()).filter(i => i.severity === 'critical').map(i => i.path);
-    expect(paths).toEqual(['label', 'acronym', 'sectors', 'technologies']);
+    expect(paths).toEqual(['label', 'acronym', 'sectors', 'technologies', 'descriptors', 'sectorDivisions']);
   });
 
   it('a complete bundle has no issues', () => {
     expect(validateBundle(full())).toEqual([]);
+  });
+
+  it('each scenario needs a scenario type', () => {
+    const b = full();
+    b.scenarios[0].scenarioTypes = [];
+    const hit = validateBundle(b).find(i => i.path === 'scenarios.0.scenarioTypes');
+    expect(hit).toMatchObject({ severity: 'critical', message: 'Scenario "High RE" needs at least one scenario type.' });
   });
 
   it('flags duplicate scenario acronyms, legacy links, off-databus urls and incomplete reports', () => {
@@ -112,7 +121,7 @@ describe('toOekgPayload / fromOekgBundle', () => {
     const p = toOekgPayload(full());
     expect(p).toMatchObject({
       label: 'Arica study', acronym: 'ARICA', organisations: [{ iri: null, label: 'THD' }],
-      sectors: ['https://openenergyplatform.org/ontology/oeo/OEO_S'], sector_divisions: [], energy_carriers: [],
+      sectors: ['https://openenergyplatform.org/ontology/oeo/OEO_S'], sector_divisions: ['https://openenergyplatform.org/ontology/oeo/OEO_V'], energy_carriers: [],
     });
     expect(p.scenarios[0]).toMatchObject({
       acronym: 'HIGH-RE', study_regions: [{ iri: null, label: 'Chile' }], years: ['2030-01-01T00:00:00+00:00'],

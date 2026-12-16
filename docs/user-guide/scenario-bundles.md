@@ -20,12 +20,16 @@ Acronyms are made unique with a suffix (`HIGH-RE`, `HIGH-RE-2`). An empty acrony
 
 ### Vocabulary
 
-Pick lists come from the bundled Open Energy Ontology (OEO v2.15.0): 7 sector divisions (divisions
-without sectors are dropped), 148 sectors, 51 technologies, 4 energy carriers, 20 scenario types and 34
-study descriptors.
+Pick lists come from the bundled Open Energy Ontology (OEO v2.15.0) and follow the OEP's own
+validation rules (the OEKG shape, pinned at commit `839c58d`): 17 sector divisions, 153 sectors, 43
+technologies, 121 energy carriers, 18 scenario types and 31 study descriptors. Labels come from the
+ontology; the shape decides which terms are offered, so the OEP accepts every choice.
 
-- Energy carriers are only the top-level categories (primary, secondary, final, renewable), because
-  the ontology does not assert specific carriers as subclasses.
+- A study descriptor, a sector division, a sector and a technology are required for the study, and
+  every scenario needs at least one scenario type. The OEP refuses the bundle otherwise, so TEMPO
+  flags each as a critical issue.
+- A sector division can have no sectors of its own. When the chosen divisions have none, all sectors
+  are offered.
 - Technologies in your model are suggested. Demand and transmission technologies are skipped, and a
   suggestion needs a specific word match.
 
@@ -79,8 +83,7 @@ not upload data.
 - Regions, organisations, funders and contacts are sent by label only, so the OEP matches or creates them.
 - The provenance hash covers the payload TEMPO sends. It does not cover solver binaries or the engine's
   package versions, which follow the pinned requirements of that TEMPO version.
-- A run that finishes within a few milliseconds can complete before its stamp is attached; it is then
-  recorded without `provenance`.
 - OEP links open in an in-app window, not the system browser. This applies to the whole app.
 - Pulling into a model with no OEP ids can show a scenario twice when the acronyms differ.
-- The OEP search-result key (`results`) has not been verified against the live server yet.
+- Organisations, contacts, authors and regions created by a publish are shared OEP nodes: deleting the bundle
+  on the OEP leaves them in place.
