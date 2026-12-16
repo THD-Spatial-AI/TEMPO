@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Modal } from '../ui/Modal';
-import { FiPlus, FiTrash2 } from '../ui/icons';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { FiPlus, FiTrash2, FiX } from '../ui/icons';
 import LabelList from './LabelList';
 import OeoTermPicker from './OeoTermPicker';
 import { confirmAction } from '../ui/confirm';
@@ -9,16 +9,21 @@ import { BASE_KEY, adoptLocalKeys, bundleForModel, fromOekgBundle, mergeOepIds, 
 import { OEO_VERSION, oeoTerms, sectorsForDivisions, suggestTechnologies } from '../../services/oeoTerms';
 
 const TABS = [['study', 'Study'], ['classification', 'Classification'], ['scenarios', 'Scenarios'], ['reports', 'Reports'], ['publish', 'Publish']];
-const input = 'w-full border border-black/15 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-400';
+const input = 'w-full border border-black/15 bg-white px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-gray-400';
+const label = 'mb-1.5 block text-[0.6875rem] font-bold uppercase tracking-widest text-black/60';
+const primaryBtn = 'bg-black px-4 py-2 text-sm font-bold uppercase tracking-wide text-white hover:bg-black/80 disabled:cursor-not-allowed disabled:bg-slate-300';
+const secondaryBtn = 'border border-black/15 bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40';
+const card = 'space-y-3 border border-black/15 bg-white p-4';
+const addBtn = 'inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-black/70 hover:text-black';
 
 // A <label> forwards heading clicks to its first button, so compound widgets use a <div>.
-const Field = ({ label, hint, children, group }) => {
+const Field = ({ label: text, hint, children, group }) => {
   const Tag = group ? 'div' : 'label';
   return (
   <Tag className="block">
-    <span className="mb-1 block text-sm font-semibold text-slate-700">{label}</span>
+    <span className={label}>{text}</span>
     {children}
-    {hint && <span className="mt-0.5 block text-xs text-slate-400">{hint}</span>}
+    {hint && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}
   </Tag>
   );
 };
@@ -55,21 +60,35 @@ export default function BundleDialog({ model, completedJobs, onSave, onClose }) 
     for (const t of model.technologies || []) for (const s of suggestTechnologies(t, oeoTerms('technologies'), 1)) seen.set(s.iri, s);
     return [...seen.values()];
   }, [model.technologies]);
+  const titleId = useId();
+  // Bubble phase on document: an open confirm dialog handles Esc in the capture phase and stops it.
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') requestClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  });
 
-  return (
-    <Modal isOpen onClose={requestClose} maxWidth="max-w-4xl">
-      <div className="flex max-h-[85vh] flex-col">
-        <div className="border-b border-black/15 px-6 py-4 pr-14">
-          <h3 className="text-lg font-bold text-slate-900">Study metadata: {model.name}</h3>
-          <p className="text-xs text-slate-500">Scenario bundle in the Open Energy Platform format (OEO {OEO_VERSION}). Saved with the model and included in every export.</p>
+  return createPortal(
+    <div className="fixed inset-0 z-[10001] flex items-center justify-center bg-black/50 p-4" onMouseDown={e => { if (e.target === e.currentTarget) requestClose(); }}>
+      <div role="dialog" aria-modal="true" aria-labelledby={titleId}
+        className="flex h-[min(820px,90vh)] w-[min(960px,95vw)] flex-col border border-black/15 bg-surface-container-lowest shadow-xl">
+        <div className="border-b border-black/15 bg-white px-6 pt-4">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <h3 id={titleId} className="truncate text-xl font-bold text-slate-800">Study metadata: {model.name}</h3>
+              <p className="mt-0.5 text-xs text-slate-500">Scenario bundle in the Open Energy Platform format (OEO {OEO_VERSION}). Saved with the model and included in every export.</p>
+            </div>
+            <button type="button" onClick={requestClose} className="text-slate-400 hover:text-gray-700" aria-label="Close"><FiX size={18} /></button>
+          </div>
           <div className="mt-3 flex gap-1">
-            {TABS.map(([id, label]) => (
-              <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)} className={`px-3 py-1 text-sm ${tab === id ? 'bg-black text-white' : 'hover:bg-black/5'}`}>{label}</button>
+            {TABS.map(([id, text]) => (
+              <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}
+                className={`-mb-px whitespace-nowrap border-b-2 px-4 py-2.5 text-[0.8125rem] font-semibold uppercase tracking-tight transition-colors ${tab === id ? 'border-black text-black' : 'border-transparent text-black/60 hover:text-black'}`}>{text}</button>
             ))}
           </div>
         </div>
 
-        <div className="flex-1 space-y-4 overflow-y-auto p-6">
+        <div className="flex-1 space-y-5 overflow-y-auto p-6">
           {tab === 'study' && <>
             <Field label="Title"><input className={input} value={bundle.label} onChange={e => set({ label: e.target.value })} /></Field>
             <Field label="Acronym" hint="Unique on the OEP; used to find the bundle again.">
@@ -97,10 +116,10 @@ export default function BundleDialog({ model, completedJobs, onSave, onClose }) 
 
           {tab === 'scenarios' && <>
             {bundle.scenarios.map((s, i) => (
-              <div key={`${s.key}-${i}`} className="space-y-3 border border-black/15 p-4">
-                <div className="flex items-center justify-between text-xs text-slate-500">
+              <div key={`${s.key}-${i}`} className={card}>
+                <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
                   <span>{s.key === BASE_KEY ? 'Base model' : s.key ? `Model scenario "${s.key}"` : 'Added by hand'}{s.orphan && ' (no longer in the model)'}</span>
-                  <button aria-label={`Remove scenario ${s.label || s.acronym}`} onClick={() => set({ scenarios: bundle.scenarios.filter((_, j) => j !== i) })}><FiTrash2 size={14} /></button>
+                  <button className="text-slate-400 hover:text-gray-700" aria-label={`Remove scenario ${s.label || s.acronym}`} onClick={() => set({ scenarios: bundle.scenarios.filter((_, j) => j !== i) })}><FiTrash2 size={14} /></button>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <Field label="Name"><input className={input} value={s.label} onChange={e => setScenario(i, { label: e.target.value })} /></Field>
@@ -123,13 +142,13 @@ export default function BundleDialog({ model, completedJobs, onSave, onClose }) 
               </div>
             ))}
             <button onClick={() => set({ scenarios: [...bundle.scenarios, { key: null, label: '', acronym: '', abstract: '', studyRegions: [], interactingRegions: [], years: [], scenarioTypes: [], datasets: [], oepUid: null }] })}
-              className="inline-flex items-center gap-1 text-sm hover:underline"><FiPlus size={14} /> Add a scenario</button>
+              className={addBtn}><FiPlus size={14} /> Add a scenario</button>
           </>}
 
           {tab === 'reports' && <>
             {bundle.studyReports.map((r, i) => (
-              <div key={i} className="space-y-3 border border-black/15 p-4">
-                <div className="flex justify-end"><button aria-label={`Remove report ${r.label}`} onClick={() => set({ studyReports: bundle.studyReports.filter((_, j) => j !== i) })}><FiTrash2 size={14} /></button></div>
+              <div key={i} className={card}>
+                <div className="flex justify-end"><button className="text-slate-400 hover:text-gray-700" aria-label={`Remove report ${r.label}`} onClick={() => set({ studyReports: bundle.studyReports.filter((_, j) => j !== i) })}><FiTrash2 size={14} /></button></div>
                 <Field label="Title"><input className={input} value={r.label} onChange={e => setReport(i, { label: e.target.value })} /></Field>
                 <div className="grid grid-cols-2 gap-3">
                   <Field label="Publication date"><input type="date" className={input} value={r.publicationDate} onChange={e => setReport(i, { publicationDate: e.target.value })} /></Field>
@@ -140,18 +159,19 @@ export default function BundleDialog({ model, completedJobs, onSave, onClose }) 
               </div>
             ))}
             <button onClick={() => set({ studyReports: [...bundle.studyReports, { label: '', doi: null, publicationDate: '', authors: [], reference: null, oepUid: null }] })}
-              className="inline-flex items-center gap-1 text-sm hover:underline"><FiPlus size={14} /> Add a report</button>
+              className={addBtn}><FiPlus size={14} /> Add a report</button>
           </>}
 
           {tab === 'publish' && <PublishPanel bundle={bundle} issues={issues} model={model} onChange={saveInPlace} />}
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-black/15 px-6 py-3">
-          <button onClick={requestClose} className="border border-black/15 px-4 py-2 text-sm">Close</button>
-          <button onClick={() => { onSave(bundle); onClose(); }} className="bg-black px-4 py-2 text-sm text-white">Save</button>
+        <div className="flex items-center justify-end gap-2 border-t border-black/15 bg-slate-50 px-6 py-4">
+          <button onClick={requestClose} className="bg-gray-100 px-4 py-2 text-sm text-gray-700 hover:bg-gray-200">Cancel</button>
+          <button onClick={() => { onSave(bundle); onClose(); }} className={primaryBtn}>Save</button>
         </div>
       </div>
-    </Modal>
+    </div>,
+    document.body,
   );
 }
 
@@ -199,16 +219,16 @@ function PublishPanel({ bundle, issues, model, onChange }) {
       {!api ? <p className="text-sm text-slate-500">Publishing needs the desktop app.</p> : (
         <>
           {bundle.oep && (
-            <p className="text-sm">On the OEP as version {bundle.oep.version}: <a href={bundle.oep.url} target="_blank" rel="noreferrer" className="underline">{bundle.oep.url}</a></p>
+            <p className="text-sm text-slate-700">On the OEP as version {bundle.oep.version}: <a href={bundle.oep.url} target="_blank" rel="noreferrer" className="underline">{bundle.oep.url}</a></p>
           )}
           <div className="flex gap-2">
-            <button disabled={busy || blocked} onClick={publish} className="bg-black px-4 py-2 text-sm text-white disabled:opacity-40">
+            <button disabled={busy || blocked} onClick={publish} className={primaryBtn}>
               {bundle.oep ? 'Update on the OEP' : 'Publish to the OEP'}
             </button>
-            <button disabled={busy || (!bundle.oep && !bundle.acronym)} onClick={pull} className="border border-black/15 px-4 py-2 text-sm disabled:opacity-40">Pull from the OEP</button>
-            {bundle.oep && <button disabled={busy} onClick={unlink} className="border border-black/15 px-4 py-2 text-sm disabled:opacity-40">Unlink from the OEP</button>}
+            <button disabled={busy || (!bundle.oep && !bundle.acronym)} onClick={pull} className={secondaryBtn}>Pull from the OEP</button>
+            {bundle.oep && <button disabled={busy} onClick={unlink} className={secondaryBtn}>Unlink from the OEP</button>}
           </div>
-          <p className="text-xs text-slate-400">Publishing makes this metadata public on openenergyplatform.org. Model data and results are not sent. Set your token in Settings, Open Energy Platform.</p>
+          <p className="text-xs text-slate-500">Publishing makes this metadata public on openenergyplatform.org. Model data and results are not sent. Set your token in Settings, Open Energy Platform.</p>
           {msg && (
             <div className={msg.ok ? 'text-sm text-green-700' : 'text-sm text-red-700'}>
               {msg.text}
@@ -225,33 +245,33 @@ function DatasetLinks({ value, onChange }) {
   const setRow = (i, patch) => onChange(value.map((d, j) => (j === i ? { ...d, ...patch } : d)));
   return (
     <div>
-      <span className="mb-1 block text-sm font-semibold text-slate-700">Datasets</span>
-      <p className="mb-2 text-xs text-slate-400">Links to data published on the OEP: one table (reproducible), a dataset entry, or a databus URL.</p>
+      <span className={label}>Datasets</span>
+      <p className="mb-2 text-xs text-slate-500">Links to data published on the OEP: one table (reproducible), a dataset entry, or a databus URL.</p>
       {value.map((d, i) => (
         <div key={i} className="mb-1.5 flex gap-2">
-          <select className="border border-black/15 px-2 text-sm" value={d.type} onChange={e => setRow(i, { type: e.target.value })}>
+          <select className="border border-black/15 bg-white px-2 text-sm" value={d.type} onChange={e => setRow(i, { type: e.target.value })}>
             <option value="input">input</option><option value="output">output</option>
           </select>
-          <select className="border border-black/15 px-2 text-sm" value={d.ref ?? ''} onChange={e => setRow(i, e.target.value === 'external' ? { ref: 'external', name: '' } : { ref: e.target.value })} disabled={!d.ref}>
+          <select className="border border-black/15 bg-white px-2 text-sm" value={d.ref ?? ''} onChange={e => setRow(i, e.target.value === 'external' ? { ref: 'external', name: '' } : { ref: e.target.value })} disabled={!d.ref}>
             {!d.ref && <option value="">old OEP link</option>}
             <option value="table">OEP table</option><option value="dataset">OEP dataset</option><option value="external">databus URL</option>
           </select>
           {d.ref === 'external'
             ? <input className={input} placeholder="https://databus.openenergyplatform.org/…" value={d.url || ''} onChange={e => setRow(i, { url: e.target.value })} />
             : <input className={input} placeholder="table or dataset name" value={d.name || ''} onChange={e => setRow(i, { name: e.target.value })} />}
-          <button aria-label={`Remove dataset ${d.name || d.url || ''}`} onClick={() => onChange(value.filter((_, j) => j !== i))}><FiTrash2 size={14} /></button>
+          <button className="text-slate-400 hover:text-gray-700" aria-label={`Remove dataset ${d.name || d.url || ''}`} onClick={() => onChange(value.filter((_, j) => j !== i))}><FiTrash2 size={14} /></button>
         </div>
       ))}
-      <button onClick={() => onChange([...value, { type: 'input', ref: 'table', name: '', url: null }])} className="inline-flex items-center gap-1 text-xs hover:underline"><FiPlus size={12} /> Link a dataset</button>
+      <button onClick={() => onChange([...value, { type: 'input', ref: 'table', name: '', url: null }])} className={addBtn}><FiPlus size={12} /> Link a dataset</button>
     </div>
   );
 }
 
 function RunList({ runs }) {
-  if (!runs.length) return <p className="text-xs text-slate-400">No recorded runs of this scenario yet.</p>;
+  if (!runs.length) return <p className="text-xs text-slate-500">No recorded runs of this scenario yet.</p>;
   return (
     <div>
-      <span className="mb-1 block text-sm font-semibold text-slate-700">Runs (kept in TEMPO, exported in scenario_bundle.json)</span>
+      <span className={label}>Runs (kept in TEMPO, exported in scenario_bundle.json)</span>
       <ul className="space-y-0.5 text-xs text-slate-600">
         {runs.map(j => (
           <li key={j.id} className="font-mono">{j.completedAt?.slice(0, 16).replace('T', ' ')} · {j.result.provenance.framework} · input {j.result.provenance.inputSha256.slice(0, 12)}</li>

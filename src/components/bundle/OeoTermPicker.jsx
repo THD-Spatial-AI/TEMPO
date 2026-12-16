@@ -23,15 +23,15 @@ export default function OeoTermPicker({ list, value, onChange, options, suggesti
       {open.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
           Suggested from the model:
-          {open.map(t => <button key={t.iri} onClick={() => add(t.iri)} className="border border-dashed border-black/30 px-2 py-0.5 hover:bg-black/5">+ {t.label}</button>)}
+          {open.map(t => <button key={t.iri} onClick={() => add(t.iri)} className="border border-dashed border-black/30 bg-white px-2 py-0.5 text-slate-700 hover:bg-black/5">+ {t.label}</button>)}
         </div>
       )}
       <input value={q} onChange={e => setQ(e.target.value)} placeholder={placeholder}
-        className="w-full border border-black/15 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-400" />
+        className="w-full border border-black/15 bg-white px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-gray-400" />
       {hits.length > 0 && (
-        <ul className="max-h-48 overflow-y-auto border border-black/10">
+        <ul className="max-h-48 overflow-y-auto border border-black/15 bg-white">
           {hits.map(t => (
-            <li key={t.iri}><button onClick={() => add(t.iri)} className="w-full px-3 py-1 text-left text-sm hover:bg-black/5">{t.label}</button></li>
+            <li key={t.iri}><button onClick={() => add(t.iri)} className="w-full px-3 py-1.5 text-left text-sm text-slate-800 hover:bg-black/5">{t.label}</button></li>
           ))}
         </ul>
       )}
