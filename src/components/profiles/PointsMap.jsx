@@ -9,6 +9,7 @@ import { LineLayer, ScatterplotLayer } from '@deck.gl/layers';
 import { Map as MapGL } from 'react-map-gl/maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { MAP_STYLES } from '../../config/mapStyles';
+import { useIsDark } from '../../services/theme';
 import { canCreateWebGLContext, webglUnavailableMessage } from '../../utils/webglSupport';
 import useResourceOverlays, { WithFlow } from '../map/useResourceOverlays';
 import OverlayControls from '../map/OverlayControls';
@@ -34,6 +35,7 @@ const PIN_COLOR = [234, 88, 12];
 
 export default function PointsMap({ points, selected, onSelect, pins, overlays = false }) {
   const [webgl, setWebgl] = useState(webglAvailable);
+  const dark = useIsDark();
   // Pinned sites, joined to their location: { name, lat, lon, from: [lon, lat] }.
   const pinned = useMemo(() => points.filter(p => Number.isFinite(pins?.[p.name]?.lat) && Number.isFinite(pins[p.name].lon)).map(p => ({
     name: p.name, lat: pins[p.name].lat, lon: pins[p.name].lon, from: [p.lon, p.lat],
@@ -101,7 +103,7 @@ export default function PointsMap({ points, selected, onSelect, pins, overlays =
             getCursor={({ isHovering }) => (isHovering ? 'pointer' : 'grab')}
             onError={() => setWebgl(false)}
           >
-            <MapGL mapStyle={MAP_STYLES.grey} />
+            <MapGL mapStyle={MAP_STYLES[dark ? 'dark' : 'grey']} />
           </DeckGL>
         )}
       </WithFlow>

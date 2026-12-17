@@ -216,7 +216,7 @@ export const InputMap = ({ locations, links, getTechColor, getTechName = (t) => 
           maxZoom: 19,
           attribution: 'Tiles © Esri — OpenStreetMap contributors',
         }).addTo(map);
-        map.getPane('tilePane').style.filter = 'grayscale(0.9) brightness(1.05) contrast(0.85)';
+        map.getPane('tilePane').classList.add('tempo-muted-tiles');
 
         const fit = () => {
           if (locs.length === 1) map.setView([locs[0].latitude, locs[0].longitude], 12);

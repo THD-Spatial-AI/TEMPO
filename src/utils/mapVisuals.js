@@ -6,6 +6,7 @@
 
 import { LINK_TYPES, getLinkTypeColorRgb } from '../config/linkTypes';
 import { getCarrierColorRgb, getCarrierLabel } from '../config/carriers';
+import { MAP_STYLES as CONFIG_MAP_STYLES } from '../config/mapStyles';
 
 // Technology color mapping for power plants and other types
 const TECH_COLORS = {
@@ -371,7 +372,7 @@ export const getVoltageWidth = (techName) => {
 };
 
 // Open source map styles — all tile sources are key-free.
-// streets/dark: OSM standard + OpenTopoMap (no auth required).
+// streets: OSM standard (no auth required); dark: the grey map inverted (config/mapStyles).
 // satellite/terrain: ESRI ArcGIS public tiles (no auth required).
 export const MAP_STYLES = {
   // Same muted OSM look as the Dashboard map (Leaflet grayscale(0.9) contrast(0.85) filter).
@@ -444,21 +445,5 @@ export const MAP_STYLES = {
       source: 'terrain'
     }]
   },
-  dark: {
-    version: 8,
-    sources: {
-      dark: {
-        type: 'raster',
-        tiles: ['https://tile.opentopomap.org/{z}/{x}/{y}.png'],
-        tileSize: 256,
-        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, © <a href="https://opentopomap.org">OpenTopoMap</a>',
-        maxzoom: 17
-      }
-    },
-    layers: [{
-      id: 'dark',
-      type: 'raster',
-      source: 'dark'
-    }]
-  }
+  dark: CONFIG_MAP_STYLES.dark
 };

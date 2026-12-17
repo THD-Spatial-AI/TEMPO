@@ -1,6 +1,11 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { techColor, fmtPower, fmtEnergy, OSM_STYLE, osmTransformRequest } from '../../utils/resultFormat';
+import { MAP_STYLES } from '../../config/mapStyles';
+import { isDark } from '../../services/theme';
+
+// Basemap picked when a map is created; an open map keeps it until it is rebuilt
+const baseStyle = () => (isDark() ? MAP_STYLES.dark : OSM_STYLE);
 import { loadCommunesGeo } from '../../utils/loadCommunesGeo';
 import { popupCard } from '../../utils/mapPopup';
 import SelectField from '../ui/SelectField';
@@ -253,7 +258,7 @@ const ResultsMap = ({ locations, capacitiesByLoc, dominantTechByLoc, generationB
       const avgLat = locs.length ? locs.reduce((s, l) => s + l.latitude, 0) / locs.length : 50;
       const avgLon = locs.length ? locs.reduce((s, l) => s + l.longitude, 0) / locs.length : 10;
       const map = new mgl.Map({
-        container: mapRef.current, style: OSM_STYLE, center: [avgLon, avgLat], zoom: 5,
+        container: mapRef.current, style: baseStyle(), center: [avgLon, avgLat], zoom: 5,
         attributionControl: { compact: true }, failIfMajorPerformanceCaveat: false,
         transformRequest: osmTransformRequest,
       });
@@ -556,7 +561,7 @@ const TransmissionFlowMap = ({ locations, transmissionFlowData, capacitiesByLoc,
       const avgLat = locs.length ? locs.reduce((s, l) => s + l.latitude,  0) / locs.length : 50;
       const avgLon = locs.length ? locs.reduce((s, l) => s + l.longitude, 0) / locs.length : 10;
       const map = new mgl.Map({
-        container: mapRef.current, style: OSM_STYLE,
+        container: mapRef.current, style: baseStyle(),
         center: [avgLon, avgLat], zoom: 5,
         attributionControl: { compact: true },
         failIfMajorPerformanceCaveat: false,
@@ -1120,7 +1125,7 @@ const RegionChoropleth = ({ metric = {}, metricLabel = 'Value', colorRamp = 'blu
 
       const map = new mgl.Map({
         container,
-        style: OSM_STYLE,
+        style: baseStyle(),
         transformRequest: osmTransformRequest,
         center: [-70.6, -33.5],
         zoom: 4,

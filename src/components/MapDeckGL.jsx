@@ -32,6 +32,7 @@ import useResourceOverlays, { WithFlow } from './map/useResourceOverlays';
 import OverlayControls from './map/OverlayControls';
 import useFixTarget from '../hooks/useFixTarget';
 import { useReadiness } from '../hooks/useReadiness';
+import { useBasemap } from '../hooks/useBasemap';
 import { entityKey } from '../services/modelReadiness';
 
 // Readiness badges on map markers: black for errors/critical, grey for warnings.
@@ -59,7 +60,7 @@ const MapDeckGL = () => {
   // Locations a readiness Fix link points at; ringed on the map until the next click.
   const [fixFocus, setFixFocus] = useState(null);
   const [hoveredInfo, setHoveredInfo] = useState(null);
-  const [currentStyle, setCurrentStyle] = useState('grey');
+  const [currentStyle, setCurrentStyle] = useBasemap();
   const [mode, setMode] = useState('view');
   const [linkStart, setLinkStart] = useState(null);
   const [leftSidebarCollapsed, setLeftSidebarCollapsed] = useState(false);

@@ -41,6 +41,7 @@ import { useLocationManager } from '../hooks/useLocationManager';
 import { useOSMLayerFilters } from '../hooks/useOSMLayerFilters';
 import { useTechnologyManager } from '../hooks/useTechnologyManager';
 import { usePolylineMode } from '../hooks/usePolylineMode';
+import { useBasemap } from '../hooks/useBasemap';
 
 import { normalizeFolderName } from '../utils/nameUtils';
 import { newId } from '../utils/newId';
@@ -411,7 +412,7 @@ const Creation = ({ onNavigate }) => {
     pitch: 0,
     bearing: 0
   });
-  const [currentStyle, setCurrentStyle] = useState('grey');
+  const [currentStyle, setCurrentStyle] = useBasemap();
   const [showLayerSelector, setShowLayerSelector] = useState(false);
   const [hoveredInfo, setHoveredInfo] = useState(null);
   // Location under the pointer / being dragged — disables map panning so the drag moves it

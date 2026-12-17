@@ -57,18 +57,24 @@ export const MAP_STYLES = {
     },
     layers: [{ id: 'terrain', type: 'raster', source: 'terrain' }]
   },
+  // The grey street map with its brightness inverted: dark land, light roads
   dark: {
     version: 8,
     sources: {
-      dark: {
+      osm: {
         type: 'raster',
-        tiles: ['https://tile.opentopomap.org/{z}/{x}/{y}.png'],
+        tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'],
         tileSize: 256,
-        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, © <a href="https://opentopomap.org">OpenTopoMap</a>',
-        maxzoom: 17
+        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, © Esri',
+        maxzoom: 19
       }
     },
-    layers: [{ id: 'dark', type: 'raster', source: 'dark' }]
+    layers: [{
+      id: 'osm',
+      type: 'raster',
+      source: 'osm',
+      paint: { 'raster-saturation': -1, 'raster-brightness-min': 0.42, 'raster-brightness-max': 0.07, 'raster-contrast': 0.1 }
+    }]
   }
 };
 
