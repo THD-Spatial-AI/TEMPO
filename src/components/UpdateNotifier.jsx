@@ -127,7 +127,7 @@ export default function UpdateNotifier() {
 
   return createPortal(
     <div className="fixed inset-0 z-[10030] flex items-center justify-center p-4">
-      <div className="tempo-confirm-backdrop absolute inset-0 bg-slate-950/55 backdrop-blur-[2px]" onMouseDown={() => !working && setState('hidden')} />
+      <div className="tempo-confirm-backdrop absolute inset-0 bg-scrim-deep/55 backdrop-blur-[2px]" onMouseDown={() => !working && setState('hidden')} />
       <div role="alertdialog" aria-modal="true" aria-labelledby="tempo-update-title" className="tempo-confirm-panel relative w-full max-w-[480px] overflow-hidden bg-white shadow-2xl ring-1 ring-slate-900/10">
         <div className="relative overflow-hidden bg-slate-950 px-6 pb-6 pt-6 text-white">
           <div className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-white/5" />

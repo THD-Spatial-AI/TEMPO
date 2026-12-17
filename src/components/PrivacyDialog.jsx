@@ -27,7 +27,7 @@ const PrivacyDialog = ({ onAccept }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center z-[99999]">
+    <div className="fixed inset-0 bg-scrim-slate/70 backdrop-blur-sm flex items-center justify-center z-[99999]">
       <div className="bg-surface-container-lowest shadow-2xl max-w-lg w-full mx-4 border border-black/15">
 
         {/* Header */}

@@ -448,8 +448,7 @@ const Logo = () => {
       <img
         src={tempoLogo}
         alt="TEMPO logo"
-        className="h-10 w-10 object-contain"
-        style={{ mixBlendMode: 'multiply' }}
+        className="h-10 w-10 object-contain logo-on-light"
       />
     </div>
   );

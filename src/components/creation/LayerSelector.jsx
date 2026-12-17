@@ -60,8 +60,8 @@ const LayerSelector = ({ currentLayer, onLayerChange, overlays = [] }) => {
           className="relative w-full h-full rounded-[9px] overflow-hidden flex items-center justify-center"
           style={{ background: STYLE_PREVIEWS[currentLayer] }}
         >
-          <span className="absolute inset-0 bg-slate-900/50 transition-colors group-hover:bg-slate-900/60" />
-          <FiLayers size={20} strokeWidth={2.25} className="relative text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)]" />
+          <span className="absolute inset-0 bg-scrim-slate/50 transition-colors group-hover:bg-scrim-slate/60" />
+          <FiLayers size={20} strokeWidth={2.25} className="relative text-paper drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)]" />
         </span>
       </button>
 

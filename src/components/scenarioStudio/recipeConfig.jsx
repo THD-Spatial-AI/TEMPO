@@ -9,7 +9,7 @@
 
 import React from 'react';
 import { FiInfo, FiPlus, FiTrash2, FiDownload } from '../ui/icons';
-import ReactECharts from 'echarts-for-react';
+import ReactECharts from '../ui/EChart';
 import { autoDetectTechs, FOSSIL_KEYWORDS, RENEWABLE_KEYWORDS, techGroupsForModel, resolveTechGroup } from '../../services/scenarioStudio/utils.js';
 import { importLegacyScenario } from '../../services/scenarioStudio/legacyImport.js';
 import { summarizeOps, extractDemandSeries } from '../../services/scenarioStudio/recipeParams.js';
@@ -930,7 +930,7 @@ function SporesCardConfig({ params, setParam, model }) {
         <div className="flex gap-1 flex-wrap">
           {SLACK_CHOICES.map(v => (
             <button key={v} onClick={() => setParam('slacks', slacks.includes(v) ? slacks.filter(x => x !== v) : [...slacks, v].sort((a, b) => a - b))}
-              className={`px-2.5 py-1 text-xs rounded-lg font-medium ${slacks.includes(v) ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+              className={`px-2.5 py-1 text-xs rounded-lg font-medium ${slacks.includes(v) ? 'bg-teal-600 text-paper' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
               {v}%
             </button>
           ))}

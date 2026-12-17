@@ -124,7 +124,7 @@ export default function Privacy() {
               </p>
               <p className="text-[0.875rem] leading-[1.8] text-on-surface-variant mb-4">
                 This website uses browser <strong>localStorage</strong> for consent management
-                only. No cookies are set. No storage is used for analytics or tracking.
+                and your light / dark mode choice only. No cookies are set. No storage is used for analytics or tracking.
               </p>
               <div className="bg-surface-container-lowest border border-outline-variant/20 p-5">
                 <p className="font-semibold text-on-surface text-[0.875rem] mb-1">
@@ -137,6 +137,18 @@ export default function Privacy() {
                   Purpose: Records your consent choice so the notice is not shown on
                   every visit. Stores only the consent level ("essential" or "all") and
                   the date of consent. Never transmitted to any server.
+                </p>
+              </div>
+              <div className="bg-surface-container-lowest border border-outline-variant/20 p-5 mt-4">
+                <p className="font-semibold text-on-surface text-[0.875rem] mb-1">
+                  tempo-theme
+                </p>
+                <p className="text-[0.875rem] text-on-surface-variant leading-[1.7]">
+                  Storage period: Until manually cleared
+                </p>
+                <p className="text-[0.875rem] text-on-surface-variant leading-[1.7]">
+                  Purpose: Remembers light or dark mode when you use the toggle in the
+                  header. Stores only "light" or "dark". Never transmitted to any server.
                 </p>
               </div>
             </div>

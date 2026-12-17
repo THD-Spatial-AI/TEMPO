@@ -2,7 +2,7 @@
 // Renders the pre-computed chart options / data passed as props.
 import { useState } from 'react';
 import { FiAlertTriangle, FiBarChart2, FiChevronDown, FiGrid, FiMap, FiMapPin, FiPieChart, FiShare2, FiTrendingUp, FiZap } from '../../ui/icons';
-import ReactECharts from 'echarts-for-react';
+import ReactECharts from '../../ui/EChart';
 import { ResultsMap, TransmissionFlowMap, RegionChoropleth } from '../ResultMaps';
 import { autoScale, axisNameStyle, fmtCost, fmtEnergy, fmtPower, scaledFmt } from '../../../utils/resultFormat';
 

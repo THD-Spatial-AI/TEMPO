@@ -1188,7 +1188,7 @@ function Technologies() {
                     active ? 'bg-black text-white ' : 'text-slate-700 hover:bg-slate-100'
                   }`}
                 >
-                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md" style={{ backgroundColor: active ? 'rgba(255,255,255,0.15)' : `${meta.color}18` }}>
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md" style={{ backgroundColor: active ? 'rgb(var(--c-white) / 0.15)' : `${meta.color}18` }}>
                     <CategoryIcon iconKey={meta.icon} size={12} color={active ? 'white' : meta.color} />
                   </span>
                   <span className="flex-1 truncate">{meta.label}</span>
@@ -1357,7 +1357,7 @@ function Technologies() {
           {detailTech && (
             <motion.div
               key="detail-backdrop"
-              className="absolute inset-0 z-30 bg-slate-900/10"
+              className="absolute inset-0 z-30 bg-scrim-slate/10"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -1377,7 +1377,7 @@ function Technologies() {
 
         {/* ── Edit modal ───────────────────────────────────────────────────── */}
         {editingTech && editForm && (
-          <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 bg-scrim/50 z-50 flex items-center justify-center p-4">
             <div className="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col">
               <div className="flex items-center justify-between px-6 py-4 bg-black text-white rounded-t-xl">
                 <h2 className="text-sm font-bold">Edit: {editingTech}</h2>

@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   getPrivacyConsent: () => ipcRenderer.invoke('privacy:get-consent'),
   setPrivacyConsent: (accepted) => ipcRenderer.invoke('privacy:set-consent', accepted),
   clearAllData: () => ipcRenderer.invoke('data:clear-all'),
+  setTheme: (pref) => ipcRenderer.invoke('theme:set', pref),
 
   // Read a file from the templates directory (works in packaged builds where
   // fetch('/templates/...') would resolve against the FS root)

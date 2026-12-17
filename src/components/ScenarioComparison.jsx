@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { useData } from '../context/DataContext';
-import ReactECharts from 'echarts-for-react';
+import ReactECharts from './ui/EChart';
 import {
   FiSearch, FiBarChart2, FiGrid, FiTrendingUp, FiZap,
   FiDollarSign, FiSliders, FiLayers, FiInfo, FiCheckSquare,
@@ -748,7 +748,7 @@ export default function ScenarioComparison() {
                         color: allInGroup ? '#fff' : grp.color,
                       } : {}}>
                       <span className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-                        style={{ background: allInGroup ? '#fff' : grp.color }} />
+                        style={{ background: allInGroup ? 'rgb(var(--c-white))' : grp.color }} />
                       {grp.label}
                       <span className="text-[9px] opacity-60 ml-0.5">{gTechs.length}</span>
                     </button>
@@ -941,7 +941,7 @@ export default function ScenarioComparison() {
                                     style={{ background: colorMap[job.id] || jobColor(i) }} />
                                   <span className="text-xs font-medium text-slate-700 truncate" title={job.modelName}>{job.modelName}</span>
                                 </div>
-                                <div style={{ flex: 1, borderRadius: 0, overflow: 'hidden', border: '1px solid #e2e8f0' }}>
+                                <div style={{ flex: 1, borderRadius: 0, overflow: 'hidden', border: '1px solid rgb(var(--c-slate-200))' }}>
                                   <RegionChoropleth
                                     key={job.id + '-choro-' + mapMetric}
                                     metric={choro[opt.id] || {}}

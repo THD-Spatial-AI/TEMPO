@@ -24,7 +24,7 @@ export const TsViewControls = ({ opts, onChange, ts, locSearch, onLocSearch, acc
       className="px-2 py-1 rounded text-[11px] font-medium border transition-all text-left w-full"
       style={active
         ? { background: accentColor, color: 'white', borderColor: accentColor }
-        : { background: 'white', color: '#475569', borderColor: '#e2e8f0' }}>
+        : { background: 'rgb(var(--c-white))', color: 'rgb(var(--c-slate-600))', borderColor: 'rgb(var(--c-slate-200))' }}>
       {label}
     </button>
   );
@@ -42,7 +42,7 @@ export const TsViewControls = ({ opts, onChange, ts, locSearch, onLocSearch, acc
             {MONTHS_SHORT.map((m, i) => (
               <button key={i} onClick={() => onChange({ ...opts, month: i })}
                 className="px-1 py-0.5 rounded text-[10px] font-medium border transition-all text-center"
-                style={opts.month === i ? { background: accentColor, color: 'white', borderColor: accentColor } : { background: 'white', color: '#475569', borderColor: '#e2e8f0' }}>
+                style={opts.month === i ? { background: accentColor, color: 'white', borderColor: accentColor } : { background: 'rgb(var(--c-white))', color: 'rgb(var(--c-slate-600))', borderColor: 'rgb(var(--c-slate-200))' }}>
                 {m}
               </button>
             ))}
@@ -53,7 +53,7 @@ export const TsViewControls = ({ opts, onChange, ts, locSearch, onLocSearch, acc
             {SEASONS.map(s => (
               <button key={s.id} onClick={() => onChange({ ...opts, season: s.id })}
                 className="px-2 py-1 rounded text-[11px] font-medium border transition-all"
-                style={opts.season === s.id ? { background: '#4b5563', color: 'white', borderColor: '#4b5563' } : { background: 'white', color: '#475569', borderColor: '#e2e8f0' }}>
+                style={opts.season === s.id ? { background: 'rgb(var(--c-gray-600))', color: 'rgb(var(--c-white))', borderColor: 'rgb(var(--c-gray-600))' } : { background: 'rgb(var(--c-white))', color: 'rgb(var(--c-slate-600))', borderColor: 'rgb(var(--c-slate-200))' }}>
                 {s.label} <span className="opacity-60 text-[9px]">({s.id})</span>
               </button>
             ))}
@@ -116,7 +116,7 @@ export const TsViewControls = ({ opts, onChange, ts, locSearch, onLocSearch, acc
                   className="px-2 py-0.5 rounded text-[10px] border transition-all truncate text-left"
                   style={active
                     ? { background: accentColor + '15', borderColor: accentColor + '44', color: accentColor }
-                    : { background: 'transparent', borderColor: 'transparent', color: '#94a3b8' }}>
+                    : { background: 'transparent', borderColor: 'transparent', color: 'rgb(var(--c-slate-400))' }}>
                   {c}
                 </button>
               );
@@ -216,7 +216,7 @@ export const InputMap = ({ locations, links, getTechColor, getTechName = (t) => 
           maxZoom: 19,
           attribution: 'Tiles © Esri — OpenStreetMap contributors',
         }).addTo(map);
-        map.getPane('tilePane').style.filter = 'grayscale(0.9) brightness(1.05) contrast(0.85)';
+        map.getPane('tilePane').classList.add('tempo-muted-tiles');
 
         const fit = () => {
           if (locs.length === 1) map.setView([locs[0].latitude, locs[0].longitude], 12);
@@ -295,7 +295,7 @@ export const InputMap = ({ locations, links, getTechColor, getTechName = (t) => 
               <ul className="max-h-40 space-y-1 overflow-y-auto">
                 {legend.map(([tech, n]) => (
                   <li key={tech || 'none'} className="flex items-center gap-2 text-slate-700">
-                    <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: getTechColor(tech) || '#64748b' }} />
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: getTechColor(tech) || 'rgb(var(--c-slate-500))' }} />
                     <span className="flex-1 truncate">{tech ? getTechName(tech) : 'No technology'}</span>
                     <span className="tabular-nums text-slate-400">{n}</span>
                   </li>

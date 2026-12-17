@@ -4,7 +4,7 @@
 // { result, modelLocations }.
 import { useMemo, useState } from 'react';
 import { FiActivity, FiBarChart2, FiDollarSign, FiFilter, FiGitMerge, FiGrid, FiLayers, FiMap, FiShare2 } from '../../ui/icons';
-import ReactECharts from 'echarts-for-react';
+import ReactECharts from '../../ui/EChart';
 import { GroupedCorrMatrixSVG, ResultsMap } from '../ResultMaps';
 import { autoScale, axisNameStyle, fmtCost, makeIsGenTech, techColor } from '../../../utils/resultFormat';
 import SporesPaperPanel from '../SporesPaperPanel';
@@ -541,8 +541,8 @@ export default function SporesTab({
                                 style={{
                                   fontSize: 11, padding: '2px 9px', borderRadius: 0, border: 'none',
                                   cursor: 'pointer', fontFamily: "'DM Sans', system-ui", fontWeight: 600,
-                                  background: selected ? '#1e293b' : '#f1f5f9',
-                                  color: selected ? '#fff' : '#94a3b8',
+                                  background: selected ? 'rgb(var(--c-slate-800))' : 'rgb(var(--c-slate-100))',
+                                  color: selected ? 'rgb(var(--c-white))' : 'rgb(var(--c-slate-400))',
                                   transition: 'background 0.12s, color 0.12s',
                                 }}>
                                 {g.displayName}
@@ -552,16 +552,16 @@ export default function SporesTab({
                           {corrLocFilter.size > 0 && corrLocFilter.size < ltGroups.length && (
                             <button onClick={() => setCorrLocFilter(new Set(ltGroups.map(g => g.loc)))}
                               style={{ fontSize: 10, padding: '2px 8px', borderRadius: 0,
-                                       border: '1px solid #e2e8f0', cursor: 'pointer',
-                                       background: 'white', color: '#64748b', fontFamily: "'DM Sans', system-ui" }}>
+                                       border: '1px solid rgb(var(--c-slate-200))', cursor: 'pointer',
+                                       background: 'rgb(var(--c-white))', color: 'rgb(var(--c-slate-500))', fontFamily: "'DM Sans', system-ui" }}>
                               Select all
                             </button>
                           )}
                           {corrLocFilter.size > 0 && (
                             <button onClick={() => setCorrLocFilter(new Set())}
                               style={{ fontSize: 10, padding: '2px 8px', borderRadius: 0,
-                                       border: '1px solid #e2e8f0', cursor: 'pointer',
-                                       background: 'white', color: '#64748b', fontFamily: "'DM Sans', system-ui" }}>
+                                       border: '1px solid rgb(var(--c-slate-200))', cursor: 'pointer',
+                                       background: 'rgb(var(--c-white))', color: 'rgb(var(--c-slate-500))', fontFamily: "'DM Sans', system-ui" }}>
                               Clear
                             </button>
                           )}

@@ -1,6 +1,6 @@
 // ShadowTab — extracted from Results.jsx (was an inline IIFE tab).
 // Owns its result-derived computation and renders the tab.
-import ReactECharts from 'echarts-for-react';
+import ReactECharts from '../../ui/EChart';
 import SelectField from '../../ui/SelectField';
 
 export default function ShadowTab({

@@ -43,7 +43,7 @@ export default function DemandCellsLegend({ colorBy, onColorByChange, scale, sta
           <button
             type="button"
             onClick={onRemove}
-            className="block mt-1.5 px-2 py-0.5 text-[10px] font-semibold bg-amber-600 text-white hover:bg-amber-700"
+            className="block mt-1.5 px-2 py-0.5 text-[10px] font-semibold bg-amber-600 text-paper hover:bg-amber-700"
           >
             Remove cells
           </button>

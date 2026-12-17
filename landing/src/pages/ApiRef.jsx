@@ -116,12 +116,12 @@ export default function ApiRef() {
 
         {/* Services overview */}
         <section className="px-8 py-12 bg-black text-white">
-          <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-white/10">
+          <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-paper/10">
             {services.map((s) => (
               <div key={s.name} className="p-10 bg-black">
                 <h3 className="font-black text-xl uppercase mb-2">{s.name}</h3>
                 <p className="text-[0.8125rem] text-white/60 mb-4">{s.desc}</p>
-                <div className="font-mono text-[0.75rem] bg-white/10 px-4 py-2 inline-block">
+                <div className="font-mono text-[0.75rem] bg-paper/10 px-4 py-2 inline-block">
                   http://localhost:{s.port}
                 </div>
               </div>

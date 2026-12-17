@@ -8,6 +8,9 @@ import './index.css'
 import App from './App.jsx'
 import { ConfirmHost } from './components/ui/ConfirmDialog'
 import TitleBar from './components/TitleBar'
+import { initTheme } from './services/theme'
+
+initTheme()
 
 // Suppress WebGL context initialization errors
 const originalError = console.error;

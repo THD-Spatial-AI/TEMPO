@@ -1,6 +1,6 @@
 ﻿import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useData } from '../context/DataContext';
-import ReactECharts from 'echarts-for-react';
+import ReactECharts from './ui/EChart';
 import { FiUpload, FiBarChart2, FiPieChart, FiTrendingUp, FiDownload, FiRefreshCw, FiAlertCircle, FiCheckCircle, FiTrash2, FiTerminal, FiAlertTriangle, FiMapPin, FiDollarSign, FiZap, FiActivity, FiClock, FiCpu, FiMap, FiLayers, FiShare2, FiGrid, FiChevronDown, FiFilter, FiGitMerge, FiSearch, FiX } from './ui/icons';
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
@@ -863,10 +863,10 @@ const Results = ({ onNavigate }) => {
                                 style={anyActive ? {
                                   background: grp.color + (allActive ? '22' : '11'),
                                   borderColor: grp.color + (allActive ? '55' : 'aa'),
-                                  color: '#334155',
+                                  color: 'rgb(var(--c-slate-700))',
                                 } : {}}>
                                 <span className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-                                  style={{ background: anyActive ? grp.color : '#cbd5e1' }} />
+                                  style={{ background: anyActive ? grp.color : 'rgb(var(--c-slate-300))' }} />
                                 {baseDisplayName}
                                 <span className="text-[9px] opacity-50 ml-0.5">×{baseTechs.length}</span>
                               </button>
@@ -884,10 +884,10 @@ const Results = ({ onNavigate }) => {
                               style={techFilter.size === 0 || techFilter.has(entry) ? {
                                 background: grp.color + '22',
                                 borderColor: grp.color + '55',
-                                color: '#334155',
+                                color: 'rgb(var(--c-slate-700))',
                               } : {}}>
                               <span className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-                                style={{ background: techFilter.size === 0 || techFilter.has(entry) ? grp.color : '#cbd5e1' }} />
+                                style={{ background: techFilter.size === 0 || techFilter.has(entry) ? grp.color : 'rgb(var(--c-slate-300))' }} />
                               {(techMetaMap[entry]?.display_name || entry).replace(/_/g, ' ')}
                             </button>
                           );

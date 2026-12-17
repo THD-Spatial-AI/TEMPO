@@ -203,7 +203,7 @@ const SCENES = { 'scn-add': AddCardScene, 'scn-nest': NestScene, 'scn-link': Lin
 export default function ScenarioIllustration({ mode = 'scn-add', className = '' }) {
   const Scene = SCENES[mode] || AddCardScene;
   return (
-    <svg key={mode} viewBox={`0 0 ${W} ${H}`} className={`block w-full ${className}`} role="img" aria-label={`${mode} illustration`}>
+    <svg key={mode} viewBox={`0 0 ${W} ${H}`} className={`tempo-illustration block w-full ${className}`} role="img" aria-label={`${mode} illustration`}>
       <Canvas id={`si-${mode}`} />
       <Scene />
     </svg>

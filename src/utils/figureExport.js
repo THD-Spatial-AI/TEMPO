@@ -1,6 +1,7 @@
 // Export of a multi-panel figure as one PNG or SVG. Each panel element (ECharts chart, SVG drawing,
 // MapLibre map) registers an exporter; the figure lays the panels out as they sit on screen.
 import * as echarts from 'echarts';
+import { withLightTheme } from '../services/theme';
 
 const exporters = new WeakMap();
 
@@ -74,8 +75,10 @@ function textsOf(container) {
   });
 }
 
-/** The whole figure as a PNG data URL. */
-export async function figureToPng(container, scale = 3) {
+/** The whole figure as a PNG data URL (always in the light theme). */
+export const figureToPng = (container, scale = 3) => withLightTheme(() => renderPng(container, scale));
+
+async function renderPng(container, scale) {
   const { width, height } = container.getBoundingClientRect();
   const c = Object.assign(document.createElement('canvas'), { width: width * scale, height: height * scale });
   const ctx = c.getContext('2d');
@@ -93,7 +96,9 @@ export async function figureToPng(container, scale = 3) {
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 /** The whole figure as SVG: vector panels nested, raster panels (maps) embedded as images. */
-export async function figureToSvg(container) {
+export const figureToSvg = (container) => withLightTheme(() => renderSvg(container));
+
+async function renderSvg(container) {
   const { width, height } = container.getBoundingClientRect();
   const parts = [];
   for (const p of panelsOf(container)) {

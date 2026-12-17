@@ -673,7 +673,7 @@ export default function ZonalStudyAreaPanel({
                 >
                   <span
                     className="w-4 h-4 rounded-full text-[9px] font-bold flex items-center justify-center flex-shrink-0"
-                    style={{ background: i === step ? s.color : '#e2e8f0', color: i === step ? '#fff' : '#64748b' }}
+                    style={{ background: i === step ? s.color : 'rgb(var(--c-slate-200))', color: i === step ? '#fff' : 'rgb(var(--c-slate-500))' }}
                   >{i + 1}</span>
                   {i === step && <span className="text-[11px] font-semibold">{s.label}</span>}
                 </button>
@@ -800,7 +800,7 @@ export default function ZonalStudyAreaPanel({
                               </p>
                               <button
                                 type="button" disabled={dlInstalling} onClick={handleInstallDemandlib}
-                                className="w-full px-2 py-1 text-[11px] font-medium rounded-md bg-amber-500 text-white disabled:opacity-60 hover:bg-amber-600"
+                                className="w-full px-2 py-1 text-[11px] font-medium rounded-md bg-amber-500 text-paper disabled:opacity-60 hover:bg-amber-600"
                               >
                                 {dlInstalling ? 'Installing…' : 'Install demand profiles'}
                               </button>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import ReactECharts from 'echarts-for-react';
+import ReactECharts from '../ui/EChart';
 import { FiZap, FiBattery, FiRefreshCw, FiActivity, FiShare2, FiBox, FiChevronDown, FiMapPin } from '../ui/icons';
 
 const CATEGORY_META = {

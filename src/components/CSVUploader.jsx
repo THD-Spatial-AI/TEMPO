@@ -165,7 +165,7 @@ const CSVUploader = () => {
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[10000]">
+        <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-[10000]">
           <div className="bg-surface-container-lowest rounded-lg max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto border border-black/15 shadow-xl">
             <div className="p-6 border-b border-black/15">
               <div className="flex items-center justify-between">

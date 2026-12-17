@@ -109,7 +109,7 @@ export default function TitleBar() {
         <button onClick={() => runAppCommand('maximize')} aria-label={win.maximized ? 'Restore' : 'Maximize'} className="grid h-full w-12 place-items-center text-slate-600 hover:bg-slate-100">
           {win.maximized ? <LuRestore size={13} /> : <LuMaximize size={15} />}
         </button>
-        <button onClick={() => runAppCommand('close')} aria-label="Close" className="grid h-full w-12 place-items-center text-slate-600 hover:bg-red-600 hover:text-white">
+        <button onClick={() => runAppCommand('close')} aria-label="Close" className="grid h-full w-12 place-items-center text-slate-600 hover:bg-red-600 hover:text-paper">
           <LuX size={17} />
         </button>
       </div>

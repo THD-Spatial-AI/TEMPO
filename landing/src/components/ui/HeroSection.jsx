@@ -135,7 +135,7 @@ const HeroSection = React.forwardRef(
                         <img
                           src={institution.logo}
                           alt={institution.name}
-                          className="absolute left-0 w-auto object-contain"
+                          className="absolute left-0 w-auto object-contain dark:brightness-0 dark:invert"
                           style={{ height: '10rem', top: '50%', transform: 'translateY(-50%)' }}
                         />
                       </div>
@@ -153,7 +153,7 @@ const HeroSection = React.forwardRef(
                   {partners.map((p) => (
                     <div key={p.name} className="flex items-center gap-2">
                       {p.logo
-                        ? <img src={p.logo} alt={p.name} className="h-10 w-auto object-contain" style={{ mixBlendMode: 'multiply' }} />
+                        ? <img src={p.logo} alt={p.name} className="h-10 w-auto object-contain logo-on-light" />
                         : <span className="text-xs font-bold text-foreground">{p.name}</span>
                       }
                     </div>

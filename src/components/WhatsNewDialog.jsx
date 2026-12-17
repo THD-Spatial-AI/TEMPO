@@ -46,7 +46,7 @@ export default function WhatsNewDialog({ releases, latest, loading, error, onClo
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[10000] flex items-center justify-center bg-scrim-deep/50 p-4 backdrop-blur-sm"
       onMouseDown={onClose}
     >
       <motion.div

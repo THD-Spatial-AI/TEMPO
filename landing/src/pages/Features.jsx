@@ -151,7 +151,7 @@ export default function Features() {
                   desc: 'Updating from inside TEMPO keeps your data and Python environments, restarts the app and skips the setup wizard.',
                 },
               ].map((item) => (
-                <div key={item.title} className="bg-white/5 border border-white/10 p-10 flex flex-col justify-between min-h-[260px]">
+                <div key={item.title} className="bg-paper/5 border border-white/10 p-10 flex flex-col justify-between min-h-[260px]">
                   <div className="flex items-center justify-between">
                     <span className="material-symbols-outlined text-3xl">{item.icon}</span>
                     <span className="text-[0.6875rem] font-bold uppercase tracking-widest text-white/60">{item.tag}</span>
@@ -480,7 +480,7 @@ export default function Features() {
               </div>
 
               {/* Solver visual */}
-              <div className="relative bg-white/5 p-12 border border-white/10 aspect-square flex flex-col justify-center items-center">
+              <div className="relative bg-paper/5 p-12 border border-white/10 aspect-square flex flex-col justify-center items-center">
                 <div className="border border-white/20 absolute inset-0 m-12"></div>
                 <span
                   className="material-symbols-outlined text-white/20"

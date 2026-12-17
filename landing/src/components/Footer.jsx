@@ -64,7 +64,7 @@ export default function Footer({ dark = false }) {
             <img
               src={logoTHD}
               alt="Technische Hochschule Deggendorf"
-              className={`absolute left-0 w-auto object-contain ${dark ? 'brightness-0 invert' : ''}`}
+              className={`absolute left-0 w-auto object-contain ${dark ? 'brightness-0 invert' : 'dark:brightness-0 dark:invert'}`}
               style={{ height: '10rem', top: '50%', transform: 'translateY(-50%)' }}
             />
           </div>
