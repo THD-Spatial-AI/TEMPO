@@ -4,7 +4,7 @@
 // { result, modelLocations }.
 import { useMemo, useState } from 'react';
 import { FiActivity, FiBarChart2, FiDollarSign, FiFilter, FiGitMerge, FiGrid, FiLayers, FiMap, FiShare2 } from '../../ui/icons';
-import ReactECharts from 'echarts-for-react';
+import ReactECharts from '../../ui/EChart';
 import { GroupedCorrMatrixSVG, ResultsMap } from '../ResultMaps';
 import { autoScale, axisNameStyle, fmtCost, makeIsGenTech, techColor } from '../../../utils/resultFormat';
 import SporesPaperPanel from '../SporesPaperPanel';

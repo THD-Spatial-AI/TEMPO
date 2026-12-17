@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { FiUpload, FiTrash2, FiBarChart2, FiDownload, FiClock, FiTrendingUp, FiActivity, FiDatabase, FiFileText, FiChevronDown, FiChevronUp } from './ui/icons';
-import ReactECharts from 'echarts-for-react';
+import ReactECharts from './ui/EChart';
 import DataTablePanel from './timeseries/DataTablePanel';
 import TimeSeriesFilterSidebar from './timeseries/TimeSeriesFilterSidebar';
 import TimeSeriesChart from './timeseries/TimeSeriesChart';

@@ -1,7 +1,7 @@
 // CostsTab — the "costs" result tab, extracted verbatim from Results.jsx.
 // Renders the pre-computed chart options / data passed as props.
 import { FiChevronDown, FiDollarSign, FiMapPin, FiTrendingUp } from '../../ui/icons';
-import ReactECharts from 'echarts-for-react';
+import ReactECharts from '../../ui/EChart';
 import { fmtFull } from '../../../utils/resultFormat';
 
 export default function CostsTab({

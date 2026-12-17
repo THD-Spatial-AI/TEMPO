@@ -1,6 +1,6 @@
 ﻿import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useData } from '../context/DataContext';
-import ReactECharts from 'echarts-for-react';
+import ReactECharts from './ui/EChart';
 import { FiUpload, FiBarChart2, FiPieChart, FiTrendingUp, FiDownload, FiRefreshCw, FiAlertCircle, FiCheckCircle, FiTrash2, FiTerminal, FiAlertTriangle, FiMapPin, FiDollarSign, FiZap, FiActivity, FiClock, FiCpu, FiMap, FiLayers, FiShare2, FiGrid, FiChevronDown, FiFilter, FiGitMerge, FiSearch, FiX } from './ui/icons';
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';

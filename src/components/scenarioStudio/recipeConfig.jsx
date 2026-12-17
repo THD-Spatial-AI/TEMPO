@@ -9,7 +9,7 @@
 
 import React from 'react';
 import { FiInfo, FiPlus, FiTrash2, FiDownload } from '../ui/icons';
-import ReactECharts from 'echarts-for-react';
+import ReactECharts from '../ui/EChart';
 import { autoDetectTechs, FOSSIL_KEYWORDS, RENEWABLE_KEYWORDS, techGroupsForModel, resolveTechGroup } from '../../services/scenarioStudio/utils.js';
 import { importLegacyScenario } from '../../services/scenarioStudio/legacyImport.js';
 import { summarizeOps, extractDemandSeries } from '../../services/scenarioStudio/recipeParams.js';

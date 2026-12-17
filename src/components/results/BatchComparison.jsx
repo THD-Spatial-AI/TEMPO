@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useCallback } from 'react';
-import ReactECharts from 'echarts-for-react';
+import ReactECharts from '../ui/EChart';
 import { FiDownload, FiLayers, FiTrendingUp, FiGrid, FiChevronDown, FiChevronUp } from '../ui/icons';
 import SelectField from '../ui/SelectField';
 

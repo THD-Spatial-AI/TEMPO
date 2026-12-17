@@ -2,7 +2,7 @@
 // states TEMPO's definitions, and PNG (pixel ratio 3) / SVG / CSV export of the plotted data.
 // Panels inside register their exporters (EChartsPanel, SvgPanel, SporesMarkerMap).
 import { useCallback, useRef, useState } from 'react';
-import ReactECharts from 'echarts-for-react';
+import ReactECharts from '../../ui/EChart';
 import { FiDownload } from '../../ui/icons';
 import {
   PANEL_ATTR, registerPanel, echartsExporter, serializeSvg, svgToPng,

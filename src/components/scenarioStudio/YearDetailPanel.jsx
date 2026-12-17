@@ -8,7 +8,7 @@
 
 import React, { useMemo } from 'react';
 import { FiX, FiCalendar, FiTrash2, FiArrowRight } from '../ui/icons';
-import ReactECharts from 'echarts-for-react';
+import ReactECharts from '../ui/EChart';
 import { summarizeYearOps } from '../../services/scenarioStudio/scenario.js';
 import { extractDemandSeries } from '../../services/scenarioStudio/recipeParams.js';
 import { iconBtn, ICON_PX } from '../ui/iconButton';

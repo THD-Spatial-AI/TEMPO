@@ -1,7 +1,7 @@
 import React, { useMemo, useRef, useEffect, useCallback, useState } from "react";
 import ModelSelector from "./ModelSelector";
 import { useData } from "../context/DataContext";
-import ReactECharts from 'echarts-for-react';
+import ReactECharts from './ui/EChart';
 import Papa from 'papaparse';
 import { fetchTemplate } from '../utils/templateFetch';
 import { FiMapPin, FiLink, FiZap, FiBarChart2, FiPieChart, FiActivity, FiDollarSign, FiChevronDown, FiChevronUp, FiCpu, FiLayers, FiMap, FiClock, FiGrid, FiSun, FiFilter, FiAlertTriangle } from './ui/icons';

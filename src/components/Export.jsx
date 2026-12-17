@@ -1,5 +1,5 @@
 ﻿import React, { useState, useEffect, useMemo } from 'react';
-import ReactECharts from 'echarts-for-react';
+import ReactECharts from './ui/EChart';
 import { useData } from '../context/DataContext';
 import { FiDownload, FiFolder, FiFile, FiCheckCircle, FiAlertCircle, FiPackage, FiZap, FiActivity, FiCpu, FiSettings, FiDatabase, FiLayers, FiMap, FiBarChart2 } from './ui/icons';
 import { loadCommunesGeo, normComuna } from '../utils/loadCommunesGeo';

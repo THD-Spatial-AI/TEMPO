@@ -1,7 +1,7 @@
 // TimeSeriesChart — interactive ECharts chart + drag-to-edit popup.
 // Extracted verbatim from TimeSeries.jsx; chart state/refs/handlers passed as props.
 import { FiActivity, FiBarChart2 } from '../ui/icons';
-import ReactECharts from 'echarts-for-react';
+import ReactECharts from '../ui/EChart';
 
 export default function TimeSeriesChart({
   filteredData,
