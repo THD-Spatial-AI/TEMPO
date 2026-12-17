@@ -130,8 +130,9 @@ export function buildDispatchOption(result, derivedData, { colorFn, isVisible = 
   if (!result?.dispatch || !derivedData?.timestamps?.length) return null;
   const techs = Object.keys(result.dispatch).filter(t => isVisible(t));
   if (!techs.length) return null;
-  const allVals = techs.flatMap(t => result.dispatch[t]);
-  const maxVal = Math.max(1, ...allVals);
+  // Loop, not Math.max(...all): hourly runs hold millions of values and overflow the call stack
+  let maxVal = 1;
+  for (const t of techs) for (const v of result.dispatch[t] || []) if (v > maxVal) maxVal = v;
   const { div, unit } = autoScale(maxVal, 'MW');
   const fmt = scaledFmt(div);
   const series = techs.map(tech => ({
