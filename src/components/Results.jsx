@@ -866,7 +866,7 @@ const Results = ({ onNavigate }) => {
                                   color: '#334155',
                                 } : {}}>
                                 <span className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-                                  style={{ background: anyActive ? grp.color : '#cbd5e1' }} />
+                                  style={{ background: anyActive ? grp.color : 'rgb(var(--c-slate-300))' }} />
                                 {baseDisplayName}
                                 <span className="text-[9px] opacity-50 ml-0.5">×{baseTechs.length}</span>
                               </button>
@@ -887,7 +887,7 @@ const Results = ({ onNavigate }) => {
                                 color: '#334155',
                               } : {}}>
                               <span className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-                                style={{ background: techFilter.size === 0 || techFilter.has(entry) ? grp.color : '#cbd5e1' }} />
+                                style={{ background: techFilter.size === 0 || techFilter.has(entry) ? grp.color : 'rgb(var(--c-slate-300))' }} />
                               {(techMetaMap[entry]?.display_name || entry).replace(/_/g, ' ')}
                             </button>
                           );

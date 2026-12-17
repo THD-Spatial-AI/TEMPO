@@ -3,9 +3,12 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { techColor, fmtPower, fmtEnergy, OSM_STYLE, osmTransformRequest } from '../../utils/resultFormat';
 import { MAP_STYLES } from '../../config/mapStyles';
 import { isDark } from '../../services/theme';
+import { darkColor } from '../../utils/chartTheme';
 
 // Basemap picked when a map is created; an open map keeps it until it is rebuilt
 const baseStyle = () => (isDark() ? MAP_STYLES.dark : OSM_STYLE);
+// Map paint colours can't use CSS variables; resolve light neutrals when a layer is added
+const neutral = (c) => (isDark() ? darkColor(c) : c);
 import { loadCommunesGeo } from '../../utils/loadCommunesGeo';
 import { popupCard } from '../../utils/mapPopup';
 import SelectField from '../ui/SelectField';
@@ -115,7 +118,7 @@ const ResultsMap = ({ locations, capacitiesByLoc, dominantTechByLoc, generationB
         map.addSource('cap-links', { type: 'geojson', data: { type: 'FeatureCollection', features } });
         map.addLayer({ id: 'cap-links-casing', type: 'line', source: 'cap-links',
           layout: { 'line-cap': 'round', 'line-join': 'round' },
-          paint: { 'line-color': '#ffffff', 'line-width': ['+', ['get', 'lineWidth'], 3], 'line-opacity': 0.75 } });
+          paint: { 'line-color': neutral('#ffffff'), 'line-width': ['+', ['get', 'lineWidth'], 3], 'line-opacity': 0.75 } });
         map.addLayer({ id: 'cap-links-fill', type: 'line', source: 'cap-links',
           layout: { 'line-cap': 'round', 'line-join': 'round' },
           paint: { 'line-color': '#94a3b8', 'line-width': ['get', 'lineWidth'], 'line-opacity': 0.85 } });
@@ -134,9 +137,9 @@ const ResultsMap = ({ locations, capacitiesByLoc, dominantTechByLoc, generationB
       const fontSize = Math.max(8, Math.min(11, r * 0.52));
       const subSize = Math.max(7, Math.min(10, r * 0.44));
       const el = document.createElement('div');
-      el.style.cssText = `width:${r*2}px;height:${r*2}px;border-radius:50%;background:rgba(255,255,255,0.97);border:2.5px solid ${color};box-shadow:0 1px 6px rgba(0,0,0,0.15);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;`;
+      el.style.cssText = `width:${r*2}px;height:${r*2}px;border-radius:50%;background:rgb(var(--c-white) / 0.97);border:2.5px solid ${color};box-shadow:0 1px 6px rgba(0,0,0,0.15);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;`;
       el.title = `${loc.name} · ${fmtPower(cap, 0)}`;
-      el.innerHTML = `<span style="color:#1e293b;font-size:${fontSize}px;font-weight:700;font-family:'DM Sans',system-ui;line-height:1.15;text-align:center;pointer-events:none;padding:2px;text-shadow:0 1px 2px rgba(255,255,255,0.9)">${loc.name}<br/><span style="color:${color};font-size:${subSize}px;font-weight:700;text-shadow:-0.5px -0.5px 0 rgba(0,0,0,0.4),0.5px -0.5px 0 rgba(0,0,0,0.4),-0.5px 0.5px 0 rgba(0,0,0,0.4),0.5px 0.5px 0 rgba(0,0,0,0.4)">${fmtPower(cap, 0)}</span></span>`;
+      el.innerHTML = `<span style="color:rgb(var(--c-slate-800));font-size:${fontSize}px;font-weight:700;font-family:'DM Sans',system-ui;line-height:1.15;text-align:center;pointer-events:none;padding:2px;text-shadow:0 1px 2px rgb(var(--c-white) / 0.9)">${loc.name}<br/><span style="color:${color};font-size:${subSize}px;font-weight:700;text-shadow:-0.5px -0.5px 0 rgba(0,0,0,0.4),0.5px -0.5px 0 rgba(0,0,0,0.4),-0.5px 0.5px 0 rgba(0,0,0,0.4),0.5px 0.5px 0 rgba(0,0,0,0.4)">${fmtPower(cap, 0)}</span></span>`;
       const dom = dominantTechByLoc[key];
       const popup = new mgl.Popup({ offset: r + 6, closeButton: true, maxWidth: '280px', className: 'tempo-popup' })
         .setHTML(popupCard({ title: loc.name, stats: [['Capacity', fmtPower(cap, 2)]], rows: dom ? [{ color, name: `Dominant: ${dom.replace(/_/g, ' ')}` }] : [] }));
@@ -167,7 +170,7 @@ const ResultsMap = ({ locations, capacitiesByLoc, dominantTechByLoc, generationB
         map.addSource('gen-links', { type: 'geojson', data: { type: 'FeatureCollection', features } });
         map.addLayer({ id: 'gen-links-casing', type: 'line', source: 'gen-links',
           layout: { 'line-cap': 'round', 'line-join': 'round' },
-          paint: { 'line-color': '#ffffff', 'line-width': ['+', ['get', 'lineWidth'], 3], 'line-opacity': 0.6 } });
+          paint: { 'line-color': neutral('#ffffff'), 'line-width': ['+', ['get', 'lineWidth'], 3], 'line-opacity': 0.6 } });
         map.addLayer({ id: 'gen-links-fill', type: 'line', source: 'gen-links',
           layout: { 'line-cap': 'round', 'line-join': 'round' },
           paint: { 'line-color': '#94a3b8', 'line-width': ['get', 'lineWidth'], 'line-opacity': 0.7 } });
@@ -286,62 +289,62 @@ const ResultsMap = ({ locations, capacitiesByLoc, dominantTechByLoc, generationB
     <div style={{ width: '100%', height: '100%', borderRadius: 0, overflow: 'hidden', position: 'relative' }}>
       <div ref={mapRef} style={{ width: '100%', height: '100%' }} />
       {viewMode === 'capacity' && legendEntries.length > 0 && (
-        <div style={{ position: 'absolute', top: 10, right: 10, background: 'rgba(255,255,255,0.95)', borderRadius: 0, padding: '8px 10px', fontSize: 11, boxShadow: '0 2px 8px rgba(0,0,0,0.12)', fontFamily: "'DM Sans',system-ui", border: '1px solid #e2e8f0', maxWidth: 160 }}>
-          <div style={{ fontWeight: 700, color: '#475569', marginBottom: 5, fontSize: 9.5, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Tech Mix</div>
+        <div style={{ position: 'absolute', top: 10, right: 10, background: 'rgb(var(--c-white) / 0.95)', borderRadius: 0, padding: '8px 10px', fontSize: 11, boxShadow: '0 2px 8px rgba(0,0,0,0.12)', fontFamily: "'DM Sans',system-ui", border: '1px solid rgb(var(--c-slate-200))', maxWidth: 160 }}>
+          <div style={{ fontWeight: 700, color: 'rgb(var(--c-slate-600))', marginBottom: 5, fontSize: 9.5, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Tech Mix</div>
           {legendEntries.map(([tech, color]) => (
             <div key={tech} style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 3 }}>
               <div style={{ width: 10, height: 10, borderRadius: '50%', background: color, flexShrink: 0 }} />
-              <span style={{ color: '#475569', fontSize: 10.5 }}>{tech.replace(/_/g, ' ')}</span>
+              <span style={{ color: 'rgb(var(--c-slate-600))', fontSize: 10.5 }}>{tech.replace(/_/g, ' ')}</span>
             </div>
           ))}
-          <div style={{ marginTop: 7, paddingTop: 7, borderTop: '1px solid #f1f5f9' }}>
-            <div style={{ fontWeight: 700, color: '#475569', marginBottom: 6, fontSize: 9.5, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Capacity</div>
+          <div style={{ marginTop: 7, paddingTop: 7, borderTop: '1px solid rgb(var(--c-slate-100))' }}>
+            <div style={{ fontWeight: 700, color: 'rgb(var(--c-slate-600))', marginBottom: 6, fontSize: 9.5, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Capacity</div>
             <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6 }}>
               {[0.25, 0.55, 1.0].map(frac => {
                 const legR = Math.max(4, Math.sqrt(frac) * 18);
                 return (
                   <div key={frac} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
-                    <div style={{ width: legR * 2, height: legR * 2, borderRadius: '50%', border: '1.5px solid #94a3b8', background: 'rgba(148,163,184,0.12)', flexShrink: 0 }} />
-                    <span style={{ color: '#94a3b8', fontSize: 8.5, whiteSpace: 'nowrap' }}>{fmtPower(maxCapByLoc * frac, 0)}</span>
+                    <div style={{ width: legR * 2, height: legR * 2, borderRadius: '50%', border: '1.5px solid rgb(var(--c-slate-400))', background: 'rgb(var(--c-slate-400) / 0.12)', flexShrink: 0 }} />
+                    <span style={{ color: 'rgb(var(--c-slate-400))', fontSize: 8.5, whiteSpace: 'nowrap' }}>{fmtPower(maxCapByLoc * frac, 0)}</span>
                   </div>
                 );
               })}
             </div>
           </div>
           {transmissionLinks.length > 0 && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 7, paddingTop: 7, borderTop: '1px solid #f1f5f9' }}>
-              <div style={{ width: 16, height: 2.5, background: '#94a3b8', borderRadius: 0, flexShrink: 0 }} />
-              <span style={{ color: '#94a3b8', fontSize: 10 }}>TX link</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 7, paddingTop: 7, borderTop: '1px solid rgb(var(--c-slate-100))' }}>
+              <div style={{ width: 16, height: 2.5, background: 'rgb(var(--c-slate-400))', borderRadius: 0, flexShrink: 0 }} />
+              <span style={{ color: 'rgb(var(--c-slate-400))', fontSize: 10 }}>TX link</span>
             </div>
           )}
         </div>
       )}
       {viewMode === 'mix' && mixLegendEntries.length > 0 && (
-        <div style={{ position: 'absolute', top: 10, right: 10, background: 'rgba(255,255,255,0.95)', borderRadius: 0, padding: '8px 10px', fontSize: 11, boxShadow: '0 2px 8px rgba(0,0,0,0.12)', fontFamily: "'DM Sans',system-ui", border: '1px solid #e2e8f0', maxWidth: 170 }}>
-          <div style={{ fontWeight: 700, color: '#475569', marginBottom: 5, fontSize: 9.5, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Technology Mix</div>
+        <div style={{ position: 'absolute', top: 10, right: 10, background: 'rgb(var(--c-white) / 0.95)', borderRadius: 0, padding: '8px 10px', fontSize: 11, boxShadow: '0 2px 8px rgba(0,0,0,0.12)', fontFamily: "'DM Sans',system-ui", border: '1px solid rgb(var(--c-slate-200))', maxWidth: 170 }}>
+          <div style={{ fontWeight: 700, color: 'rgb(var(--c-slate-600))', marginBottom: 5, fontSize: 9.5, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Technology Mix</div>
           {mixLegendEntries.map(([tech, color]) => (
             <div key={tech} style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 3 }}>
               <div style={{ width: 10, height: 10, borderRadius: 0, background: color, flexShrink: 0 }} />
-              <span style={{ color: '#475569', fontSize: 10.5 }}>{tech.replace(/_/g, ' ')}</span>
+              <span style={{ color: 'rgb(var(--c-slate-600))', fontSize: 10.5 }}>{tech.replace(/_/g, ' ')}</span>
             </div>
           ))}
-          <div style={{ marginTop: 7, paddingTop: 7, borderTop: '1px solid #f1f5f9', color: '#94a3b8', fontSize: 9.5 }}>
+          <div style={{ marginTop: 7, paddingTop: 7, borderTop: '1px solid rgb(var(--c-slate-100))', color: 'rgb(var(--c-slate-400))', fontSize: 9.5 }}>
             Pie size ∝ total capacity · slice ∝ share
           </div>
         </div>
       )}
       {viewMode === 'generation' && (
-        <div style={{ position: 'absolute', top: 10, right: 10, background: 'rgba(255,255,255,0.95)', borderRadius: 0, padding: '8px 10px', fontSize: 11, boxShadow: '0 2px 8px rgba(0,0,0,0.12)', fontFamily: "'DM Sans',system-ui", border: '1px solid #e2e8f0', minWidth: 130 }}>
-          <div style={{ fontWeight: 700, color: '#475569', marginBottom: 5, fontSize: 9.5, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Total Generation</div>
+        <div style={{ position: 'absolute', top: 10, right: 10, background: 'rgb(var(--c-white) / 0.95)', borderRadius: 0, padding: '8px 10px', fontSize: 11, boxShadow: '0 2px 8px rgba(0,0,0,0.12)', fontFamily: "'DM Sans',system-ui", border: '1px solid rgb(var(--c-slate-200))', minWidth: 130 }}>
+          <div style={{ fontWeight: 700, color: 'rgb(var(--c-slate-600))', marginBottom: 5, fontSize: 9.5, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Total Generation</div>
           <div style={{ width: '100%', height: 7, borderRadius: 0, background: 'linear-gradient(to right, #fbbf24, #f59e0b, #ea580c, #dc2626)', marginBottom: 3 }} />
-          <div style={{ display: 'flex', justifyContent: 'space-between', color: '#94a3b8', fontSize: 9.5 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', color: 'rgb(var(--c-slate-400))', fontSize: 9.5 }}>
             <span>0</span>
             <span>{fmtEnergy(maxGenByLoc)}</span>
           </div>
           {transmissionLinks.length > 0 && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 5, paddingTop: 5, borderTop: '1px solid #f1f5f9' }}>
-              <div style={{ width: 16, height: 2.5, background: '#94a3b8', borderRadius: 0, flexShrink: 0 }} />
-              <span style={{ color: '#94a3b8', fontSize: 10 }}>TX link</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 5, paddingTop: 5, borderTop: '1px solid rgb(var(--c-slate-100))' }}>
+              <div style={{ width: 16, height: 2.5, background: 'rgb(var(--c-slate-400))', borderRadius: 0, flexShrink: 0 }} />
+              <span style={{ color: 'rgb(var(--c-slate-400))', fontSize: 10 }}>TX link</span>
             </div>
           )}
         </div>
@@ -590,7 +593,7 @@ const TransmissionFlowMap = ({ locations, transmissionFlowData, capacitiesByLoc,
         // White casing for definition against the light basemap (no glow, no blur)
         map.addLayer({ id: 'flow-casing', type: 'line', source: 'flow',
           layout: { 'line-cap': 'round', 'line-join': 'round' },
-          paint: { 'line-color': '#ffffff', 'line-width': ['+', ['get', 'lineWidth'], 3],
+          paint: { 'line-color': neutral('#ffffff'), 'line-width': ['+', ['get', 'lineWidth'], 3],
                    'line-opacity': 0.85 } });
 
         // Main coloured line
@@ -605,7 +608,7 @@ const TransmissionFlowMap = ({ locations, transmissionFlowData, capacitiesByLoc,
             'symbol-placement': 'line', 'symbol-spacing': 120,
             'text-field': '›', 'text-size': 16, 'text-keep-upright': false,
           },
-          paint: { 'text-color': ['get', 'color'], 'text-halo-color': '#ffffff',
+          paint: { 'text-color': ['get', 'color'], 'text-halo-color': neutral('#ffffff'),
                    'text-halo-width': 2, 'text-opacity': 0.85 } });
 
         // Node circles sized by total installed capacity
@@ -615,8 +618,8 @@ const TransmissionFlowMap = ({ locations, transmissionFlowData, capacitiesByLoc,
           const r     = 8 + Math.sqrt(cap / maxCap) * 12;
           const label = loc.name.length > 9 ? loc.name.slice(0, 8) + '...' : loc.name;
           const el    = document.createElement('div');
-          el.style.cssText = `width:${r*2}px;height:${r*2}px;border-radius:50%;background:rgba(255,255,255,0.97);border:2.5px solid #06b6d4;box-shadow:0 1px 6px rgba(0,0,0,0.15),0 0 14px rgba(6,182,212,0.18);display:flex;align-items:center;justify-content:center;cursor:default;`;
-          el.innerHTML = `<span style="color:#1e293b;font-size:${Math.max(7, r*0.62)}px;font-weight:700;font-family:'DM Sans',system-ui;pointer-events:none;overflow:hidden;white-space:nowrap;max-width:${r*1.8}px;text-overflow:ellipsis">${label}</span>`;
+          el.style.cssText = `width:${r*2}px;height:${r*2}px;border-radius:50%;background:rgb(var(--c-white) / 0.97);border:2.5px solid #06b6d4;box-shadow:0 1px 6px rgba(0,0,0,0.15),0 0 14px rgba(6,182,212,0.18);display:flex;align-items:center;justify-content:center;cursor:default;`;
+          el.innerHTML = `<span style="color:rgb(var(--c-slate-800));font-size:${Math.max(7, r*0.62)}px;font-weight:700;font-family:'DM Sans',system-ui;pointer-events:none;overflow:hidden;white-space:nowrap;max-width:${r*1.8}px;text-overflow:ellipsis">${label}</span>`;
           const nodePopup = new mgl.Popup({ offset: r + 6, closeButton: true, maxWidth: '280px', className: 'tempo-popup' })
             .setHTML(popupCard({ title: loc.name, stats: [['Installed capacity', fmtPower(cap)]] }));
           keepPopupInView(map, nodePopup);
@@ -642,17 +645,17 @@ const TransmissionFlowMap = ({ locations, transmissionFlowData, capacitiesByLoc,
           const utilLabel  = isTimeline ? 'Util. now' : 'Peak util.';
           hoverPopup.setLngLat(e.lngLat).setHTML(`
             <div style="font-family:'DM Sans',system-ui;padding:6px 2px;min-width:210px">
-              <div style="font-weight:700;font-size:12px;margin-bottom:8px;color:#1e293b;letter-spacing:-0.01em">
+              <div style="font-weight:700;font-size:12px;margin-bottom:8px;color:rgb(var(--c-slate-800));letter-spacing:-0.01em">
                 ${stat.fromLoc} → ${stat.toLoc}
               </div>
-              <div style="display:grid;grid-template-columns:1fr auto;gap:3px 14px;font-size:11px;color:#64748b">
-                <span>Capacity</span><strong style="color:#1e293b">${fmtPower(stat.cap)}</strong>
-                <span>${flowLabel}</span><strong style="color:#1e293b">${fmtPower(dispFlow)}</strong>
-                <span>Avg flow</span><strong style="color:#1e293b">${fmtPower(stat.avgFlow)}</strong>
+              <div style="display:grid;grid-template-columns:1fr auto;gap:3px 14px;font-size:11px;color:rgb(var(--c-slate-500))">
+                <span>Capacity</span><strong style="color:rgb(var(--c-slate-800))">${fmtPower(stat.cap)}</strong>
+                <span>${flowLabel}</span><strong style="color:rgb(var(--c-slate-800))">${fmtPower(dispFlow)}</strong>
+                <span>Avg flow</span><strong style="color:rgb(var(--c-slate-800))">${fmtPower(stat.avgFlow)}</strong>
                 <span>${utilLabel}</span><strong style="color:${col}">${(dispUtil*100).toFixed(0)}%</strong>
                 <span>Avg util.</span><strong style="color:${congestionColor(stat.avgUtil)}">${(stat.avgUtil*100).toFixed(0)}%</strong>
               </div>
-              <div style="margin-top:8px;height:4px;border-radius:2px;background:#f1f5f9;overflow:hidden">
+              <div style="margin-top:8px;height:4px;border-radius:2px;background:rgb(var(--c-slate-100));overflow:hidden">
                 <div style="height:100%;width:${Math.min(100,dispUtil*100).toFixed(1)}%;background:${col};border-radius:2px"></div>
               </div>
               <div style="margin-top:6px;display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:5px;font-size:10px;font-weight:600;background:${col}15;color:${col};border:1px solid ${col}33">
@@ -705,11 +708,11 @@ const TransmissionFlowMap = ({ locations, transmissionFlowData, capacitiesByLoc,
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', fontFamily: "'DM Sans', system-ui" }}>
 
       {/* ── Top bar: mode toggle ──────────────────────────────────────── */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 2, padding: '5px 8px', background: '#fff', borderBottom: '1px solid #e2e8f0', flexShrink: 0 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 2, padding: '5px 8px', background: 'rgb(var(--c-white))', borderBottom: '1px solid rgb(var(--c-slate-200))', flexShrink: 0 }}>
         {[{ id: 'timeline', label: 'Live Flow' }, { id: 'peak', label: 'Peak Map' }].map(({ id, label }) => (
           <button key={id} onClick={() => { setMode(id); if (id === 'peak') setPlaying(false); }}
-            style={{ background: mode === id ? '#111827' : 'transparent',
-                     color: mode === id ? '#fff' : '#64748b',
+            style={{ background: mode === id ? 'rgb(var(--c-gray-900))' : 'transparent',
+                     color: mode === id ? 'rgb(var(--c-white))' : 'rgb(var(--c-slate-500))',
                      border: 'none', borderRadius: 0, padding: '4px 13px', fontSize: 11,
                      fontWeight: 600, cursor: 'pointer', fontFamily: "'DM Sans', system-ui", transition: 'all 0.15s' }}>
             {label}
@@ -726,7 +729,7 @@ const TransmissionFlowMap = ({ locations, transmissionFlowData, capacitiesByLoc,
           <canvas ref={canvasRef} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }} />
           {!hasFlow && (
             <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
-              <div style={{ background: 'rgba(255,255,255,0.97)', color: '#94a3b8', fontSize: 12, padding: '10px 18px', borderRadius: 0, border: '1px solid #e2e8f0', boxShadow: '0 1px 4px rgba(0,0,0,0.08)' }}>
+              <div style={{ background: 'rgb(var(--c-white) / 0.97)', color: 'rgb(var(--c-slate-400))', fontSize: 12, padding: '10px 18px', borderRadius: 0, border: '1px solid rgb(var(--c-slate-200))', boxShadow: '0 1px 4px rgba(0,0,0,0.08)' }}>
                 No transmission flow timeseries in results
               </div>
             </div>
@@ -735,21 +738,21 @@ const TransmissionFlowMap = ({ locations, transmissionFlowData, capacitiesByLoc,
 
         {/* Sidebar */}
         {hasFlow && (
-          <div style={{ width: 172, flexShrink: 0, borderLeft: '1px solid #e2e8f0', background: '#fff', display: 'flex', flexDirection: 'column', overflowY: 'auto' }}>
+          <div style={{ width: 172, flexShrink: 0, borderLeft: '1px solid rgb(var(--c-slate-200))', background: 'rgb(var(--c-white))', display: 'flex', flexDirection: 'column', overflowY: 'auto' }}>
 
             {/* Legend */}
-            <div style={{ padding: '10px 12px', borderBottom: '1px solid #f1f5f9' }}>
-              <div style={{ color: '#94a3b8', fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 7 }}>
+            <div style={{ padding: '10px 12px', borderBottom: '1px solid rgb(var(--c-slate-100))' }}>
+              <div style={{ color: 'rgb(var(--c-slate-400))', fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 7 }}>
                 Link Utilisation
               </div>
               {CONGESTION_LEVELS.map(({ label, threshold, color }) => (
                 <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 5 }}>
                   <span style={{ width: 20, height: 4, borderRadius: 0, background: color, display: 'block', flexShrink: 0 }} />
-                  <span style={{ color: '#374151', fontSize: 10, flex: 1 }}>{label}</span>
-                  <span style={{ color: '#94a3b8', fontSize: 9 }}>{threshold}</span>
+                  <span style={{ color: 'rgb(var(--c-gray-700))', fontSize: 10, flex: 1 }}>{label}</span>
+                  <span style={{ color: 'rgb(var(--c-slate-400))', fontSize: 9 }}>{threshold}</span>
                 </div>
               ))}
-              <div style={{ marginTop: 6, paddingTop: 5, borderTop: '1px solid #f1f5f9', color: '#94a3b8', fontSize: 9 }}>
+              <div style={{ marginTop: 6, paddingTop: 5, borderTop: '1px solid rgb(var(--c-slate-100))', color: 'rgb(var(--c-slate-400))', fontSize: 9 }}>
                 {mode === 'peak' ? 'Peak utilisation across run' : `Step ${timestep + 1} / ${timestamps?.length || 1}`}
               </div>
             </div>
@@ -764,7 +767,7 @@ const TransmissionFlowMap = ({ locations, transmissionFlowData, capacitiesByLoc,
               const short     = (s) => s.length > 9 ? s.slice(0, 8) + '…' : s;
               return (
                 <div style={{ padding: '10px 12px', flex: 1 }}>
-                  <div style={{ color: '#94a3b8', fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 7 }}>
+                  <div style={{ color: 'rgb(var(--c-slate-400))', fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 7 }}>
                     Grid Issues
                   </div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3, marginBottom: issues.length ? 8 : 0 }}>
@@ -792,19 +795,19 @@ const TransmissionFlowMap = ({ locations, transmissionFlowData, capacitiesByLoc,
                     return (
                       <div key={`${fromLoc}::${toLoc}`} style={{ marginBottom: 6 }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
-                          <span style={{ color: '#374151', fontSize: 10, fontWeight: 600, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          <span style={{ color: 'rgb(var(--c-gray-700))', fontSize: 10, fontWeight: 600, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             {short(fromLoc)} → {short(toLoc)}
                           </span>
                           <span style={{ color: col, fontSize: 10, fontWeight: 700, marginLeft: 4, flexShrink: 0 }}>{(util * 100).toFixed(0)}%</span>
                         </div>
-                        <div style={{ height: 3, borderRadius: 0, background: '#f1f5f9', overflow: 'hidden' }}>
+                        <div style={{ height: 3, borderRadius: 0, background: 'rgb(var(--c-slate-100))', overflow: 'hidden' }}>
                           <div style={{ height: '100%', width: `${Math.min(100, util * 100).toFixed(1)}%`, background: col, borderRadius: 0, transition: 'width 0.2s' }} />
                         </div>
                       </div>
                     );
                   })}
                   {freeFlow.length > 0 && (
-                    <div style={{ marginTop: issues.length ? 6 : 0, paddingTop: issues.length ? 5 : 0, borderTop: issues.length ? '1px solid #f1f5f9' : 'none', color: '#94a3b8', fontSize: 9 }}>
+                    <div style={{ marginTop: issues.length ? 6 : 0, paddingTop: issues.length ? 5 : 0, borderTop: issues.length ? '1px solid rgb(var(--c-slate-100))' : 'none', color: 'rgb(var(--c-slate-400))', fontSize: 9 }}>
                       {freeFlow.length} link{freeFlow.length > 1 ? 's' : ''} free flow (&lt; 50%)
                     </div>
                   )}
@@ -817,22 +820,22 @@ const TransmissionFlowMap = ({ locations, transmissionFlowData, capacitiesByLoc,
 
       {/* ── Timeline (live flow mode only) ────────────────────────────── */}
       {hasFlow && mode === 'timeline' && (
-        <div style={{ flexShrink: 0, background: '#fff', borderTop: '1px solid #e2e8f0', padding: '8px 14px' }}>
+        <div style={{ flexShrink: 0, background: 'rgb(var(--c-white))', borderTop: '1px solid rgb(var(--c-slate-200))', padding: '8px 14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6, flexWrap: 'wrap' }}>
             <button onClick={() => setPlaying(p => !p)}
-              style={{ background: '#111827', color: '#fff', border: 'none',
+              style={{ background: 'rgb(var(--c-gray-900))', color: 'rgb(var(--c-white))', border: 'none',
                        borderRadius: 0, padding: '4px 13px', fontSize: 11,
                        cursor: 'pointer', fontFamily: "'DM Sans', system-ui", fontWeight: 600 }}>
               {playing ? '⏸ Pause' : '▶ Play'}
             </button>
             <button onClick={() => { setPlaying(false); setTimestep(0); }}
-              style={{ background: 'transparent', color: '#64748b', border: '1px solid #e2e8f0',
+              style={{ background: 'transparent', color: 'rgb(var(--c-slate-500))', border: '1px solid rgb(var(--c-slate-200))',
                        borderRadius: 0, padding: '4px 9px', fontSize: 11,
                        cursor: 'pointer', fontFamily: "'DM Sans', system-ui" }}>↩ Reset</button>
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-              <span style={{ color: '#94a3b8', fontSize: 10 }}>Speed:</span>
+              <span style={{ color: 'rgb(var(--c-slate-400))', fontSize: 10 }}>Speed:</span>
               <SelectField value={speed} onChange={e => setSpeed(+e.target.value)}
-                style={{ background: '#fff', color: '#374151', border: '1px solid #e2e8f0',
+                style={{ background: 'rgb(var(--c-white))', color: 'rgb(var(--c-gray-700))', border: '1px solid rgb(var(--c-slate-200))',
                          borderRadius: 0, fontSize: 10, padding: '2px 4px', cursor: 'pointer', fontFamily: "'DM Sans', system-ui" }}>
                 <option value={500}>0.5×</option>
                 <option value={200}>1×</option>
@@ -840,7 +843,7 @@ const TransmissionFlowMap = ({ locations, transmissionFlowData, capacitiesByLoc,
                 <option value={30}>6×</option>
               </SelectField>
             </div>
-            <span style={{ color: '#64748b', fontSize: 10, fontFamily: "'JetBrains Mono', monospace", marginLeft: 'auto',
+            <span style={{ color: 'rgb(var(--c-slate-500))', fontSize: 10, fontFamily: "'JetBrains Mono', monospace", marginLeft: 'auto',
                            overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>
               {timestamps?.[timestep]?.slice(0, 16) || ''}
             </span>
@@ -869,7 +872,7 @@ const TransmissionFlowMap = ({ locations, transmissionFlowData, capacitiesByLoc,
                 <line x1="0" y1={24 - 0.9 * 20} x2={stepUtils.length} y2={24 - 0.9 * 20}
                       stroke="#dc2626" strokeWidth="0.5" strokeDasharray="3 2" opacity="0.4" />
                 <line x1={timestep} y1="0" x2={timestep} y2="24"
-                      stroke="#1e293b" strokeWidth="1" opacity="0.4" />
+                      strokeWidth="1" opacity="0.4" style={{ stroke: 'rgb(var(--c-slate-800))' }} />
                 <circle cx={timestep} cy={24 - (stepUtils[timestep] || 0) * 20} r="2"
                         fill={congestionColor(stepUtils[timestep] || 0)} />
               </svg>
@@ -882,9 +885,9 @@ const TransmissionFlowMap = ({ locations, transmissionFlowData, capacitiesByLoc,
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 1 }}>
-            <span style={{ color: '#cbd5e1', fontSize: 9, fontFamily: "'JetBrains Mono', monospace" }}>{timestamps?.[0]?.slice(0, 10) || ''}</span>
-            <span style={{ color: '#94a3b8', fontSize: 9 }}>{timestep + 1} / {timestamps?.length || 0} steps</span>
-            <span style={{ color: '#cbd5e1', fontSize: 9, fontFamily: "'JetBrains Mono', monospace" }}>{timestamps?.[timestamps.length - 1]?.slice(0, 10) || ''}</span>
+            <span style={{ color: 'rgb(var(--c-slate-300))', fontSize: 9, fontFamily: "'JetBrains Mono', monospace" }}>{timestamps?.[0]?.slice(0, 10) || ''}</span>
+            <span style={{ color: 'rgb(var(--c-slate-400))', fontSize: 9 }}>{timestep + 1} / {timestamps?.length || 0} steps</span>
+            <span style={{ color: 'rgb(var(--c-slate-300))', fontSize: 9, fontFamily: "'JetBrains Mono', monospace" }}>{timestamps?.[timestamps.length - 1]?.slice(0, 10) || ''}</span>
           </div>
         </div>
       )}
@@ -995,12 +998,12 @@ const GroupedCorrMatrixSVG = ({ ltGroups, ltCorrMap }) => {
   colLayout.forEach(({ x0 }, i) => {
     if (i === 0) return;
     const x = x0 - GAP / 2;
-    seps.push(<line key={`vc${i}`} x1={x} y1={TOP} x2={x} y2={TOP + matH} stroke="#d1d5db" strokeWidth={0.8} />);
+    seps.push(<line key={`vc${i}`} x1={x} y1={TOP} x2={x} y2={TOP + matH} strokeWidth={0.8} style={{ stroke: 'rgb(var(--c-gray-300))' }} />);
   });
   rowLayout.forEach(({ y0 }, i) => {
     if (i === 0) return;
     const y = y0 - GAP / 2;
-    seps.push(<line key={`hr${i}`} x1={LEFT} y1={y} x2={LEFT + matW} y2={y} stroke="#d1d5db" strokeWidth={0.8} />);
+    seps.push(<line key={`hr${i}`} x1={LEFT} y1={y} x2={LEFT + matW} y2={y} strokeWidth={0.8} style={{ stroke: 'rgb(var(--c-gray-300))' }} />);
   });
 
   const barX = LEFT + matW + CBAR_GAP;
@@ -1011,14 +1014,14 @@ const GroupedCorrMatrixSVG = ({ ltGroups, ltCorrMap }) => {
     <div style={{ overflowX: 'auto' }}>
       <svg width={svgW} height={svgH} style={{ fontFamily: "'DM Sans', system-ui", display: 'block' }}>
         {/* Matrix background */}
-        <rect x={LEFT} y={TOP} width={matW} height={matH} fill="#f8fafc" />
+        <rect x={LEFT} y={TOP} width={matW} height={matH} style={{ fill: 'rgb(var(--c-slate-50))' }} />
 
         {/* Group separators */}
         {seps}
 
         {/* Matrix border */}
         <rect x={LEFT} y={TOP} width={matW} height={matH}
-          fill="none" stroke="#e2e8f0" strokeWidth={1} />
+          fill="none" strokeWidth={1} style={{ stroke: 'rgb(var(--c-slate-200))' }} />
 
         {/* Correlation squares */}
         {cells}
@@ -1027,7 +1030,7 @@ const GroupedCorrMatrixSVG = ({ ltGroups, ltCorrMap }) => {
         {allCols.map(({ atom, cx }) => (
           <text key={`xt-${atom.key}`}
             transform={`translate(${cx},${TOP + matH + 4}) rotate(-90)`}
-            textAnchor="end" fontSize={fSm} fill="#64748b">
+            textAnchor="end" fontSize={fSm} style={{ fill: 'rgb(var(--c-slate-500))' }}>
             {atom.tech.replace(/_/g, ' ')}
           </text>
         ))}
@@ -1036,7 +1039,7 @@ const GroupedCorrMatrixSVG = ({ ltGroups, ltCorrMap }) => {
         {colLayout.map(({ group, x0, cols }) => (
           <text key={`xl-${group.loc}`}
             x={x0 + cols.length * CELL / 2} y={TOP + matH + 6 + X_LABEL_H + fLoc}
-            textAnchor="middle" fontSize={fLoc} fontWeight="600" fill="#1e293b">
+            textAnchor="middle" fontSize={fLoc} fontWeight="600" style={{ fill: 'rgb(var(--c-slate-800))' }}>
             {group.displayName}
           </text>
         ))}
@@ -1046,7 +1049,7 @@ const GroupedCorrMatrixSVG = ({ ltGroups, ltCorrMap }) => {
           <text key={`yt-${atom.key}`}
             x={LEFT - 6} y={cy}
             textAnchor="end" dominantBaseline="middle"
-            fontSize={fSm} fill="#64748b">
+            fontSize={fSm} style={{ fill: 'rgb(var(--c-slate-500))' }}>
             {atom.tech.replace(/_/g, ' ')}
           </text>
         ))}
@@ -1055,7 +1058,7 @@ const GroupedCorrMatrixSVG = ({ ltGroups, ltCorrMap }) => {
         {rowLayout.map(({ group, y0, rows }) => (
           <text key={`yl-${group.loc}`}
             textAnchor="middle" dominantBaseline="middle"
-            fontSize={fLoc} fontWeight="700" fill="#1e293b"
+            fontSize={fLoc} fontWeight="700" style={{ fill: 'rgb(var(--c-slate-800))' }}
             transform={`translate(${Y_LOC_X},${y0 + rows.length * CELL / 2}) rotate(-90)`}>
             {group.displayName}
           </text>
@@ -1068,10 +1071,10 @@ const GroupedCorrMatrixSVG = ({ ltGroups, ltCorrMap }) => {
           return <rect key={i} x={barX} y={barY + i * stripH} width={10} height={stripH + 0.5} fill={rhoColor(rho)} />;
         })}
         {[{ label: '1', y: barY }, { label: '0', y: barY + barH / 2 }, { label: '−1', y: barY + barH }].map(({ label, y }) => (
-          <text key={label} x={barX + 14} y={y} dominantBaseline="middle" fontSize={8} fill="#64748b">{label}</text>
+          <text key={label} x={barX + 14} y={y} dominantBaseline="middle" fontSize={8} style={{ fill: 'rgb(var(--c-slate-500))' }}>{label}</text>
         ))}
         <line x1={barX} y1={barY + barH / 2} x2={barX + 10} y2={barY + barH / 2}
-          stroke="#94a3b8" strokeWidth={0.5} />
+          strokeWidth={0.5} style={{ stroke: 'rgb(var(--c-slate-400))' }} />
       </svg>
     </div>
   );
@@ -1154,7 +1157,7 @@ const RegionChoropleth = ({ metric = {}, metricLabel = 'Value', colorRamp = 'blu
           id: 'communes-outline',
           type: 'line',
           source: 'communes',
-          paint: { 'line-color': '#ffffff', 'line-width': 0.6, 'line-opacity': 0.7 },
+          paint: { 'line-color': neutral('#ffffff'), 'line-width': 0.6, 'line-opacity': 0.7 },
         });
 
         // Popup on hover
@@ -1206,7 +1209,7 @@ const RegionChoropleth = ({ metric = {}, metricLabel = 'Value', colorRamp = 'blu
 
   if (error) {
     return (
-      <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#94a3b8', fontSize: 13 }}>
+      <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgb(var(--c-slate-400))', fontSize: 13 }}>
         {error}
       </div>
     );
@@ -1216,10 +1219,10 @@ const RegionChoropleth = ({ metric = {}, metricLabel = 'Value', colorRamp = 'blu
     <div style={{ width: '100%', height: '100%', position: 'relative' }}>
       <div ref={mapRef} style={{ width: '100%', height: '100%' }} />
       {/* Legend */}
-      <div style={{ position: 'absolute', bottom: 24, right: 10, background: 'rgba(255,255,255,0.95)', borderRadius: 0, padding: '8px 10px', fontSize: 11, boxShadow: '0 2px 8px rgba(0,0,0,0.12)', border: '1px solid #e2e8f0' }}>
-        <div style={{ fontWeight: 700, color: '#475569', marginBottom: 5, fontSize: 9.5, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{metricLabel}</div>
+      <div style={{ position: 'absolute', bottom: 24, right: 10, background: 'rgb(var(--c-white) / 0.95)', borderRadius: 0, padding: '8px 10px', fontSize: 11, boxShadow: '0 2px 8px rgba(0,0,0,0.12)', border: '1px solid rgb(var(--c-slate-200))' }}>
+        <div style={{ fontWeight: 700, color: 'rgb(var(--c-slate-600))', marginBottom: 5, fontSize: 9.5, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{metricLabel}</div>
         <div style={{ width: 100, height: 8, borderRadius: 0, background: `linear-gradient(to right, ${lo}, ${hi})`, marginBottom: 3 }} />
-        <div style={{ display: 'flex', justifyContent: 'space-between', color: '#94a3b8', fontSize: 9.5 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', color: 'rgb(var(--c-slate-400))', fontSize: 9.5 }}>
           <span>0</span>
           <span>{fmt(Math.max(1, ...Object.values(metric)))}</span>
         </div>

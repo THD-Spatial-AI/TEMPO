@@ -1188,7 +1188,7 @@ function Technologies() {
                     active ? 'bg-black text-white ' : 'text-slate-700 hover:bg-slate-100'
                   }`}
                 >
-                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md" style={{ backgroundColor: active ? 'rgba(255,255,255,0.15)' : `${meta.color}18` }}>
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md" style={{ backgroundColor: active ? 'rgb(var(--c-white) / 0.15)' : `${meta.color}18` }}>
                     <CategoryIcon iconKey={meta.icon} size={12} color={active ? 'white' : meta.color} />
                   </span>
                   <span className="flex-1 truncate">{meta.label}</span>

@@ -151,7 +151,7 @@ const Tutorial = () => {
             <section className="relative overflow-hidden rounded-3xl border border-black/15 bg-white p-8  md:p-10">
               <div
                 className="pointer-events-none absolute inset-0 opacity-60"
-                style={{ backgroundImage: 'radial-gradient(#cbd5e1 1px, transparent 1px)', backgroundSize: '18px 18px', maskImage: 'linear-gradient(to left, black, transparent 70%)' }}
+                style={{ backgroundImage: 'radial-gradient(rgb(var(--c-slate-300)) 1px, transparent 1px)', backgroundSize: '18px 18px', maskImage: 'linear-gradient(to left, black, transparent 70%)' }}
               />
               <div className="relative grid items-center gap-10 lg:grid-cols-[1fr_auto]">
                 <div>

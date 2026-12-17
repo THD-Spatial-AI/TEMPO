@@ -207,7 +207,7 @@ export default function ModeIllustration({ mode = 'model', className = '' }) {
   const Scene = SCENES[mode] || ModelScene;
   const height = mode === 'model' ? H + 30 : H;
   return (
-    <svg key={mode} viewBox={`0 0 ${W} ${height}`} className={`block w-full ${className}`} role="img" aria-label={`${mode} illustration`}>
+    <svg key={mode} viewBox={`0 0 ${W} ${height}`} className={`tempo-illustration block w-full ${className}`} role="img" aria-label={`${mode} illustration`}>
       <Backdrop id={`mi-${mode}`} height={height} />
       <Scene />
     </svg>

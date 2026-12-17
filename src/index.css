@@ -637,6 +637,9 @@ html.dark .logo-on-light {
 .tempo-muted-tiles { filter: grayscale(0.9) brightness(1.05) contrast(0.85); }
 html.dark .tempo-muted-tiles { filter: grayscale(1) invert(1) brightness(0.85) contrast(0.9); }
 
+/* SVG illustrations are drawn in light greys; dark mode flips lightness, keeps hues */
+html.dark .tempo-illustration { filter: invert(0.88) hue-rotate(180deg); }
+
 /* Custom styles for map markers */
 .custom-center-marker {
   background: transparent !important;

@@ -566,7 +566,7 @@ const TimeSeries = () => {
           const lines = (Array.isArray(paramsArr) ? paramsArr : [paramsArr])
             .map(q => `${q.marker}${q.seriesName}: <b>${typeof q.value[1] === 'number' ? q.value[1].toFixed(2) : q.value[1]}</b>`)
             .join('<br/>');
-          return `<span style="font-size:10px;color:#64748b">${rowDate}</span><br/>${lines}`;
+          return `<span style="font-size:10px;color:rgb(var(--c-slate-500))">${rowDate}</span><br/>${lines}`;
         }
       },
       legend: {

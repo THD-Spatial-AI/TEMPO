@@ -237,7 +237,7 @@ const Links = () => {
                 return (
                   <button key={c} onClick={() => setFilterCarrier(c)}
                     className={`flex items-center gap-1.5 border px-2.5 py-1 text-xs font-medium transition-all ${active ? '' : 'hover:border-black/15'}`}
-                    style={{ backgroundColor: active ? `${color}14` : 'white', borderColor: active ? `${color}66` : '#e2e8f0', color: active ? color : '#64748b' }}
+                    style={{ backgroundColor: active ? `${color}14` : 'rgb(var(--c-white))', borderColor: active ? `${color}66` : 'rgb(var(--c-slate-200))', color: active ? color : 'rgb(var(--c-slate-500))' }}
                   >
                     {c === 'all' ? 'All' : (<><span>{CARRIERS[c]?.icon ?? '•'}</span>{getCarrierLabel(c)}</>)}
                     <span className="tabular-nums opacity-60">{count}</span>

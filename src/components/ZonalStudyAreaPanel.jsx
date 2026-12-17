@@ -673,7 +673,7 @@ export default function ZonalStudyAreaPanel({
                 >
                   <span
                     className="w-4 h-4 rounded-full text-[9px] font-bold flex items-center justify-center flex-shrink-0"
-                    style={{ background: i === step ? s.color : '#e2e8f0', color: i === step ? '#fff' : '#64748b' }}
+                    style={{ background: i === step ? s.color : 'rgb(var(--c-slate-200))', color: i === step ? '#fff' : 'rgb(var(--c-slate-500))' }}
                   >{i + 1}</span>
                   {i === step && <span className="text-[11px] font-semibold">{s.label}</span>}
                 </button>

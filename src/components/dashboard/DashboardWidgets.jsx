@@ -295,7 +295,7 @@ export const InputMap = ({ locations, links, getTechColor, getTechName = (t) => 
               <ul className="max-h-40 space-y-1 overflow-y-auto">
                 {legend.map(([tech, n]) => (
                   <li key={tech || 'none'} className="flex items-center gap-2 text-slate-700">
-                    <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: getTechColor(tech) || '#64748b' }} />
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: getTechColor(tech) || 'rgb(var(--c-slate-500))' }} />
                     <span className="flex-1 truncate">{tech ? getTechName(tech) : 'No technology'}</span>
                     <span className="tabular-nums text-slate-400">{n}</span>
                   </li>
