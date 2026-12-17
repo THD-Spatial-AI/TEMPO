@@ -22,6 +22,7 @@ import LogoH2IN from '../public/img/H2IN.jpg'
 import LogoREDRES from '../public/img/REDRES.png'
 import LogoH2V from '../public/img/H2V.png'
 import LogoTHD from '../public/img/THD.svg'
+import { useIsDark } from '../theme'
 
 const GITHUB = 'https://github.com/THD-Spatial-AI/TEMPO'
 const RELEASES = 'https://github.com/THD-Spatial-AI/TEMPO/releases'
@@ -142,6 +143,7 @@ const SCREENS = [
 ]
 
 export default function Home() {
+  const dark = useIsDark()
   const workflowSteps = [
     { icon: 'database', step: '01. Bring data in', desc: 'Search a region by name and pull its grid from OpenStreetMap, or open an existing Calliope, PyPSA or OSeMOSYS model.' },
     { icon: 'architecture', step: '02. Build', desc: 'Place nodes and links on the map, then give each node technologies from the catalog.' },
@@ -328,7 +330,7 @@ export default function Home() {
 
         {/* From Raw Data to Structured Model */}
         <section className="border-y border-neutral-200 bg-white" id="comparison">
-        <DottedSurface dotColor={0x000000} style={{ width: '100%' }}>
+        <DottedSurface dotColor={dark ? 0xedeff2 : 0x000000} fogColor={dark ? 0x16181d : 0xffffff} style={{ width: '100%' }}>
           <div className="py-32 px-8">
           <div className="max-w-7xl mx-auto">
             <div className="mb-16 flex flex-col md:flex-row md:items-end justify-between gap-8">
@@ -501,7 +503,7 @@ export default function Home() {
               {/* H2.in */}
               <div className="bg-white border border-neutral-200 p-8 flex flex-col gap-5">
                 <div className="h-16 flex items-center">
-                  <img src={LogoH2IN} alt="H2.in project logo" className="h-12 w-auto object-contain" style={{ mixBlendMode: 'multiply' }} />
+                  <img src={LogoH2IN} alt="H2.in project logo" className="h-12 w-auto object-contain logo-on-light" />
                 </div>
                 <div>
                   <h3 className="text-lg font-black tracking-tight uppercase mb-2">H2 In</h3>
@@ -525,7 +527,7 @@ export default function Home() {
               {/* RED-RES-H2 */}
               <div className="bg-white border border-neutral-200 p-8 flex flex-col gap-5">
                 <div className="h-16 flex items-center">
-                  <img src={LogoREDRES} alt="RED-RES-H2 project logo" className="h-14 w-auto object-contain" style={{ mixBlendMode: 'multiply' }} />
+                  <img src={LogoREDRES} alt="RED-RES-H2 project logo" className="h-14 w-auto object-contain logo-on-light" />
                 </div>
                 <div>
                   <h3 className="text-lg font-black tracking-tight uppercase mb-2">RED-RES-H2</h3>
@@ -548,7 +550,7 @@ export default function Home() {
               {/* H2V+ */}
               <div className="bg-white border border-neutral-200 p-8 flex flex-col gap-5">
                 <div className="h-16 flex items-center">
-                  <img src={LogoH2V} alt="H2V+ project logo" className="h-14 w-auto object-contain" style={{ mixBlendMode: 'multiply' }} />
+                  <img src={LogoH2V} alt="H2V+ project logo" className="h-14 w-auto object-contain logo-on-light" />
                 </div>
                 <div>
                   <h3 className="text-lg font-black tracking-tight uppercase mb-2">H2V+ Valparaíso</h3>
@@ -576,7 +578,7 @@ export default function Home() {
 
                 {/* THD */}
                 <div className="flex items-start gap-5">
-                  <img src={LogoTHD} alt="THD logo" className="h-14 w-auto object-contain shrink-0" />
+                  <img src={LogoTHD} alt="THD logo" className="h-14 w-auto object-contain shrink-0 dark:brightness-0 dark:invert" />
                   <div>
                     <p className="font-black text-sm tracking-tight">Technische Hochschule Deggendorf</p>
                     <p className="text-xs text-neutral-500 mt-1 leading-relaxed">
@@ -827,12 +829,12 @@ curl "$BASE/adapt/pypsa/ccgt?instance_index=0&discount_rate=0.07"`}
                   View on GitHub
                 </a>
                 <a href={`${GITHUB}/issues`} target="_blank" rel="noopener noreferrer"
-                  className="flex items-center gap-2 border border-white/30 text-white px-6 py-3 font-black uppercase text-[11px] tracking-widest hover:bg-white/10 transition-all">
+                  className="flex items-center gap-2 border border-white/30 text-white px-6 py-3 font-black uppercase text-[11px] tracking-widest hover:bg-paper/10 transition-all">
                   <span className="material-symbols-outlined text-base">bug_report</span>
                   Report an Issue
                 </a>
                 <a href={`${GITHUB}/discussions`} target="_blank" rel="noopener noreferrer"
-                  className="flex items-center gap-2 border border-white/30 text-white px-6 py-3 font-black uppercase text-[11px] tracking-widest hover:bg-white/10 transition-all">
+                  className="flex items-center gap-2 border border-white/30 text-white px-6 py-3 font-black uppercase text-[11px] tracking-widest hover:bg-paper/10 transition-all">
                   <span className="material-symbols-outlined text-base">forum</span>
                   Discussions
                 </a>
@@ -867,7 +869,7 @@ curl "$BASE/adapt/pypsa/ccgt?instance_index=0&discount_rate=0.07"`}
                   <div className="flex-1 p-6 sm:p-10 sm:pl-0 border-l border-white/10">
                     <h4 className="font-black text-[0.9375rem] uppercase tracking-wider mb-3">{step.title}</h4>
                     <p className="text-[0.8125rem] text-white/60 leading-relaxed mb-4">{step.desc}</p>
-                    <code className="block bg-white/5 border border-white/10 px-4 py-3 font-mono text-[0.75rem] text-green-400 break-all">
+                    <code className="block bg-paper/5 border border-white/10 px-4 py-3 font-mono text-[0.75rem] text-green-400 break-all">
                       {step.code}
                     </code>
                   </div>
@@ -887,7 +889,7 @@ curl "$BASE/adapt/pypsa/ccgt?instance_index=0&discount_rate=0.07"`}
                 href={`${GITHUB}/blob/main/CONTRIBUTING.md`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="whitespace-nowrap border border-white/30 px-6 py-3 font-black uppercase text-[11px] tracking-widest text-white hover:bg-white/10 transition-all"
+                className="whitespace-nowrap border border-white/30 px-6 py-3 font-black uppercase text-[11px] tracking-widest text-white hover:bg-paper/10 transition-all"
               >
                 CONTRIBUTING.md
               </a>

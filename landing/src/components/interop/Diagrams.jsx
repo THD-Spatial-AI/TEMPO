@@ -2,6 +2,13 @@ import { motion, useReducedMotion } from 'framer-motion'
 
 export const SRC = 'https://github.com/THD-Spatial-AI/TEMPO/blob/main/'
 
+// Theme colours (index.css); lines and labels use currentColor (text-black on the svg).
+// Black boxes stay black in both themes, like the page's black bands.
+const CARD = 'rgb(var(--c-card))'
+const SURFACE = 'rgb(var(--c-surface))'
+const MUTED = 'rgb(var(--c-on-surface-variant))'
+const OUTLINE = 'rgb(var(--c-outline))'
+
 // Connectors draw themselves once when the diagram scrolls into view, so the eye
 // follows the direction of each translation. Skipped under prefers-reduced-motion.
 function Line({ d, dashed = false, delay = 0, marker }) {
@@ -10,7 +17,7 @@ function Line({ d, dashed = false, delay = 0, marker }) {
     <motion.path
       d={d}
       fill="none"
-      stroke="#000"
+      stroke="currentColor"
       strokeWidth={1.5}
       strokeDasharray={dashed ? '6 5' : undefined}
       markerEnd={`url(#${marker})`}
@@ -27,7 +34,7 @@ function ArrowDefs({ id }) {
   return (
     <defs>
       <marker id={id} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-        <path d="M0,0 L10,5 L0,10 z" fill="#000" />
+        <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
       </marker>
     </defs>
   )
@@ -36,12 +43,12 @@ function ArrowDefs({ id }) {
 function Box({ x, y, w = 200, h = 80, title, sub, dark = false }) {
   return (
     <g>
-      <rect x={x} y={y} width={w} height={h} fill={dark ? '#000' : '#fff'} stroke="#000" strokeWidth={1.5} />
-      <text x={x + w / 2} y={y + h / 2 - 4} textAnchor="middle" fontSize="17" fontWeight="800" fill={dark ? '#fff' : '#000'}>
+      <rect x={x} y={y} width={w} height={h} style={{ fill: dark ? '#000' : CARD }} stroke="currentColor" strokeWidth={1.5} />
+      <text x={x + w / 2} y={y + h / 2 - 4} textAnchor="middle" fontSize="17" fontWeight="800" fill={dark ? '#fff' : 'currentColor'}>
         {title}
       </text>
       {sub && (
-        <text x={x + w / 2} y={y + h / 2 + 18} textAnchor="middle" fontSize="12.5" fill={dark ? '#d4d4d4' : '#474747'}>
+        <text x={x + w / 2} y={y + h / 2 + 18} textAnchor="middle" fontSize="12.5" style={{ fill: dark ? '#d4d4d4' : MUTED }}>
           {sub}
         </text>
       )}
@@ -62,16 +69,16 @@ export function HubDiagram() {
     <figure>
       <svg
         viewBox="0 0 1000 600"
-        className="hidden md:block w-full h-auto font-inter"
+        className="hidden md:block w-full h-auto font-inter text-black"
         role="img"
         aria-label="Hub and spoke: five engines connect only to the TEMPO internal model, each with a translate arrow out and an import arrow in."
       >
         <ArrowDefs id="arr-hub" />
         {/* legend */}
-        <line x1="330" y1="30" x2="380" y2="30" stroke="#000" strokeWidth="1.5" markerEnd="url(#arr-hub)" />
-        <text x="390" y="35" fontSize="13" fill="#000">translate (write engine files)</text>
-        <line x1="580" y1="30" x2="630" y2="30" stroke="#000" strokeWidth="1.5" strokeDasharray="6 5" markerEnd="url(#arr-hub)" />
-        <text x="640" y="35" fontSize="13" fill="#000">import (read engine files)</text>
+        <line x1="330" y1="30" x2="380" y2="30" stroke="currentColor" strokeWidth="1.5" markerEnd="url(#arr-hub)" />
+        <text x="390" y="35" fontSize="13" fill="currentColor">translate (write engine files)</text>
+        <line x1="580" y1="30" x2="630" y2="30" stroke="currentColor" strokeWidth="1.5" strokeDasharray="6 5" markerEnd="url(#arr-hub)" />
+        <text x="640" y="35" fontSize="13" fill="currentColor">import (read engine files)</text>
 
         <Box x={380} y={220} w={240} h={120} dark title="TEMPO INTERNAL MODEL" sub="Calliope 0.6 vocabulary" />
 
@@ -123,7 +130,7 @@ export function RoundTripDiagram() {
     <figure>
       <svg
         viewBox="0 0 1000 250"
-        className="hidden md:block w-full h-auto"
+        className="hidden md:block w-full h-auto text-black"
         role="img"
         aria-label="Converting a PyPSA network to OSeMOSYS: the network is imported into the internal model, then OSeMOSYS files are written from it. There is no direct converter."
       >
@@ -133,13 +140,13 @@ export function RoundTripDiagram() {
         <Box x={770} y={130} w={210} title="OSeMOSYS dataset" sub="otoole CSV folder" />
 
         <Line d="M230,170 L391,170" dashed delay={0} marker="arr-trip" />
-        <text x="312" y="160" textAnchor="middle" fontSize="12.5" fill="#000">network_to_internal()</text>
+        <text x="312" y="160" textAnchor="middle" fontSize="12.5" fill="currentColor">network_to_internal()</text>
         <Line d="M605,170 L766,170" delay={0.3} marker="arr-trip" />
-        <text x="687" y="160" textAnchor="middle" fontSize="12.5" fill="#000">translate_model()</text>
+        <text x="687" y="160" textAnchor="middle" fontSize="12.5" fill="currentColor">translate_model()</text>
 
-        <path d="M125,128 C125,40 875,40 875,128" fill="none" stroke="#777" strokeWidth="1.5" strokeDasharray="2 6" />
-        <rect x="390" y="44" width="220" height="30" fill="#faf8ff" />
-        <text x="500" y="64" textAnchor="middle" fontSize="13" fill="#474747">no direct converter exists</text>
+        <path d="M125,128 C125,40 875,40 875,128" fill="none" style={{ stroke: OUTLINE }} strokeWidth="1.5" strokeDasharray="2 6" />
+        <rect x="390" y="44" width="220" height="30" style={{ fill: SURFACE }} />
+        <text x="500" y="64" textAnchor="middle" fontSize="13" style={{ fill: MUTED }}>no direct converter exists</text>
       </svg>
 
       <ol className="md:hidden border border-black divide-y divide-black/15">
@@ -161,7 +168,7 @@ export function ParityDiagram() {
     <figure>
       <svg
         viewBox="0 0 1000 330"
-        className="hidden md:block w-full h-auto"
+        className="hidden md:block w-full h-auto text-black"
         role="img"
         aria-label="Parity check: each reference model runs on all five engines; every result is compared with the Calliope baseline within a per-engine tolerance."
       >
@@ -169,8 +176,8 @@ export function ParityDiagram() {
         <Box x={20} y={125} w={220} title="Reference models" sub="reference_model*.json" />
         {PARITY_ENGINES.map((name, i) => (
           <g key={name}>
-            <rect x={400} y={ys[i]} width={200} height={46} fill={i === 0 ? '#000' : '#fff'} stroke="#000" strokeWidth={1.5} />
-            <text x={500} y={ys[i] + 29} textAnchor="middle" fontSize="15" fontWeight="700" fill={i === 0 ? '#fff' : '#000'}>
+            <rect x={400} y={ys[i]} width={200} height={46} style={{ fill: i === 0 ? '#000' : CARD }} stroke="currentColor" strokeWidth={1.5} />
+            <text x={500} y={ys[i] + 29} textAnchor="middle" fontSize="15" fontWeight="700" fill={i === 0 ? '#fff' : 'currentColor'}>
               {name}
             </text>
             <Line d={`M240,165 L396,${ys[i] + 23}`} delay={i * 0.08} marker="arr-parity" />
@@ -178,7 +185,7 @@ export function ParityDiagram() {
           </g>
         ))}
         <Box x={760} y={115} w={220} h={100} title="Compare" sub="against the Calliope baseline" />
-        <text x="500" y="325" textAnchor="middle" fontSize="12.5" fill="#474747">
+        <text x="500" y="325" textAnchor="middle" fontSize="12.5" style={{ fill: MUTED }}>
           baseline: Calliope 0.6.8 (black), or 0.7 when 0.6.8 is not installed
         </text>
       </svg>

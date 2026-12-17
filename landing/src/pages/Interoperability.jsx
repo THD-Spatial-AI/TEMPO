@@ -8,7 +8,7 @@ const ENGINE_COLS = ['Calliope 0.6.8', 'Calliope 0.7', 'PyPSA', 'OSeMOSYS', 'AdO
 function SectionMark({ n, label, light = false }) {
   return (
     <p className={`flex items-center gap-3 text-[13px] font-bold mb-6 ${light ? 'text-white' : 'text-black'}`}>
-      <span className={`inline-block w-3 h-3 ${light ? 'bg-white' : 'bg-black'}`} aria-hidden="true" />
+      <span className={`inline-block w-3 h-3 ${light ? 'bg-white' : 'bg-primary'}`} aria-hidden="true" />
       {n} · {label}
     </p>
   )
@@ -162,9 +162,9 @@ const FIDELITY = [
 ]
 
 const STATE = {
-  n: { label: 'Native', glyph: 'bg-black' },
-  m: { label: 'Mapped', glyph: 'bg-black shadow-[inset_0_0_0_3px_#fff] border border-black' },
-  a: { label: 'Approximated', glyph: 'border-2 border-black bg-[linear-gradient(135deg,#000_50%,transparent_50%)]' },
+  n: { label: 'Native', glyph: 'bg-primary' },
+  m: { label: 'Mapped', glyph: 'bg-primary shadow-[inset_0_0_0_3px_rgb(var(--c-card))] border border-black' },
+  a: { label: 'Approximated', glyph: 'border-2 border-black bg-[linear-gradient(135deg,rgb(var(--c-fg))_50%,transparent_50%)]' },
   x: { label: 'Not supported', glyph: 'border-2 border-black' },
 }
 
@@ -342,7 +342,7 @@ export default function Interoperability() {
               {PIPELINE.map((step, i) => (
                 <li key={step.title} className="relative pl-8 pb-10 last:pb-0">
                   <span
-                    className={`absolute -left-[9px] top-1 w-4 h-4 ${i === 0 || i === PIPELINE.length - 1 ? 'bg-black' : 'bg-surface border-2 border-black'}`}
+                    className={`absolute -left-[9px] top-1 w-4 h-4 ${i === 0 || i === PIPELINE.length - 1 ? 'bg-primary' : 'bg-surface border-2 border-black'}`}
                     aria-hidden="true"
                   />
                   <h3 className="font-black text-[1.125rem] tracking-tight mb-2">{step.title}</h3>

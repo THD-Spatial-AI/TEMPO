@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-export function DottedSurface({ dotColor = 0x000000, className = "", children, style }) {
+export function DottedSurface({ dotColor = 0x000000, fogColor = 0xffffff, className = "", children, style }) {
   const containerRef = useRef(null);
   const sceneRef = useRef(null);
 
@@ -14,7 +14,7 @@ export function DottedSurface({ dotColor = 0x000000, className = "", children, s
     const AMOUNTY = 60;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0xffffff, 2000, 10000);
+    scene.fog = new THREE.Fog(fogColor, 2000, 10000);
 
     // Camera sized to full window — identical to original component
     const camera = new THREE.PerspectiveCamera(
@@ -126,7 +126,7 @@ export function DottedSurface({ dotColor = 0x000000, className = "", children, s
       if (el.contains(canvas)) el.removeChild(canvas);
       sceneRef.current = null;
     };
-  }, [dotColor]);
+  }, [dotColor, fogColor]);
 
   return (
     <div
