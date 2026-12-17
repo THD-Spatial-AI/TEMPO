@@ -5,6 +5,29 @@ All notable changes to TEMPO are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.3.0] - 2026-12-17
+
+TEMPO 4.3 adds a dark theme, describes a study as an Open Energy Platform scenario bundle, and stamps every run so it can be replicated. The user guide, README and architecture pages were rewritten against the current screens.
+
+### Added
+
+- **Dark theme** — Settings, General, **Appearance** offers Light, Dark and System. System follows the operating system. The app shell, dialogs, tour, map views, Creation, charts and result map overlays follow the theme, and so does the Electron window. Chart and figure exports stay light. The landing page and docs have a theme toggle too. A lint warning flags hardcoded greys in styles.
+- **Study metadata (scenario bundles)** — Models, Edit, **Describe this study** opens a dialog in the format of the [Open Energy Platform](https://openenergyplatform.org/scenario-bundles/main): authors, funders, sectors, technologies and energy carriers, scenarios with regions and years, datasets and reports.
+  - TEMPO fills in the title, the framework and one scenario for the base model plus one per model scenario.
+  - Pick lists come from the Open Energy Ontology (OEO 2.15.0) and follow the OEP's own validation, so the OEP accepts every choice. Missing required terms show as critical issues.
+  - Every model export (Calliope 0.6.8, 0.7, PyPSA, OSeMOSYS, AdOpT-NET0) contains `scenario_bundle.json`, and importing an archive restores it.
+  - Settings, **Open Energy Platform** takes your API token. The bundle's Publish tab then publishes or updates the bundle, and Pull reads it back. Only the study metadata is sent, never model data or results. Updates are guarded by the bundle's version, and **Unlink from the OEP** makes TEMPO forget a published copy.
+- **Run provenance** — every run records the TEMPO version, engine, solver and options, scenario, time window and a SHA-256 hash of the exact input sent to the engine. It is in the run's result, in the results export (`provenance.json`) and in the bundle. Two runs with the same hash solved the same input.
+
+### Changed
+
+- Links in the app open in the system browser.
+- User guide pages for model building, run, results, import and export, getting started and the map pages match the current screens. The README lists the current features, engines and build steps. The arc42 page describes the multi-engine architecture, and there are new development setup, build and project structure pages.
+
+### Fixed
+
+- The dispatch chart crashed with a call-stack overflow on hourly runs with many locations, because it took the maximum over millions of values in one call.
+
 ## [4.2.4] - 2026-11-30
 
 Calliope 0.7 and PyPSA now solve the same problem as Calliope 0.6.8. On Calliope-Italy's scenario `2050_eff,no_old_techs,res_3H` (HiGHS interior point without crossover) their objectives match 0.6.8 to within 2.4e-7 on one week and 3.9e-7 on the full year, with the same new capacities. Before, 0.7 was 8.5% and PyPSA 7.7% below it on the full year, because the translators dropped or rescaled parameters without saying so. The week objectives are in the release notes. Any parameter a translation can't carry is now listed in the run's limitations. Both engines also use the same HiGHS options and tolerances as 0.6.8, including a solver log file, and PyPSA runs scenarios and overrides itself.
@@ -484,6 +507,7 @@ Initial public release.
 - Timeseries editor, override/scenario engine, and SPORES mode.
 - H₂ and CCS plant simulation services.
 
+[4.3.0]: https://github.com/THD-Spatial-AI/TEMPO/releases/tag/Release_V4.3.0
 [4.2.4]: https://github.com/THD-Spatial-AI/TEMPO/releases/tag/Release_V4.2.4
 [4.2.3]: https://github.com/THD-Spatial-AI/TEMPO/releases/tag/Release_V4.2.3
 [4.2.2]: https://github.com/THD-Spatial-AI/TEMPO/releases/tag/Release_V4.2.2
