@@ -56,7 +56,7 @@ export default function Features() {
               </p>
               <div className="flex flex-col border-l border-outline-variant/30 pl-8 space-y-2">
                 <span className="text-[0.6875rem] font-bold uppercase tracking-widest text-outline">
-                  v4.2.4 Stable
+                  v4.3.0 Stable
                 </span>
                 <span className="text-[0.6875rem] font-bold uppercase tracking-widest text-outline">
                   Architecture: x64
@@ -65,6 +65,72 @@ export default function Features() {
                   Engines: Calliope 0.6.8 / 0.7 · PyPSA · OSeMOSYS · AdOpT-NET0 · MEME (remote)
                 </span>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* What's New in 4.3 */}
+        <section className="py-32 px-8 bg-surface">
+          <div className="max-w-7xl mx-auto">
+            <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
+              <div>
+                <span className="text-[0.6875rem] font-bold uppercase tracking-[0.3em] text-outline mb-4 block">
+                  Release 4.3.0
+                </span>
+                <h2 className="text-[2.75rem] md:text-[3.5rem] font-bold tracking-tighter leading-none">
+                  WHAT&rsquo;S NEW IN 4.3
+                </h2>
+              </div>
+              <p className="max-w-md text-on-surface-variant font-medium">
+                A dark theme, a way to describe your study for the Open Energy Platform, and a
+                stamp on every run that lets you replicate it.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {[
+                {
+                  icon: 'dark_mode',
+                  tag: 'Appearance',
+                  title: 'A dark theme',
+                  desc: 'Pick Light, Dark or System in Settings. The app, dialogs, tour, maps, charts and result overlays follow it, and so does the window. Chart and figure exports stay light.',
+                },
+                {
+                  icon: 'description',
+                  tag: 'Study metadata',
+                  title: 'Describe the study',
+                  desc: 'Authors, funders, sectors, technologies, scenarios with regions and years, datasets and reports, in the Open Energy Platform scenario bundle format with Open Energy Ontology terms. TEMPO fills in what it knows, and every model export carries scenario_bundle.json.',
+                },
+                {
+                  icon: 'publish',
+                  tag: 'Publish',
+                  title: 'Share it on the OEP',
+                  desc: 'Paste your OEP API token in Settings, then publish, update or pull the bundle. Only study metadata is sent, never model data or results.',
+                },
+                {
+                  icon: 'fingerprint',
+                  tag: 'Provenance',
+                  title: 'Every run is stamped',
+                  desc: 'The TEMPO version, engine, solver options, scenario, time window and a SHA-256 hash of the input sent to the engine. Two runs with the same hash solved the same input.',
+                },
+                {
+                  icon: 'menu_book',
+                  tag: 'Docs',
+                  title: 'Docs match the app',
+                  desc: 'The user guide, README, development setup and architecture pages were rewritten against the current screens and code.',
+                },
+              ].map((item) => (
+                <div key={item.title} className="bg-surface-container-low border border-outline-variant/30 p-10 flex flex-col justify-between min-h-[260px]">
+                  <div className="flex items-center justify-between">
+                    <span className="material-symbols-outlined text-3xl">{item.icon}</span>
+                    <span className="text-[0.6875rem] font-bold uppercase tracking-widest text-outline">{item.tag}</span>
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold uppercase mt-8 mb-3">{item.title}</h3>
+                    <p className="text-on-surface-variant text-sm leading-relaxed">{item.desc}</p>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </section>
