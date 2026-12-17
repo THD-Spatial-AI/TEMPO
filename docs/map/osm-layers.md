@@ -1,92 +1,38 @@
 # OSM Infrastructure Layers
 
-The map can display real power infrastructure data from OpenStreetMap — substations, power plants, and high-voltage transmission lines — to help you ground your model in physical reality.
+Creation can show the real power grid from OpenStreetMap: power lines, substations and power plants. Use it to place locations where the grid is, check your links against real lines, or turn the grid into a model with the [Study Area](../user-guide/study-area.md) tool.
 
 ---
 
-## How the data is loaded
+## Where the data comes from
 
-Infrastructure features are fetched in two ways depending on your setup:
+When you pick a study area, TEMPO queries the public [Overpass API](https://wiki.openstreetmap.org/wiki/Overpass_API) for the power features inside that area's boundary. Boundaries come from [Nominatim](https://nominatim.openstreetmap.org).
 
-1. **Live via Overpass API** (default, no setup needed): the Go backend queries the public [Overpass API](https://overpass-api.de/) on demand when you navigate to a region. Data reflects the current state of OpenStreetMap.
+- The query runs from the app. It needs an internet connection, but not the Go backend, Docker or any downloaded data.
+- TEMPO tries several Overpass mirrors in turn. Mirrors that don't allow browser requests are reached through the Go backend, which caches power-grid queries for 10 minutes.
+- Features just outside the boundary are dropped.
+- If a mirror returns nothing after data was already loaded, TEMPO keeps the data it has instead of clearing the map.
 
-2. **From a local GeoServer instance** (recommended): pre-processed vector tile layers served from PostGIS. Faster, works offline, and scales to country-level or larger areas. See [GeoServer Setup](geoserver.md).
-
----
-
-## The OSM Infrastructure Panel
-
-All OSM-related controls live in the **right sidebar** of the Creation view. The panel has three sections:
-
-### 1. Select Region (stepper)
-
-A cascading stepper that narrows the geographic focus:
-
-- **Step 1 — Continent** — e.g. Europe
-- **Step 2 — Country** — e.g. Spain
-- **Step 3 — Region** — e.g. Asturias *(if available in your loaded data)*
-- **Step 4 — Sub-region** — e.g. Oviedo *(if available)*
-
-Selecting each level zooms the map and loads the corresponding infrastructure layers from GeoServer or Overpass. Use **Clear All** to reset the selection.
-
-### 2. Download GIS Data
-
-A collapsible section for downloading new regions directly from within the app. Click the header to expand it.
-
-1. Select **Continent → Country → Region** (region is optional — leave blank for whole country).
-2. Click **Download & Import**.
-3. The log terminal streams pipeline output. When it finishes, the new region is immediately available in the stepper above.
-
-See [Downloading GIS Data](../osm-processing/downloading-data.md) for prerequisites and advanced options.
-
-### 3. Infrastructure Layers
-
-Toggle and filter the layers shown on the map:
-
-- **Power Lines** — filter by voltage range (kV).
-- **Power Plants** — filter by energy source (solar, wind, hydro…) and minimum capacity (MW).
-- **Substations** — filter by substation type and voltage range.
-- **Region Boundaries** — administrative boundary polygons for the selected region.
-
-### 4. Power Mesh Generator
-
-Generates a simplified network graph from the loaded power line layer. Use **Generate Mesh Network** to create nodes at line junctions and endpoints. The mesh can be:
-
-- Imported as model **Locations & Links** with one click.
-- Exported as JSON.
-- Toggled on/off or cleared.
+Large areas can take a minute. If loading fails, wait and try again, or choose a smaller area.
 
 ---
 
-## Available layers
+## The layers
 
-### Substations
-Power substations from OSM `power=substation`. Colour-coded by voltage:
+| Layer | OSM source | Drawn as |
+|---|---|---|
+| **Power Lines** | `power=line`, `power=cable` | Lines, coloured by voltage |
+| **Substations** | `power=substation` | Icons, split into transmission and distribution |
+| **Power Plants** | `power=plant` | Icons by energy source, sized by capacity |
 
-| Colour | Voltage |
-|---|---|
-| Red | ≥ 220 kV |
-| Orange | 110–219 kV |
-| Yellow | < 110 kV |
+Toggle them with the layers button on the map (see [Map Interface](map-interface.md#layer-visibility)).
 
-### Power plants
-Markers with type-encoded icons. From OSM `power=plant`.
-
-### Power lines
-High-voltage transmission lines from OSM `power=line`. Colour-coded by voltage class.
-
-### Administrative boundaries
-Country, state, and district boundaries as polygon overlays.
+The layers are a reference: they are not part of the model until you import them with the Study Area network builder.
 
 ---
 
-## Using infrastructure data to place model nodes
+## Coverage
 
-The infrastructure overlay is a reference layer — it does not automatically create model locations. Use it to:
+OpenStreetMap coverage differs a lot between countries. Many plants have no capacity tag, and distribution lines are often incomplete. Check the counts the Study Area panel shows before you import, and expect to fix some capacities by hand.
 
-- Find where major substations or power plants are located and place your model nodes there.
-- Verify that transmission links in your model match real lines.
-- Estimate available land area for renewables.
-
-Use the **Power Mesh Generator** to automatically extract a network topology from the power line layer and import it as model locations and links.
-
+For very large areas or offline work, the older pipeline can load OSM extracts into a local PostGIS and GeoServer. See [GeoServer Setup](geoserver.md).

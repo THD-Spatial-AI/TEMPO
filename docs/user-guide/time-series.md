@@ -1,68 +1,65 @@
 # Time Series
 
-Time series are CSV files that supply temporal data to technology parameters — resource availability (e.g. solar irradiance, wind speed capacity factors), demand profiles, and electricity prices.
+Time series are CSV files with hourly (or coarser) data: demand profiles, solar and wind capacity factors, inflows, prices. They are stored inside the model.
+
+You can upload your own, or let TEMPO generate them:
+
+- substation demand: [Substation Demand](demand-profiles.md)
+- PV, wind and availability profiles: [Resource Profiles](tech-profiles.md)
 
 ---
 
 ## File format
 
-Time series CSV files must follow these rules:
-
-- **First column**: datetime index in ISO 8601 format (`YYYY-MM-DD HH:MM:SS` or `YYYY-MM-DDTHH:MM:SS`).
-- **Remaining columns**: numeric values, one column per variable.
-- **Header row**: the first row must contain column names.
-- **Time resolution**: must match the model time resolution defined in Parameters.
-- **Time coverage**: must cover the full time horizon of the model.
-
-**Example (`solar_capacity_factor.csv`)**:
+- A header row with column names.
+- A timestamp in the first column, ISO format (`2024-01-01 00:00` or `2024-01-01T00:00:00`).
+- One numeric column per series, for example one per location.
 
 ```
-datetime,city_pv,wind_farm_pv
-2023-01-01 00:00:00,0.00,0.00
-2023-01-01 01:00:00,0.00,0.00
-2023-01-01 06:00:00,0.12,0.15
-2023-01-01 07:00:00,0.35,0.40
-...
+datetime,city,wind_farm
+2024-01-01 00:00,-4210,-1200
+2024-01-01 01:00,-3980,-1150
 ```
 
-!!! warning "Missing values"
-    The Calliope runner will fail if the time series has gaps or NaN values within the model time horizon. Pre-process your data before uploading.
+Values by kind:
+
+| Kind | Values |
+|---|---|
+| Demand | Power per time step in the model unit. Calliope 0.6 stores demand as **negative** numbers; the chart shows them as positive |
+| Resource / capacity factor | A fraction from 0 to 1 per time step |
+
+A file whose first column is not a date is imported as a **data table** (Calliope 0.7 `data_tables`) instead of a time series.
+
+The series must cover the model's time window, up to the end of its last day. The model check warns when one doesn't. Gaps or `NaN` values inside the window make the engines fail, so clean the file first.
 
 ---
 
-## Uploading a time series
+## Uploading
 
-1. Navigate to the **Time Series** tab.
-2. Click **Upload CSV**.
-3. Select your file. The application parses the file and shows a preview of the first rows and detected columns.
-4. Give the time series a descriptive **name** (used to reference it in the parameter forms).
-5. Click **Save**. The file is sent to the backend and stored with the model.
+Open **TimeSeries** in the sidebar. Drop a CSV on the page, or click the upload button and pick a file. The file is parsed in the app and saved with the model.
 
 ---
 
-## Visualizing a time series
+## Looking at a series
 
-After upload, select a time series from the list. The chart below shows all numeric columns as a multi-line plot for the full uploaded date range. Use the zoom controls to inspect specific periods.
+Select a file in the list to chart it. The side panel lets you:
 
-Click a column name in the legend to show or hide individual series.
+- tick the columns to show,
+- narrow the date **Range**,
+- change the display **Resolution** (hourly, daily or weekly); this only affects the chart.
 
----
-
-## Linking a time series to a technology parameter
-
-In the **Technologies** screen, parameters that support time series show a wave icon (`~`) next to the input field:
-
-1. Click the icon.
-2. Select the uploaded time series from the dropdown.
-3. Select the specific column that contains the data for this parameter.
-4. Click **Apply**.
-
-The parameter value is replaced by a reference to the time series. In the exported YAML this becomes a `resource: file=...` directive.
-
-Weather-based and availability profiles can be generated per technology — see [Resource Profiles](tech-profiles.md).
+The data-table view shows the raw values. Each file can be downloaded or deleted from the list.
 
 ---
 
-## Removing a time series
+## Using a series in the model
 
-Click **⋯** → **Delete** in the time series list. If the series is referenced by one or more technology parameters, a warning is shown listing the affected parameters. You must unlink the references before deletion is allowed.
+A technology's resource or a demand reads a column with Calliope's file syntax:
+
+```
+resource: file=solar_cf.csv:city
+```
+
+In the location editor, a constraint that accepts a series has an upload field next to its value. The demand card on a location lets you switch its source with **Replace…** (see [Locations](locations.md#demand-card)).
+
+All engines read the same series. Saved models keep the CSV text, so a series stays usable after the model is closed and reopened.

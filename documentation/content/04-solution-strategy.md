@@ -1,40 +1,31 @@
 # Solution Strategy
 
-The key technical decisions that shape the architecture are summarised here together with the rationale behind each choice.
+## One internal model, many engines
 
-## Multi-process Desktop Architecture
+TEMPO stores a model in one internal format based on the Calliope 0.6 structure. Each engine has a translator that turns this format into the engine's own model at run time. The alternative, a separate model per engine, would have made cross-engine comparison impossible to keep consistent.
 
-The application is structured as three cooperating processes managed by an Electron host:
+All runners return the same result contract (objective, capacities, generation, dispatch, costs and so on). The results views, Scenario Studio and the exports read only this contract and contain no engine-specific code.
 
-1. A **Go HTTP server** that owns all persistent state and orchestrates solver jobs.
-2. A **Vite/React renderer** loaded in the Electron BrowserWindow as a local HTML page.
-3. A **Python subprocess** that executes the Calliope optimization on demand.
+## One process per engine
 
-This separation was chosen so that the React frontend remains a pure single-page application with no coupling to Electron APIs. The same frontend bundle can also be served as a conventional web application (development mode with `npm run dev`) without any modification.
+The engines' Python dependencies conflict (Calliope 0.6.8 needs numpy 1.23, the others need much newer stacks). Each engine therefore has its own virtual environment and runs as a separate FastAPI service with the same HTTP interface: `/health`, `/assess`, `/run`, a server-sent-event log stream, `/result` and cancel. A shared base (`engine_service_base.py`) provides this interface, and one client module in the renderer (`runService.js`) speaks it.
 
-## Go for the Backend
+## Electron as host and installer
 
-The backend was implemented in Go rather than Node.js or Python for two reasons. First, a single compiled binary with no external runtime simplifies packaging and startup. Second, Go's goroutine model makes it straightforward to run multiple solver jobs concurrently while keeping the HTTP server responsive.
+Electron hosts the React renderer and manages every other process. On first start it installs the components the user chooses: it downloads a suitable Python if needed, creates the virtual environments, and pins their dependencies. It picks free ports, starts the services, and updates the application from GitHub releases.
 
-## SQLite for Persistence
+## Go for persistence and proxies
 
-All model data is stored in a single SQLite file located in the Electron user-data directory. SQLite was selected because it requires no server process, survives application restarts, and is trivially portable (the database is a single file the user can copy or back up).
+A small Go backend stores models and run history in SQLite and proxies calls the renderer cannot make directly (some Overpass mirrors, the technology catalogue). Go compiles to one static binary with no runtime to install.
 
-## React and Vite for the Frontend
+## Renderer calls the engines directly
 
-The user interface is built with React 19 and bundled by Vite. Tailwind CSS is used for styling to avoid shipping a large CSS framework and to keep component styles co-located with their JSX. Deck.gl and MapLibre GL handle the map rendering layer, chosen because they support both raster tiles and custom GeoJSON layers with acceptable performance for the expected model sizes.
+The renderer submits runs to the engine services itself and streams their logs. The Go backend is not in the run path. This keeps the backend small and lets the same run client serve the Run page, Scenario Studio and batch runs.
 
-## Python Runner as an HTTP Adapter
+## Correctness is tested against the reference engine
 
-Rather than embedding Calliope's Python API calls inside the Go backend, a dedicated Python service (`calliope_service.py`) acts as an HTTP adapter. The service is a FastAPI application that:
+Calliope 0.6.8 is the reference. Shared translator helpers (`engine_common.py`) hold the cost, capacity and storage conventions. A cross-engine verifier and a release gate check that Calliope 0.7 and PyPSA receive every input and reach the 0.6.8 objective. Parameters a translator cannot carry are listed in the run's limitations instead of being dropped silently.
 
-1. Accepts a multipart POST request containing the model YAML and run configuration.
-2. Delegates to `calliope_runner.py` in a worker thread, which converts parameters and calls the Calliope Python API.
-3. Streams tagged log lines (`[CALLIOPE] ...`) as Server-Sent Events while the solver runs.
-4. Returns the full result JSON when the job completes.
+## Map-first, data-driven model building
 
-This keeps the Go-to-Python interface a simple REST contract and allows the solver service to be deployed as a Docker container (`docker-compose.yml`) independently from the Electron host. The service can also be run locally via `uvicorn` during development.
-
-## Technology Library in the Frontend
-
-Predefined technology configurations (renewable, conventional, storage, transmission, hydrogen, demand, CCS) are defined as JavaScript data structures in `src/components/TechnologiesData.js`. The frontend reads these at startup and presents them as a selectable library. They can optionally be enriched at runtime by a local OEO Technology Database API service on port 8005, which supplies up-to-date techno-economic parameters aligned with the Open Energy Ontology. This separation makes it easy to add or update technology definitions without touching the backend or deployment configuration.
+Models are drawn on a MapLibre/Deck.gl map. The Study Area tool builds a zonal model from a place name with OpenStreetMap data fetched live, so no local GIS stack is needed. Local services add demand estimation and weather-based profiles.

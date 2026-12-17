@@ -1,151 +1,129 @@
 # Development Setup
 
-This guide covers everything needed to run the full stack in development mode.
+How to run TEMPO from source and check changes.
 
 ---
 
 ## Prerequisites
 
-| Tool | Version | Purpose |
+| Tool | Version | For |
 |---|---|---|
-| Node.js | ≥ 16 | Frontend runtime and package manager |
-| Go | ≥ 1.22 | Backend compilation |
-| Python | ≥ 3.9 | Calliope runner and OSM processing |
-| Git | any | Version control |
-| Docker Desktop | any | Optional, for GeoServer/PostGIS |
+| Node.js | 22 | Frontend and Electron |
+| Go | 1.26 | Backend |
+| Python | 3.11 and 3.12 | Engine services: 3.11 for Calliope 0.6.8, 3.12 for the others |
+| Git | any | |
+| Docker with Compose v2 | optional | Engines in containers, GeoServer + PostGIS |
+
+On Linux, macOS or Git Bash, `make check` lists what is missing and `make bootstrap` installs Node, Go and Docker.
 
 ---
 
-## Clone the repository
+## Quick path
 
 ```bash
-git clone https://github.com/THD-Spatial/TEMPO.git
+git clone https://github.com/THD-Spatial-AI/TEMPO.git
 cd TEMPO
-```
-
----
-
-## Frontend
-
-Install Node dependencies:
-
-```bash
 npm install
-```
-
-Start the Vite development server:
-
-```bash
-npm run dev
-```
-
-The frontend is served at `http://localhost:5173` with hot module replacement enabled.
-
----
-
-## Backend
-
-Build and run the Go backend:
-
-```bash
-cd backend-go
-go build -o backend.exe .
-./backend.exe --port 8082 --db ./dev.db
-```
-
-The backend starts on port 8082. The SQLite database is created at the path specified by `--db`. Leave this terminal running while developing.
-
-To run in watch mode (auto-rebuild on code changes), install `air`:
-
-```bash
-go install github.com/air-verse/air@latest
-air
-```
-
----
-
-## Running frontend + Electron together
-
-```bash
+npm run build:go          # Windows; on Linux/macOS: cd backend-go && go build -o backend .
 npm run dev:electron
 ```
 
-This uses `concurrently` to start the Vite server and wait for it to be ready, then launches Electron pointing at `http://localhost:5173`.
+`npm run dev:electron` starts Vite on `http://localhost:5173`, waits for it, and opens Electron. Electron then starts the Go backend from `backend-go/` and every engine service whose Python environment it finds in the user-data folder. Missing engines can be installed from the setup screen, exactly as in the packaged app.
 
 ---
 
-## Python environment
+## Make targets
 
-Set up a conda environment for the Calliope runner:
+`make help` lists them all. The common ones:
 
-```bash
-conda create -n calliope python=3.10
-conda activate calliope
-pip install calliope
-```
-
-The development frontend picks up the conda environment you configure in the Settings screen.
-
----
-
-## Calliope runner service
-
-The Go backend calls the Calliope optimization engine through an HTTP service (`python/calliope_service.py`) rather than spawning a subprocess directly. The service must be running before you can submit solver jobs.
-
-### Option A — run locally
-
-```bash
-cd python
-pip install -r requirements.service.txt
-uvicorn calliope_service:app --host 0.0.0.0 --port 5000 --reload
-```
-
-The service starts at `http://localhost:5000`. Verify it is up:
-
-```bash
-curl http://localhost:5000/health
-# { "status": "ok" }
-```
-
-### Option B — run with Docker
-
-```bash
-docker compose up calliope-runner
-```
-
-The `docker-compose.yml` at the project root builds the container and maps it to host port 5000. The Go backend's `config.yaml` points to `http://localhost:5000`.
-
-!!! tip "Hot reload"
-    The Docker volume mounts `python/` as read-only into the container. Restart the container after editing the runner scripts.
+| Target | What it does |
+|---|---|
+| `make install` | Node and Go dependencies, backend binary, `.env`, all Docker images |
+| `make install-native` | The same, with native Python venvs (`.venv-*/`) instead of Docker images |
+| `make up` / `make down` | Start or stop every Docker service |
+| `make up-engines` | Start only the engine containers |
+| `make dev` | Vite + Electron |
+| `make web` | Vite only, in the browser |
+| `make backend-run` | Go backend on :8082, needed for `make web` |
+| `make test` | JS tests |
+| `make venv-calliope`, `venv-calliope07`, `venv-pypsa`, `venv-osemosys`, `venv-adoptnet0`, `venv-osm` | One native venv |
 
 ---
 
-## Linting
+## Browser-only mode
 
 ```bash
-npm run lint
+make backend-run          # terminal 1: Go backend on :8082
+npm run dev               # terminal 2: Vite on :5173
 ```
 
-ESLint is configured via `eslint.config.js`. The project uses `eslint-plugin-react-hooks` and `eslint-plugin-react-refresh`.
+Vite proxies `/api` and `/tech` to the backend (see `vite.config.js`). The renderer calls the engine services directly on their default ports (5000 to 5006), so start the ones you need. Features that need Electron are not available in the browser: the setup screen, engine install, Model Advisor (keys live in the main process), and in-app updates.
+
+---
+
+## Running an engine service by hand
+
+Every engine is a FastAPI app. To debug one outside Electron:
+
+```bash
+# Calliope 0.6.8, from the repository root
+.venv-calliope/Scripts/python -m uvicorn python.calliope_service:app --port 5000
+
+# Calliope 0.7: same service, other runner
+TEMPO_RUNNER_MODULE=calliope07_runner .venv-calliope07/Scripts/python -m uvicorn python.calliope_service:app --port 5002
+```
+
+The other engine services are `python/pypsa_service.py`, `osemosys_service.py` and `adoptnet0_service.py`. Every engine service exposes `/health`, `/assess`, `/run`, `/run/{id}/stream` (server-sent events), `/run/{id}/result` and `DELETE /run/{id}`; PyPSA, OSeMOSYS and AdOpT-NET0 also have `/export` and `/import`.
+
+The two tool services have their own endpoints: `renewables_service.py` (`/pv`, `/wind`, `/optimise-orientation`, `/turbines`) and `demand_service.py` (`/estimate`, `/shape`, `/data/status`, `/data/ensure`).
+
+Or run them in Docker: `make up-engines`.
+
+!!! warning "Calliope 0.6.8 pins"
+    Calliope 0.6.8 needs Python 3.9 to 3.11, numpy 1.23.5, pandas 1.5.3 and scipy 1.10.1. Calliope 0.7 needs pyomo 6.8.2 exactly. Don't loosen these pins without running the release gate.
+
+---
+
+## Tests
+
+```bash
+npm test                                           # JS: vitest, src/**/__tests__
+npm run lint                                       # ESLint
+python -m pytest python/tests -q                   # Python unit tests
+python -m pytest python/tests/test_calliope07_translate.py -v   # runs without an engine venv
+```
+
+Some Python tests import an engine and only run inside that engine's venv.
+
+---
+
+## Checking the engines
+
+Run these after changing a runner or translator.
+
+```bash
+# Solve the reference models on every installed engine and compare with Calliope
+python scripts/verify_engines.py --auto
+
+# Release gate: input audit plus objective equivalence with 0.6.8 on week payloads
+python scripts/release_gate.py --auto week_full.json week_power.json
+
+# Only the input audit: every 0.6.8 input must reach the 0.7 model and the PyPSA network
+python scripts/audit_inputs.py --auto path/to/payload.json
+```
+
+`--auto` finds the engine venvs in the user-data folder. A run that ends `optimal` is not enough: the gate checks that each engine solved the same problem. The release gate is required before any release that touches an engine.
 
 ---
 
 ## Environment variables
 
-There are no required `.env` variables for the basic development setup. The backend URL is hardcoded to `localhost:8082` in the frontend services layer. To override it, create `src/config/env.js` with:
+None are needed for development. Useful ones:
 
-```js
-export const BACKEND_URL = 'http://localhost:8082';
-```
+| Variable | Effect |
+|---|---|
+| `TEMPO_TECH_UPSTREAM_URL` | Technology catalogue the backend proxies to (default `https://otdb.th-deg.de`) |
+| `TEMPO_UPDATE_TEST_VERSION` | Pretend to be an older version to test the updater (dev builds only) |
+| `TEMPO_<ENGINE>_PORT` | Preferred port for a service, e.g. `TEMPO_PYPSA_PORT` |
 
----
-
-## Port conflicts
-
-If port 8082 is in use, start the backend on a different port:
-
-```bash
-./backend.exe --port 8083 --db ./dev.db
-```
-
-Then update the backend URL in `src/config/` accordingly.
+`make env` creates `.env` from `.env.example` with defaults for the Docker ports.

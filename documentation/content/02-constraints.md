@@ -1,20 +1,18 @@
 # Constraints
 
-This chapter documents the fixed technical and organizational constraints that influenced the architecture and cannot be changed during development.
+These constraints were fixed from outside the architecture and shaped it.
 
 ## Technical Constraints
 
-The build and runtime environment imposes several hard requirements:
-
-- The primary target operating system is **Windows 10/11 x64**. The Electron-based packaging and the Go backend binary are compiled specifically for this platform. Linux and macOS support exists for the web-only mode but is not part of the official distribution.
-- The optimization engine is **Calliope**, which requires a **Python 3.9 or newer** environment with the Calliope package and a compatible LP solver (e.g. GLPK or Gurobi) installed on the host machine. The application cannot perform optimization without this dependency.
-- Local data persistence is handled by **SQLite** via the Go backend. No external database server is required.
-- Map tile rendering relies on **MapLibre GL** with raster and vector tiles served either from public tile servers or a local GeoServer instance. An internet connection or a running local GeoServer is therefore required for full map functionality.
-- OSM power infrastructure data must be pre-processed and loaded into the application data directory before regional infrastructure layers become available. This processing requires the **osmium-tool** and supporting Python libraries.
+- **Platforms.** The application is distributed for Windows 10/11 (x64) as an NSIS installer and for 64-bit Linux as an AppImage and a Debian package.
+- **Calliope 0.6.8 is the reference engine.** It needs Python 3.9 to 3.11 with numpy 1.23.5, pandas 1.5.3 and scipy 1.10.1. These pins cannot coexist with the other engines' dependencies.
+- **Incompatible engine stacks.** Calliope 0.7 (0.7.0.dev7, pyomo 6.8.2 exactly), PyPSA 0.35, OSeMOSYS (otoole and GLPK) and AdOpT-NET0 each need their own dependency set. Each therefore runs in its own Python virtual environment and its own process.
+- **No administrator rights.** Installation and updates must work per user. Python environments live in the user-data folder.
+- **Local persistence without a server.** Models and run history are stored in a single SQLite file.
+- **Public data services.** Study areas depend on Nominatim and the public Overpass API, weather on Open-Meteo, and the technology catalogue on opentech-db. Their availability and rate limits are outside the project's control.
 
 ## Organizational Constraints
 
-- The project is developed and maintained within the School of Applied Computer Science at DIT.
-- The codebase is hosted on the institutional GitLab instance.
-- The Calliope framework is an external open-source dependency maintained by third parties; compatibility with framework updates must be verified manually after upstream releases.
-- All generated model files must conform to the Calliope 0.7 specification to maintain interoperability with existing institutional workflows.
+- The project is developed by the BigGeoData and Spatial AI group at DIT.
+- Source code and releases are on GitHub (`THD-Spatial-AI/TEMPO`). The architecture PDF is built on the institute's GitLab.
+- The engines are third-party open-source projects. Compatibility with their releases must be checked by the project, using the release gate.

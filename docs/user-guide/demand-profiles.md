@@ -34,7 +34,7 @@ demand** and pick the mode.
 ## Estimate from data
 
 This mode needs the **Demand estimation** component. Tick it in the setup screen on first
-launch, or install it later under Settings → Components. It runs a small local service, so nothing about
+launch, or install it later under Settings → Optimization Engines → Components. It runs a small local service, so nothing about
 your model leaves your computer apart from the land-use download from OpenStreetMap.
 
 The first estimate needs the consumption map (about 110 MB, downloaded once). If it is

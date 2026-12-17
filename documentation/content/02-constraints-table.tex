@@ -2,16 +2,17 @@
 \begin{table}[h!]
     \centering
     \caption{External and organizational constraints.}
-    \begin{tabular}{c p{11cm}} 
+    \begin{tabular}{c p{11cm}}
         \toprule
-        Nr. & Constraint \\ [0.5ex] 
+        Nr. & Constraint \\ [0.5ex]
         \midrule
-        01 & Target platform is Windows 10/11 x64; Electron packaging and Go binary are compiled for this platform. \\ [1ex]
-        02 & Python 3.9 or newer with the Calliope package must be installed on the host machine for model execution. \\ [1ex]
-        03 & Generated YAML output must be compliant with the Calliope 0.7 framework specification. \\ [1ex]
-        04 & No external database server; all persistence is handled by a local SQLite file. \\ [1ex]
-        05 & OSM power infrastructure data must be pre-processed via the provided Python scripts before regional map layers are available. \\ [1ex]
-        06 & The project is maintained under the institutional GitLab at Deggendorf Institute of Technology. \\ [1ex]
+        01 & Distributed for Windows 10/11 x64 (NSIS installer) and 64-bit Linux (AppImage, Debian package). \\ [1ex]
+        02 & Calliope 0.6.8 is the reference engine and needs Python 3.9--3.11 with pinned numpy, pandas and scipy. \\ [1ex]
+        03 & Each engine (Calliope 0.6.8, Calliope 0.7, PyPSA, OSeMOSYS, AdOpT-NET0) needs its own Python environment because the dependency stacks conflict. \\ [1ex]
+        04 & Installation and updates must work without administrator rights. \\ [1ex]
+        05 & No external database server; persistence is a local SQLite file. \\ [1ex]
+        06 & Study areas, weather and the technology catalogue rely on public services (Nominatim, Overpass, Open-Meteo, opentech-db). \\ [1ex]
+        07 & Source code and releases are hosted on GitHub; the architecture PDF is built on the DIT GitLab. \\ [1ex]
         \bottomrule
     \end{tabular}
     \label{table:2}

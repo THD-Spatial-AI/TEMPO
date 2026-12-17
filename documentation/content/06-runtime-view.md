@@ -1,41 +1,48 @@
 # Runtime View
-## Scenario 1 -- Application Startup
 
-When the user launches the packaged desktop application:
+## Scenario 1: Application Startup
 
-1. Electron loads `electron/main.cjs` and creates the main `BrowserWindow`.
-2. The main process locates the compiled Go backend binary and spawns it as a child process, passing the user-data SQLite path and port 8082.
-3. The main process polls `http://localhost:8082/api/health` until the backend responds, then loads the frontend HTML into the BrowserWindow.
-4. The React application initialises, fetches the list of existing models from the backend (`GET /api/models`), and renders the home screen.
+1. Electron starts and reads which components are installed.
+2. For each service it chooses a port. If the default is taken, it asks the occupant's `/health` endpoint what it is. A matching TEMPO service is reused; anything else makes TEMPO take the next free port.
+3. It starts the Go backend with the port and the path of `calliope.db` in the user-data folder.
+4. For each installed engine and tool it repairs the service layer if needed and starts the service from its virtual environment. If an environment is missing and Docker runs, the engine's container is used instead.
+5. The renderer loads, asks the main process for the backend and service URLs, and fetches the models. If required components are missing it shows the setup screen.
+6. The updater checks GitHub for a newer release.
 
-## Scenario 2 -- Creating and Saving a Model
+## Scenario 2: Building a Model from a Study Area
 
-1. The user fills in location, link, and technology forms in the React UI.
-2. On save, the frontend serialises the entire model state to JSON and sends a `POST /api/models` (new) or `PUT /api/models/:id` (update) request to the backend.
-3. The Go backend stores the JSON blob in the SQLite `models` table and returns the assigned model ID.
-4. The frontend updates its context state with the returned ID and displays a success notification.
+1. The user types a place name in Creation. The renderer queries Nominatim and shows matching areas.
+2. For the chosen area it fetches the boundary and queries Overpass for power lines, substations and plants inside it, trying several mirrors.
+3. The network builder joins lines into a mesh, connects substations and plants, and shows a preview on the map.
+4. Optionally, the demand service estimates each substation's yearly demand and load shape.
+5. On import, the locations, links, technologies and time series become part of the draft model, which the user saves.
 
-## Scenario 3 -- Running an Optimization
+## Scenario 3: Saving a Model
 
-1. The user clicks the Run button on the Run screen.
-2. The frontend sends `POST /api/models/:id/run` to the Go backend.
-3. The backend serialises the model configuration to YAML using the internal `calliope` package and sends a multipart HTTP POST request to the Calliope runner service at `http://localhost:5000/api/run`.
-4. The Calliope runner service (`python/calliope_service.py`, a FastAPI application) receives the YAML, invokes `calliope_runner.py` in a worker thread, and streams tagged log lines (`[CALLIOPE] ...`) as Server-Sent Events.
-5. The backend polls the runner service for job status via `GET http://localhost:5000/api/jobs/:job_id` and forwards log lines to the renderer via `ipcRenderer` as `calliope-log` events.
-6. The Run screen in the frontend subscribes to these IPC events and appends each line to the live log display.
-7. When the runner exits, the backend reads the result JSON, stores it, and marks the job as completed.
-8. The frontend polls `GET /api/jobs/:id` until the job status changes to finished, then navigates to the Results screen.
+1. An edit changes the model in `DataContext`.
+2. After 1.5 s without further edits, or on `Ctrl+S`, the renderer sends `PUT /api/models/:id` with the full model JSON, including time series as CSV text.
+3. The backend stores the JSON in SQLite.
+4. If the backend is unreachable, the renderer keeps the models in local storage until it is back.
 
-## Scenario 4 -- Loading OSM Infrastructure Layers
+## Scenario 4: Running a Model
 
-1. The user opens the OSM Infrastructure panel and selects a geographic region.
-2. The frontend sends a `GET /api/osm/:layer` request with bounding-box query parameters to the Go backend.
-3. The backend forwards the query to the public Overpass API, parses the response, and returns a GeoJSON feature collection.
-4. The MapDeckGL component adds the GeoJSON as a new Deck.gl layer and renders icons for substations, plant markers, and polylines for power lines.
+1. On the Run page the renderer runs the JS model check. Critical issues block the run; errors need confirmation.
+2. It calls the engine's `/assess` endpoint, which lists what the translation will approximate or drop.
+3. It sends `POST /run` with the model to the selected engine service and receives a job id.
+4. It opens `GET /run/{id}/stream` and appends log lines and CPU and memory figures as they arrive.
+5. The service translates the model, solves it with HiGHS (GLPK for OSeMOSYS) and extracts the result contract.
+6. On the `done` event the renderer fetches `/run/{id}/result`, shows the run as completed and saves it with `POST /api/completed-runs`.
+7. Scenario Studio follows the same path for each year and variant of a batch.
 
-## Scenario 5 -- Exporting a Model
+## Scenario 5: Exporting a Model
 
-1. The user opens the Export screen and selects the export format (YAML or ZIP).
-2. The frontend fetches the full model from `GET /api/models/:id`.
-3. The `Export.jsx` component calls a utility function that assembles the Calliope YAML structure in memory using the same conversion logic mirrored from `python/adapters/calliope_adapter.py`.
-4. For a ZIP export, all YAML files and referenced time series CSVs are collected into a JSZip archive and downloaded via `file-saver`.
+1. The user chooses a format on the Export page.
+2. Calliope 0.6.8 and 0.7 archives are built in the renderer. The 0.7 export reads the same rename table as the 0.7 runner.
+3. PyPSA, OSeMOSYS and AdOpT-NET0 archives are built by the engine service's `/export` endpoint, with one dataset per scenario.
+4. The renderer saves the ZIP.
+
+## Scenario 6: Model Advisor
+
+1. The renderer builds a text context from the run's result, applying the user's size limits.
+2. It sends the prompt to the main process over IPC.
+3. The main process reads the encrypted key, calls the provider and streams text deltas back over IPC.

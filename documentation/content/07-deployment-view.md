@@ -1,45 +1,41 @@
 # Deployment View
 
-## Desktop Deployment (Primary)
+## Desktop Installation
 
-The standard distribution is a Windows NSIS installer produced by `electron-builder`. After installation the user has a single application directory containing:
+The application is distributed through GitHub Releases:
 
-- The Electron host executable and its V8 snapshot resources.
-- The compiled React frontend bundle inside the Electron ASAR archive.
-- The compiled Go backend binary (`backend-go/backend.exe`) in an `asar.unpacked` directory so it can be executed by the OS.
-- The Python runner script (`python/calliope_runner.py`) also in `asar.unpacked`.
+- Windows: an NSIS installer (`TEMPO Setup x.y.z.exe`), per user, with a choice of folder.
+- Linux: an AppImage and a Debian package.
 
-At runtime the process topology is:
+The package contains the Electron app, the built frontend, the Go backend binary, the Python sources of every service, the OSM scripts, the GeoServer compose file and, on Windows, GLPK and CBC binaries. It does not contain Python environments.
 
-- **Electron main process** (1 instance) -- manages the window and child processes.
-- **Electron renderer process** (1 instance) -- the React frontend running in a Chromium BrowserWindow.
-- **Go backend process** (1 instance) -- HTTP server on `localhost:8082`.
-- **Calliope runner service** (1 instance) -- FastAPI HTTP service on `localhost:5000`, started separately via `python/calliope_service.py` or Docker.
+On first start the setup screen creates the environments the user selects in the user-data folder (`%APPDATA%\TEMPO` on Windows, `~/.config/TEMPO` on Linux). If no suitable Python exists, TEMPO downloads one: 3.11 for Calliope 0.6.8 and 3.12 for the other engines. The same folder holds `calliope.db` and the encrypted Model Advisor keys.
 
-All network communication between Electron and the Go backend is confined to the loopback interface. No ports are exposed externally.
+## Runtime Topology
 
-The SQLite database file is stored in the system user-data directory (`%APPDATA%/TEMPO/calliope.db` on Windows), which persists across application updates.
+All processes run on the user's computer:
 
-## Development Deployment
+- Electron main process and one renderer.
+- Go backend, default port 8082.
+- One process per installed engine: Calliope 0.6.8 (5000), AdOpT-NET0 (5001), Calliope 0.7 (5002), PyPSA (5003), OSeMOSYS (5004).
+- Tool services: renewables profiles (5005), demand estimation (5006).
+- Optional Docker containers: PostGIS (5432) and GeoServer (8081).
 
-During development, the frontend and backend run independently:
+The ports are defaults. Electron moves a service to a free port when its default is taken, and passes the real addresses to the renderer.
 
-- `npm run dev` starts the Vite development server on `http://localhost:5173`.
-- The Go backend is compiled and started manually with `go run .` or a pre-built binary.
-- `npm run dev:electron` uses `concurrently` and `wait-on` to start both the Vite server and Electron together.
-- The Calliope runner service is started separately: either with `uvicorn python.calliope_service:app --port 5000` or via `docker compose up calliope-runner`.
+## Updates
 
-## Calliope Runner Service (Docker)
+The updater checks the latest GitHub release at startup and every 6 hours, downloads the asset for the install type, verifies its SHA-256 digest and installs it. On Windows the installer runs silently and keeps the install folder, the user data and the Python environments. `build/installer.nsh` defines what an update keeps and what an uninstall removes; on uninstall the user is asked whether to delete their data.
 
-The `docker-compose.yml` defines a `calliope-runner` container that runs the FastAPI optimization service:
+## Development
 
-- **Image**: built from `Dockerfile` at the project root.
-- **Port**: `5000:5000` (host:container).
-- **Healthcheck**: polls `http://localhost:5000/health` every 10 seconds.
-- **Configuration**: the `OEO_API_URL` environment variable can point the container at a running OEO Technology Database API instance.
+- `npm run dev:electron` starts Vite on port 5173 and Electron, which starts the backend and services as in production.
+- `make web` and `make backend-run` run the frontend in a browser against a native backend.
+- `make install-native` creates the engine environments in the repository (`.venv-*`); `make up-engines` runs the engines in Docker instead.
 
-The Go backend's `config.yaml` must set `calliope.url: "http://localhost:5000"` (the default) to reach this service.
+## Continuous Integration
 
-## GeoServer / PostGIS Deployment (Optional)
-
-For institutions that want to serve pre-processed OSM infrastructure layers from a local server, an optional Docker-based stack provides PostGIS and GeoServer. The setup script `scripts/setup_geoserver_docker.ps1` automates the import of OSM PBF files into PostGIS and the configuration of GeoServer layers. GeoServer is exposed on host port **8080**; the Go backend connects to it on `localhost:8081` (configurable in `config.yaml`). The frontend connects to this stack through the GeoServer URL defined in the application settings.
+- `.github/workflows/release.yml` builds the Windows and Linux packages on a `v*` tag and publishes the release.
+- `.github/workflows/docs.yml` publishes the user documentation to GitHub Pages.
+- `.github/workflows/security.yml` runs a secret scan.
+- `.gitlab-ci.yml` builds this architecture document as a PDF.

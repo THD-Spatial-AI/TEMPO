@@ -1,89 +1,84 @@
 # Map Interface
 
-The map is the central hub of TEMPO. It shows your model topology overlaid on a geographic base map and lets you interact with locations and links directly.
+TEMPO has two maps:
+
+- **Creation** is the editor. You draw and change the model here, and load OpenStreetMap grid data for a study area.
+- **Map View** shows the saved model. Use it to inspect the network, follow **Fix** links from the model check, and edit a location from its marker.
+
+Both use MapLibre GL for the base map and Deck.gl for the model layers, with the same colours and legend.
 
 ---
 
-## Map layout
+## Creation layout
 
-| Area | Description |
+| Area | Contents |
 |---|---|
-| **Base map** | OpenStreetMap raster tiles (configurable in Settings) |
-| **Location markers** | Circular icons representing model nodes |
-| **Link lines** | Straight lines connecting location markers |
-| **Infrastructure layers** | Optional OSM power infrastructure overlays |
-| **Left sidebar** | Model editor: locations, links, technologies, parameters |
-| **Right sidebar** | OSM Infrastructure Panel (region selection, data download, layer filters, mesh generator) |
+| Left panel | Drawing modes (**Location**, **Link**, **Polyline**) and the lists of locations and links |
+| Map | The model, OSM layers, overlays and the legend |
+| Top of the map | Place search, **Tech Library**, **Save model** |
+| Right panel | **OSM Infrastructure**: the [Study Area](../user-guide/study-area.md) tool and the infrastructure layers |
+| Map corner | Zoom in and out, fit all locations, map style menu |
+
+Both side panels can be collapsed.
 
 ---
 
-## Navigating the map
+## Drawing modes
+
+| Mode | Click on the map to… |
+|---|---|
+| **Location** | drop a location and open its dialog |
+| **Link** | connect two locations: click the first, then the second |
+| **Polyline** | place a chain of locations, each linked to the one before |
+
+The **?** button next to the modes opens a short guide with an animation of each mode.
+
+Drag a marker to move a location. The map stops panning while you drag, and the lengths of its links update.
+
+---
+
+## Navigating
 
 | Action | Result |
 |---|---|
-| Click and drag | Pan the map |
-| Scroll wheel | Zoom in / out |
-| Double-click | Zoom to point |
-| `Ctrl` + scroll | Rotate / tilt (3D) |
-| Drag a marker (Creation) | Move the location; its links update |
-| Click a marker | Open location edit dialog |
-| Click a link line | Open link edit dialog |
-| Hover a marker | Show tooltip with name and coordinates |
+| Drag the map | Pan |
+| Scroll | Zoom |
+| Hover a marker | Show its name |
+| Click a marker | Open the location editor |
+| Fit button | Zoom to all locations |
 
 ---
 
-## Right sidebar — OSM Infrastructure Panel
+## Map styles and overlays
 
-The right sidebar is always visible in the Creation view. Click the collapse arrow (chevron) to minimise it to icon-only mode.
+The map style menu switches the base map: **Grey** (muted OpenStreetMap), **Streets**, **Satellite**, **Terrain** and **Dark**.
 
-The panel contains four sections from top to bottom:
+Its **Overlays** section adds data on top:
 
-### Select Region
-A step-by-step region selector (Continent → Country → Region → Sub-region). Each selection zooms the map and loads the corresponding infrastructure data. Use **Clear All** to reset.
-
-### Download GIS Data
-Expand this section to download a new country or region directly into your local GeoServer. Requires Docker containers to be running. Streams live log output from the Python pipeline. See [Downloading GIS Data](../osm-processing/downloading-data.md).
-
-### Infrastructure Layers
-Toggle visibility and apply filters for each layer:
-
-- **Power Lines** — voltage range slider (kV)
-- **Power Plants** — energy source checkboxes, minimum capacity (MW)
-- **Substations** — substation type checkboxes, voltage range slider
-- **Region Boundaries** — on/off toggle
-
-### Power Mesh Generator
-Generates a simplified network graph from the visible power line layer. Click **Generate Mesh Network** to build nodes at line intersections, then optionally import the result as model Locations & Links or export it as JSON.
-
----
-
-## Adding locations from the map
-
-Click anywhere on the base map (not on an existing marker) to open the **Add Location** dialog with the latitude/longitude pre-filled from the click position.
-
----
-
-## Location marker colours
-
-Location markers are colour-coded:
-
-| Colour | Meaning |
+| Overlay | Shows |
 |---|---|
-| Blue | Location with only demand technologies |
-| Yellow | Location with solar PV |
-| Green | Location with wind |
-| Orange | Location with storage or conventional generation |
-| Mixed gradient | Location with multiple technology types |
+| Sunshine | Solar irradiance as a raster, hour by hour |
+| Wind | Animated wind streamlines |
+| Demand cells | Each substation's service area, coloured by demand density or total, after a [substation demand](../user-guide/demand-profiles.md) import |
+
+The sunshine and wind overlays need the Renewables profiles component. See [Resource Profiles](../user-guide/tech-profiles.md#map-overlays).
 
 ---
 
-## Deck.gl 3D layers
+## Layer visibility
 
-When 3D mode is enabled, OSM infrastructure features are rendered with height extrusion:
+The layers button toggles each layer:
 
-- **Substations**: extruded by voltage level — higher voltage = taller column.
-- **Power plants**: extruded by installed capacity.
-- **Power lines**: rendered as 3D arcs, colour-coded by voltage class.
+- **Model layers**: Locations, Links.
+- **OSM layers**: Power Lines, Power Plants, Substations.
 
-3D mode requires a reasonably capable GPU. On integrated graphics it is recommended only for small geographic areas.
+---
 
+## Markers and legend
+
+Location markers are coloured by the technologies at the location. Links are coloured by link type. The legend lists node kinds, technologies and links with the colours the map uses; it is the same in Creation and Map View.
+
+In Map View, locations with model-check issues carry a badge, and a **Fix** link flies to the location and rings it.
+
+!!! note "Graphics"
+    The map needs WebGL. If WebGL is not available, Creation offers a compatibility mode with a simpler map.

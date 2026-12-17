@@ -1,153 +1,105 @@
 # Import & Export
 
-TEMPO can import location/link data from CSV files, import full model archives from other frameworks, and export the active model to any supported format.
+TEMPO reads and writes the native formats of all five engines, so a model can move between TEMPO and other tools.
 
 ---
 
-## Bulk import (CSV)
+## Importing a model
 
-The Bulk Import screen populates a model with many locations and links at once.
+Open **Models** and click **Import** on the **Calliope** card. Choose one of three ways in:
 
-### Importing locations
-
-1. Go to **Bulk Import** in the sidebar.
-2. Download the `locations_template.csv` file.
-3. Fill it in. Required columns:
-
-| Column | Description |
+| Option | Use it for |
 |---|---|
-| `name` | Unique location identifier (no spaces) |
-| `lat` | Latitude in decimal degrees (WGS84) |
-| `lon` | Longitude in decimal degrees (WGS84) |
-| `display_name` | *(optional)* Label shown on the map |
-| `available_area` | *(optional)* Area in km² |
+| **YAML Archive** | A Calliope 0.6.8 or 0.7 model: a ZIP, a folder, or loose YAML and CSV files |
+| **CSV Wizard** | Building a model from spreadsheets of locations, links and time series |
+| **Framework Archive (auto-detect)** | A PyPSA, OSeMOSYS or AdOpT-NET0 archive |
 
-4. Upload the file, review the preview, then click **Import Locations**.
+### Calliope YAML
 
-### Importing links
+The importer follows `import:` statements, reads locations, links, technologies, time series, scenarios and overrides, and records whether the model is Calliope 0.6 or 0.7. If a ZIP holds several models, it asks which one to import. Missing time series files are listed as warnings. Both the 0.7 development schema (`parameters`/`data`) and the 0.7.0 release schema (`inputs`/`table`) are accepted.
 
-Same procedure with `links_template.csv`. Required columns:
+Importing a Calliope model also sets the model unit (the example models are in kW).
 
-| Column | Description |
+### CSV Wizard
+
+Four steps: **Model Info**, **Required Files**, **Optional Files**, **Review**. The required files are the locations and links; optional files add demand, solar, wind and other profiles, technologies and scenarios. The review step shows how many locations, links and demand rows will be created.
+
+### Framework archives
+
+TEMPO detects the format from the files in the ZIP:
+
+| Format | Recognised by |
 |---|---|
-| `from` | Name of the source location (must exist) |
-| `to` | Name of the destination location (must exist) |
-| `carrier` | Energy carrier (e.g. `electricity`) |
-| `distance` | *(optional)* Distance in km |
-| `efficiency` | *(optional)* One-way efficiency (0–1) |
+| PyPSA | `model.nc` or `buses.csv` |
+| OSeMOSYS (otoole) | `SpecifiedAnnualDemand.csv`, `TECHNOLOGY.csv` and `REGION.csv`, or a TEMPO `tempo_model.json` |
+| AdOpT-NET0 | `Topology.json` and `ConfigModel.json` |
+| Calliope | `model.yaml` (handed to the YAML importer) |
+
+The translation runs in the engine's Python service, so the matching engine must be installed. A ZIP with several top-level folders (for example `base/`, `scenario_a/`) becomes one model per folder. A translation report lists anything that was approximated or dropped.
 
 ---
 
-## Framework archive import (PyPSA / OSeMOSYS / AdOpT-NET0)
+## Exporting a model
 
-TEMPO can import ZIP archives exported from other energy modelling frameworks. The archive format is detected automatically from the file listing — no manual selection required.
-
-**Supported formats:**
-
-| Format | Detection signal |
-|---|---|
-| PyPSA | `model.nc` or `buses.csv` in the archive |
-| OSeMOSYS (otoole) | `SpecifiedAnnualDemand.csv` + `TECHNOLOGY.csv` + `REGION.csv` |
-| AdOpT-NET0 | `Topology.json` + `ConfigModel.json` |
-| Calliope 0.6 / 0.7 | `model.yaml` → opens the YAML importer |
-
-**How to import:**
-
-1. Navigate to **Models** in the sidebar.
-2. Click **Import Archive** and select a ZIP file.
-3. TEMPO translates the archive through the engine's Python service (the service must be running — see Settings).
-4. A new model is created and selected automatically.
-5. A translation report lists any parameters that were approximated or dropped.
-
-**Multi-dataset archives:** if the ZIP contains multiple top-level subdirectories (e.g. `base/`, `scenario_a/`, `scenario_b/`), each directory is imported as a separate model. The notification and report list how many models were created.
-
-!!! note "Engine services must be running"
-    The PyPSA, OSeMOSYS, and AdOpT-NET0 import flows route through the corresponding Python service. Install the service from **Settings → \<Engine\> Engine** before importing.
-
----
-
-## Calliope YAML import
-
-To import a Calliope 0.6.8 or 0.7 model archive:
-
-1. In **Models**, click **Import Archive** and select the ZIP.
-2. If the archive contains `model.yaml`, TEMPO opens the YAML importer automatically.
-3. The importer reads the YAML tree and creates locations, technologies, and links.
-
----
-
-## Export formats
-
-Navigate to **Export** in the sidebar. Select a format, then click **Export ZIP**.
+Open **Export** and keep the toggle on **Model**. Pick a format; the panel shows the structure of the ZIP it will write.
 
 ### Calliope 0.6.8
 
-Exports the standard nested folder layout:
-
 ```
 model/
-  model.yaml              # root import manifest
+  model.yaml                  root file, imports the rest
   model_config/
     locations/locations.yaml
     links/transmission_links.yaml
-    techs/techs_supply.yaml  (+ demand, storage, transmission, conversion)
+    techs/techs_*.yaml        supply, demand, storage, conversion, transmission
   scenarios/
     overrides.yaml
     scenarios.yaml
-  timeseries_data/        # uploaded CSV files
+  timeseries_data/            the model's CSV files
 ```
 
-Run with `calliope run model.yaml`.
+Run it with `calliope run model.yaml`.
 
 ### Calliope 0.7 (experimental)
 
-Exports the flat single-file layout used by Calliope 0.7:
-
 ```
 model/
-  model.yaml              # config + techs + nodes + data_tables refs
-  demand_profiles.csv
-  <additional timeseries>.csv
+  model.yaml                  config, techs, nodes and data_tables
+  *.csv                       time series
 ```
+
+0.6 parameter names are translated with `python/calliope07_mapping.json`.
 
 ### PyPSA
 
-Requires the **PyPSA engine** (Settings → PyPSA Engine).
-
 ```
 model/
   base/
-    model.nc              # pypsa.Network netCDF
-    csv/                  # buses, generators, lines, … as CSV
-  <scenario_name>/        # one folder per defined scenario (if any)
+    model.nc                  pypsa.Network as netCDF
+    csv/                      buses, generators, lines, ...
+  <scenario>/                 one folder per scenario
   report.txt
 ```
 
-Loadable with `pypsa.Network("base/model.nc")`.
+Load it with `pypsa.Network("base/model.nc")`.
 
 ### OSeMOSYS (otoole)
 
-Requires the **OSeMOSYS engine** (Settings → OSeMOSYS Engine).
-
 ```
-model/
-  base/
-    REGION.csv
-    TECHNOLOGY.csv
-    FUEL.csv
-    YearSplit.csv
-    CapitalCost.csv       # (+ ~17 more parameter CSVs)
-    SpecifiedAnnualDemand.csv
-    …
-  <scenario_name>/        # one folder per defined scenario (if any)
-  report.txt
+base/
+  *.csv                       otoole CSV dataset
+  osemosys.txt                model file, with TEMPO's storage extension
+  osemosys.dat                GLPK data file
+  tempo_model.json            lets TEMPO import the model back without loss
+  README.txt
+  results/
+<scenario>/
+report.txt
 ```
 
-Compatible with `otoole convert csv datafile`.
+This is the same dataset the OSeMOSYS runner solves. Solve it with `glpsol -m osemosys.txt -d osemosys.dat`, or work with the CSVs in `otoole`. The storage extension is described in `python/osemosys/README.md`.
 
 ### AdOpT-NET0
-
-Requires the **AdOpT-NET0 engine** (Settings → AdOpT-NET0 Engine).
 
 ```
 model/
@@ -157,27 +109,24 @@ model/
     NodeLocations.csv
     period1/
       network_data/
-      node_data/          # one folder per location
+      node_data/              one folder per location
   report.txt
 ```
 
----
+The PyPSA, OSeMOSYS and AdOpT-NET0 exports need the matching engine installed, because the translation runs in its service.
 
-## Scenarios in exports
+### Scenarios in exports
 
-When the active model has scenarios defined (in the **Scenarios** screen), non-Calliope exports (PyPSA, OSeMOSYS, AdOpT-NET0) include one dataset per scenario alongside the base dataset. Each scenario is pre-resolved on the frontend before being sent to the translation service: override keys such as `model.subset_time`, `techs.<t>.constraints.<param>`, and `locations.<l>.techs.<t>.constraints.<param>` are applied directly to the model.
-
-Calliope exports include scenarios via the `scenarios/` and `overrides/` YAML files — the Calliope runner applies them natively.
+Calliope exports keep scenarios and overrides as YAML; Calliope applies them itself. The other formats get one dataset per scenario next to `base/`, with the scenario already applied.
 
 ---
 
-## Example network templates
+## Exporting results
 
-Several example models ship with the application as pre-filled CSV files in `public/templates/`:
+Switch the toggle on **Export** to **Results**. See [Comparing & Exporting](comparing-exporting.md#exporting-results).
 
-| File set | Description |
-|---|---|
-| `locations_template.csv` / `links_template.csv` | Blank starter templates |
-| `european_locations.csv` / `european_links.csv` | Major European nodes and interconnections |
-| `usa_locations.csv` / `usa_links.csv` | US regional transmission zones |
-| `chilean_energy_grid/` | Chilean national grid |
+---
+
+## Exporting model JSON
+
+In **Models**, select one or more models and use the export button in the selection bar to save each as TEMPO's own JSON.

@@ -1,70 +1,55 @@
 # Results
 
-After a successful optimization run, the Results screen provides an overview of the solution.
+**Results** shows one finished run at a time. Pick the run from the selector at the top, or open it from the Run page. Every engine returns the same result format, so all views work for every engine.
+
+Results are always in MW and MWh, whatever unit the model was built in. Costs are in the model's currency, shown with a € sign.
 
 ---
 
-## Navigating to results
+## Tabs
 
-- From the Run screen, click **View Results** once the solver completes.
-- From the sidebar, click **Results** to load the most recent successful run for the active model.
-
----
-
-## Capacity panel
-
-Shows the installed capacity (in kW or kWh for storage) for each technology at each location.
-
-- **Bar chart view**: compare installed capacities across technologies and locations.
-- **Table view**: switch to a sortable table for precise values.
-- Results include both `energy_cap` (power capacity) and, for storage technologies, `storage_cap` (energy capacity).
-
----
-
-## Generation panel
-
-Shows the hourly energy flow time series for each technology and location.
-
-- Select a location from the dropdown to see the generation mix for that node.
-- Use the time range selector to zoom into a specific period.
-- The stacked area chart shows supply technologies stacked positively and storage charging as a negative contribution.
-
----
-
-## Costs panel
-
-Shows the total system cost breakdown:
-
-| Component | Description |
-|---|---|
-| **Capital cost** | Annualised investment cost across all installed capacities |
-| **Fixed O&M** | Annual operation and maintenance cost |
-| **Variable O&M** | Cost proportional to energy generated |
-| **Total** | Sum of all cost components |
-
-Costs are shown in the currency units defined in the Calliope model (typically monetary units per unit of capacity or energy, as specified in the technology's `costs.monetary` block).
-
----
-
-## Raw results
-
-Click **Download raw results (JSON)** to save the full optimization result as returned by the Calliope Python API. This file contains all decision variable values and is useful for post-processing outside the application.
-
----
-
-## Other tabs
-
-Depending on the run, the Results screen also has these tabs:
+Tabs appear when the run has the data for them.
 
 | Tab | What it shows |
 |---|---|
-| **Energy Flow** | A Sankey diagram of how energy moves from supply to demand |
-| **Dispatch** | Hourly generation and storage by technology |
-| **Shadow Prices** | The marginal price of each carrier over time, when the engine reports it |
-| **Analysis** | Capacity factors by technology, LCOE, renewable share and a per-location capacity breakdown |
-| **SPORES** | The alternative solutions of a SPORES run. See [SPORES](spores.md) |
-| **Model Advisor** | An AI-written report and chat about the run. See [Model Advisor](model-advisor.md) |
+| **Overview** | Installed capacity by technology and by location, generation mix, transmission capacity, unmet demand, a technology summary table, and a location map |
+| **Energy Flow** | A Sankey diagram from supply to demand |
+| **Dispatch** | The generation stack over time and dispatch totals per technology |
+| **Costs** | Total cost by technology and location, and cost per MWh by technology |
+| **Shadow Prices** | The marginal price of each carrier over time, when the engine reports it (Calliope 0.7) |
+| **Analysis** | Capacity factors, LCOE, renewable share and a per-location capacity breakdown |
+| **SPORES** | The alternatives of a SPORES run. See [SPORES](spores.md) |
+| **Model Advisor** | An LLM-written report and chat about the run. See [Model Advisor](model-advisor.md) |
 | **Logs** | The full solver log |
 
-To compare several runs, or to export maps, charts and data, see
-[Comparing & Exporting Results](comparing-exporting.md).
+The Overview map can be coloured by capacity, technology mix, transmission, demand, unmet demand, demand met (%) or a generation heatmap.
+
+---
+
+## What a result contains
+
+| Field | Content |
+|---|---|
+| `objective` | Total system cost, excluding the unmet-demand penalty |
+| `capacities` | Installed capacity per location and technology. Transmission is keyed `location::tech:remote` |
+| `storage_capacities` | Storage energy capacity per location and technology |
+| `generation`, `consumption` | Production per technology; demand technologies are in `consumption` |
+| `dispatch`, `transmission_flow`, `demand_timeseries` | Energy per time step. At 3-hourly resolution a step holds three hours of energy |
+| `costs_by_tech`, `costs_by_location` | Cost breakdown. Revenues (exports, markets) are negative, so the parts sum to the objective |
+| `unmet_demand_*` | Present only when demand went unmet |
+| `limitations` | Parameters the engine's translation could not carry |
+| `units` | What each field holds, and `timestep_hours` |
+
+Download the whole result as JSON from the run list on the Run page.
+
+---
+
+## Importing a result
+
+**Import result**, next to the run selector, loads a result JSON as a completed run, for example one written by a MEME server. See [SPORES](spores.md#paper-figures-for-any-model) for how imported SPORES results are grouped.
+
+---
+
+## Comparing and exporting
+
+Switch from **Single Run** to **Compare Scenarios** to put several runs side by side. To export charts, maps and CSV data, use **Export → Results**. Both are described in [Comparing & Exporting](comparing-exporting.md).
