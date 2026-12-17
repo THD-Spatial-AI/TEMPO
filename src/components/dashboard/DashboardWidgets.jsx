@@ -24,7 +24,7 @@ export const TsViewControls = ({ opts, onChange, ts, locSearch, onLocSearch, acc
       className="px-2 py-1 rounded text-[11px] font-medium border transition-all text-left w-full"
       style={active
         ? { background: accentColor, color: 'white', borderColor: accentColor }
-        : { background: 'white', color: '#475569', borderColor: '#e2e8f0' }}>
+        : { background: 'rgb(var(--c-white))', color: 'rgb(var(--c-slate-600))', borderColor: 'rgb(var(--c-slate-200))' }}>
       {label}
     </button>
   );
@@ -42,7 +42,7 @@ export const TsViewControls = ({ opts, onChange, ts, locSearch, onLocSearch, acc
             {MONTHS_SHORT.map((m, i) => (
               <button key={i} onClick={() => onChange({ ...opts, month: i })}
                 className="px-1 py-0.5 rounded text-[10px] font-medium border transition-all text-center"
-                style={opts.month === i ? { background: accentColor, color: 'white', borderColor: accentColor } : { background: 'white', color: '#475569', borderColor: '#e2e8f0' }}>
+                style={opts.month === i ? { background: accentColor, color: 'white', borderColor: accentColor } : { background: 'rgb(var(--c-white))', color: 'rgb(var(--c-slate-600))', borderColor: 'rgb(var(--c-slate-200))' }}>
                 {m}
               </button>
             ))}
@@ -53,7 +53,7 @@ export const TsViewControls = ({ opts, onChange, ts, locSearch, onLocSearch, acc
             {SEASONS.map(s => (
               <button key={s.id} onClick={() => onChange({ ...opts, season: s.id })}
                 className="px-2 py-1 rounded text-[11px] font-medium border transition-all"
-                style={opts.season === s.id ? { background: '#4b5563', color: 'white', borderColor: '#4b5563' } : { background: 'white', color: '#475569', borderColor: '#e2e8f0' }}>
+                style={opts.season === s.id ? { background: 'rgb(var(--c-gray-600))', color: 'rgb(var(--c-white))', borderColor: 'rgb(var(--c-gray-600))' } : { background: 'rgb(var(--c-white))', color: 'rgb(var(--c-slate-600))', borderColor: 'rgb(var(--c-slate-200))' }}>
                 {s.label} <span className="opacity-60 text-[9px]">({s.id})</span>
               </button>
             ))}
@@ -116,7 +116,7 @@ export const TsViewControls = ({ opts, onChange, ts, locSearch, onLocSearch, acc
                   className="px-2 py-0.5 rounded text-[10px] border transition-all truncate text-left"
                   style={active
                     ? { background: accentColor + '15', borderColor: accentColor + '44', color: accentColor }
-                    : { background: 'transparent', borderColor: 'transparent', color: '#94a3b8' }}>
+                    : { background: 'transparent', borderColor: 'transparent', color: 'rgb(var(--c-slate-400))' }}>
                   {c}
                 </button>
               );

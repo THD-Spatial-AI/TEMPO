@@ -647,8 +647,8 @@ const Dashboard = ({ onNavigate }) => {
                           <button key={ts.id} onClick={() => setGenTsActiveIdx(idx)}
                             className="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors"
                             style={genTsActiveIdx === idx
-                              ? { background: '#374151', color: 'white', borderColor: '#374151' }
-                              : { background: 'white', color: '#475569', borderColor: '#e2e8f0' }}>
+                              ? { background: 'rgb(var(--c-gray-700))', color: 'rgb(var(--c-white))', borderColor: 'rgb(var(--c-gray-700))' }
+                              : { background: 'rgb(var(--c-white))', color: 'rgb(var(--c-slate-600))', borderColor: 'rgb(var(--c-slate-200))' }}>
                             {ts.name} <span className="opacity-60 ml-1">{ts.dataColumns.length} locs</span>
                           </button>
                         ))}
@@ -956,8 +956,8 @@ const Dashboard = ({ onNavigate }) => {
                             onClick={() => { setTsActiveIdx(idx); setTsViewOpts({ mode: 'weeks2', month: 0, season: 'DJF', customStart: '', customEnd: '', locs: [], resolution: 'hourly' }); setTsLocSearch(''); }}
                             className="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors"
                             style={active
-                              ? { background: '#374151', color: 'white', borderColor: '#374151' }
-                              : { background: 'white', color: '#475569', borderColor: '#e2e8f0' }}>
+                              ? { background: 'rgb(var(--c-gray-700))', color: 'rgb(var(--c-white))', borderColor: 'rgb(var(--c-gray-700))' }
+                              : { background: 'rgb(var(--c-white))', color: 'rgb(var(--c-slate-600))', borderColor: 'rgb(var(--c-slate-200))' }}>
                             {ts.name}
                             <span className="ml-1.5 opacity-60">{ts.dataColumns?.length ?? 0} cols</span>
                           </button>

@@ -156,7 +156,7 @@ export default function TimeSeriesFilterSidebar({
               return (
                 <button key={col} title={col} onClick={() => toggleColumn(col)}
                   className={`flex w-full items-center gap-2.5 px-2 py-1.5 text-left text-[12px] transition-colors ${on ? 'bg-slate-50 text-slate-900' : 'text-slate-500 hover:bg-slate-50'}`}>
-                  <span className="grid h-4 w-4 shrink-0 place-items-center border" style={on ? { background: color, borderColor: color } : { borderColor: '#cbd5e1' }}>
+                  <span className="grid h-4 w-4 shrink-0 place-items-center border" style={on ? { background: color, borderColor: color } : { borderColor: 'rgb(var(--c-slate-300))' }}>
                     {on && <FiCheck size={11} className="text-paper" />}
                   </span>
                   <span className={`min-w-0 flex-1 truncate ${on ? 'font-medium' : ''}`}>{col}</span>

@@ -863,7 +863,7 @@ const Results = ({ onNavigate }) => {
                                 style={anyActive ? {
                                   background: grp.color + (allActive ? '22' : '11'),
                                   borderColor: grp.color + (allActive ? '55' : 'aa'),
-                                  color: '#334155',
+                                  color: 'rgb(var(--c-slate-700))',
                                 } : {}}>
                                 <span className="w-1.5 h-1.5 rounded-full flex-shrink-0"
                                   style={{ background: anyActive ? grp.color : 'rgb(var(--c-slate-300))' }} />
@@ -884,7 +884,7 @@ const Results = ({ onNavigate }) => {
                               style={techFilter.size === 0 || techFilter.has(entry) ? {
                                 background: grp.color + '22',
                                 borderColor: grp.color + '55',
-                                color: '#334155',
+                                color: 'rgb(var(--c-slate-700))',
                               } : {}}>
                               <span className="w-1.5 h-1.5 rounded-full flex-shrink-0"
                                 style={{ background: techFilter.size === 0 || techFilter.has(entry) ? grp.color : 'rgb(var(--c-slate-300))' }} />
