@@ -89,6 +89,7 @@ export default function CookieConsent() {
               <ul className="space-y-1.5">
                 {[
                   'localStorage: remembers this consent choice',
+                  'localStorage: remembers light or dark mode, if you switch it',
                   'sessionStorage: in-app navigation state (HashRouter)',
                 ].map((item) => (
                   <li key={item} className="text-[0.75rem] text-neutral-500 flex gap-2 items-start">
